@@ -1,0 +1,5892 @@
+{
+  "version": "oe-verified-2026.1",
+  "sourceTsv": "oe_snomed_verified_review.tsv",
+  "sourceGridJson": "oe_clinical_signs_snomed.json",
+  "totalEntries": 502,
+  "skippedRows": 53,
+  "guidedParentCount": 27,
+  "systems": [
+    "GENERAL",
+    "CARDIOVASCULAR",
+    "RESPIRATORY",
+    "ABDOMINAL",
+    "NEUROLOGICAL",
+    "LOCOMOTOR",
+    "UROGENITAL"
+  ],
+  "fallbackGuidedSlots": {
+    "primaryLabel": "Finding",
+    "options": [
+      {
+        "label": "Present (+ve)",
+        "sctid": "52101004",
+        "fsn": "Present (qualifier value)"
+      },
+      {
+        "label": "Absent (Nil)",
+        "sctid": "2667000",
+        "fsn": "Absent (qualifier value)"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "term": "I(Olfactory)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "80909000",
+      "fsn": "First cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "11522000",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Olfactory nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Anosmia",
+            "sctid": "44169009",
+            "fsn": "Loss of sense of smell (finding)"
+          },
+          {
+            "label": "Parosmia",
+            "sctid": "708673009",
+            "fsn": "Parosmia (disorder)"
+          },
+          {
+            "label": "Cannot be assessed",
+            "sctid": "1156316003",
+            "fsn": "Cannot be determined (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "II(Optic)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "58312003",
+      "fsn": "Second cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "18234004",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Optic nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Fundoscopy / Vision",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Impaired",
+            "sctid": "260379002",
+            "fsn": "Impaired (qualifier value)"
+          },
+          {
+            "label": "Papilledema",
+            "sctid": "423488006",
+            "fsn": "Papilledema - optic disc edema due to raised intracranial pressure (disorder)"
+          },
+          {
+            "label": "Optic atrophy",
+            "sctid": "76976005",
+            "fsn": "Optic atrophy (disorder)"
+          },
+          {
+            "label": "DM retinopathy",
+            "sctid": "4855003",
+            "fsn": "Retinopathy due to diabetes mellitus (disorder)"
+          },
+          {
+            "label": "HTN retinopathy",
+            "sctid": "6962006",
+            "fsn": "Hypertensive retinopathy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "III(Oculomotor)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "11395008",
+      "fsn": "Third cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "56193007",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Oculomotor nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "IV(Trochlear)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "74698000",
+      "fsn": "Fourth cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "39322007",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Trochlear nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "IX(Glossopharyngeal)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "58164001",
+      "fsn": "Ninth cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "21161002",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Glossopharyngeal nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "V(Trigeminal)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "81292001",
+      "fsn": "Fifth cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "27612005",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Trigeminal nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Motor / Sensory",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Intact",
+            "sctid": "11163003",
+            "fsn": "Intact (qualifier value)"
+          },
+          {
+            "label": "Impaired",
+            "sctid": "260379002",
+            "fsn": "Impaired (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "VI(Abducens)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "10539007",
+      "fsn": "Sixth cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "80622005",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Abducens nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "VII(Facial)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "112106009",
+      "fsn": "Seventh cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "56052001",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Facial nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          },
+          {
+            "label": "UMNL",
+            "sctid": "249934009",
+            "fsn": "Facial weakness, upper motor neurone (finding)"
+          },
+          {
+            "label": "LMNL",
+            "sctid": "249933003",
+            "fsn": "Facial weakness, lower motor neurone (finding)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "VIII(Vestibulocochlear)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "2941008",
+      "fsn": "Eighth cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "8598002",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Vestibulocochlear nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Hearing / Balance",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Impaired",
+            "sctid": "260379002",
+            "fsn": "Impaired (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "X(Vagus)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "9876005",
+      "fsn": "Tenth cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "88882009",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Vagus nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "XI(Accessory)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "78822002",
+      "fsn": "Eleventh cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "15119000",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Accessory nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "XII(Hypoglossal)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "41698008",
+      "fsn": "Twelfth cranial nerve function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "37899009",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Hypoglossal nerve structure (body structure)",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Palsy",
+            "sctid": "1370930009",
+            "fsn": "Cranial nerve palsy (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Anosmia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "44169009",
+      "fsn": "Loss of sense of smell (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Bigeminy",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "195103000",
+      "fsn": "Bigeminal pulse (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "breathless",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "267036007",
+      "fsn": "Dyspnea (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Bruit",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "70466008",
+      "fsn": "Bruit (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Clonus",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "36649002",
+      "fsn": "Clonus (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "options": [
+          {
+            "label": "Absent",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "Present",
+            "sctid": "52101004",
+            "fsn": "Present (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Cyanosis",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "3415004",
+      "fsn": "Cyanosis (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Grade",
+        "options": [
+          {
+            "label": "absent (0)",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "doubtful (+/-)",
+            "sctid": "42425007",
+            "fsn": "Equivocal (qualifier value)"
+          },
+          {
+            "label": "mild (+)",
+            "sctid": "255604002",
+            "fsn": "Mild (qualifier value)"
+          },
+          {
+            "label": "moderate (++)",
+            "sctid": "6736007",
+            "fsn": "Moderate (severity modifier) (qualifier value)"
+          },
+          {
+            "label": "severe (+++)",
+            "sctid": "24484000",
+            "fsn": "Severe (severity modifier) (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "decerebrate response",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "23073007",
+      "fsn": "Decerebrate posture (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Decorticate response",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "85157005",
+      "fsn": "Decorticate posture (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "depressed",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "366979004",
+      "fsn": "Depressed mood (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "drowsy",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "271782001",
+      "fsn": "Drowsy (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "emaciated",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "371597004",
+      "fsn": "Emaciated (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Fine tremor",
+      "systems": [
+        "GENERAL",
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "42800007",
+      "fsn": "Fine tremor (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Flapping tremor",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "32838008",
+      "fsn": "Asterixis (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Global aphasia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "23011003",
+      "fsn": "Global aphasia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Jaundice",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "18165001",
+      "fsn": "Jaundice (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Grade",
+        "options": [
+          {
+            "label": "absent (0)",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "doubtful (+/-)",
+            "sctid": "42425007",
+            "fsn": "Equivocal (qualifier value)"
+          },
+          {
+            "label": "mild (+)",
+            "sctid": "255604002",
+            "fsn": "Mild (qualifier value)"
+          },
+          {
+            "label": "moderate (++)",
+            "sctid": "6736007",
+            "fsn": "Moderate (severity modifier) (qualifier value)"
+          },
+          {
+            "label": "severe (+++)",
+            "sctid": "24484000",
+            "fsn": "Severe (severity modifier) (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Motor aphasia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "328681008",
+      "fsn": "Motor aphasia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Murmur",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "88610006",
+      "fsn": "Heart murmur (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Myoclonus",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "17450006",
+      "fsn": "Myoclonus (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Neck Stiffness",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "405947006",
+      "fsn": "Nuchal rigidity (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Finding",
+        "options": [
+          {
+            "label": "absent",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "present",
+            "sctid": "52101004",
+            "fsn": "Present (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Obese",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "414915002",
+      "fsn": "Obese (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Oedema",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "267038008",
+      "fsn": "Edema (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Grade",
+        "options": [
+          {
+            "label": "absent (0)",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "doubtful (+/-)",
+            "sctid": "42425007",
+            "fsn": "Equivocal (qualifier value)"
+          },
+          {
+            "label": "mild (+)",
+            "sctid": "255604002",
+            "fsn": "Mild (qualifier value)"
+          },
+          {
+            "label": "moderate (++)",
+            "sctid": "6736007",
+            "fsn": "Moderate (severity modifier) (qualifier value)"
+          },
+          {
+            "label": "severe (+++)",
+            "sctid": "24484000",
+            "fsn": "Severe (severity modifier) (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Opening snap",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "82969005",
+      "fsn": "Opening snap (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Past-pointing",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "49768006",
+      "fsn": "Past pointing (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Resting tremor",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "25082004",
+      "fsn": "Resting tremor (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "S3",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "1285004",
+      "fsn": "Third heart sound, S>3<, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Spastic dysarthria",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "229684006",
+      "fsn": "Spastic dysarthria (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tenderness",
+      "systems": [
+        "GENERAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "247348008",
+      "fsn": "Tenderness (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Thrill",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "271656000",
+      "fsn": "Cardiac thrill (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "abduc.",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "60074003",
+      "fsn": "Abduction, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Apex beat",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "68031002",
+      "fsn": "Apex beat, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Appearance",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "703248002",
+      "fsn": "Appearance (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Balance",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "249982003",
+      "fsn": "Balance (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Color vision",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "271726001",
+      "fsn": "Color vision (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Corn. refl",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "112219002",
+      "fsn": "Corneal reflex (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Dorsalis Pedis",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "421811005",
+      "fsn": "Dorsalis pedis pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "flexion",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "9964006",
+      "fsn": "Flexion, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Gait",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "63448001",
+      "fsn": "Gait, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Pattern",
+        "options": [
+          {
+            "label": "normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "hemiplegic",
+            "sctid": "52751000",
+            "fsn": "Hemiplegic gait (finding)"
+          },
+          {
+            "label": "paraplegic",
+            "sctid": "250035005",
+            "fsn": "Paraplegic gait (finding)"
+          },
+          {
+            "label": "high-stepping",
+            "sctid": "27253007",
+            "fsn": "Foot-drop gait (finding)"
+          },
+          {
+            "label": "festinant",
+            "sctid": "397776000",
+            "fsn": "Festinating gait (finding)"
+          },
+          {
+            "label": "ataxic",
+            "sctid": "25136009",
+            "fsn": "Ataxic gait (finding)"
+          },
+          {
+            "label": "apraxic",
+            "sctid": "30767006",
+            "fsn": "Gait apraxia (finding)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "graphesthesia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "299944005",
+      "fsn": "Ability to recognize writing on skin (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hearing",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "47078008",
+      "fsn": "Hearing, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Intelligence",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "22851009",
+      "fsn": "Intelligence, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "JVP",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "37476000",
+      "fsn": "Jugular venous pressure (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Level",
+        "options": [
+          {
+            "label": "normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "raised",
+            "sctid": "260399008",
+            "fsn": "Raised (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Mental state",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "363871006",
+      "fsn": "Mental state (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Nutrition",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "87276001",
+      "fsn": "Nutritional status (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Periph. pulses",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "54718008",
+      "fsn": "Peripheral pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "plantar flex.",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "71853007",
+      "fsn": "Plantar flexion, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Post. tibial",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "421568004",
+      "fsn": "Posterior tibial pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Pulse",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "8499008",
+      "fsn": "Pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Rhythm",
+        "options": [
+          {
+            "label": "regular",
+            "sctid": "17854005",
+            "fsn": "Regular (qualifier value)"
+          },
+          {
+            "label": "reg. irregular",
+            "sctid": "271638000",
+            "fsn": "Pulse regularly irregular (finding)"
+          },
+          {
+            "label": "irreg. irregular",
+            "sctid": "271637005",
+            "fsn": "Pulse irregularly irregular (finding)"
+          },
+          {
+            "label": "bigeminy",
+            "sctid": "195103000",
+            "fsn": "Bigeminal pulse (finding)"
+          }
+        ],
+        "secondaryLabel": "Volume",
+        "secondaryOptions": [
+          {
+            "label": "normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "low",
+            "sctid": "62482003",
+            "fsn": "Low (qualifier value)"
+          },
+          {
+            "label": "high",
+            "sctid": "75540009",
+            "fsn": "High (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Stereognosis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "22382001",
+      "fsn": "Stereognosis, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "visual field",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "73750009",
+      "fsn": "Visual field (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Vocal resonance",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "79466001",
+      "fsn": "Vocal resonance (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Weight",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "27113001",
+      "fsn": "Body weight (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Glasgow coma score",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "248241002",
+      "fsn": "Glasgow coma score (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Acne vulgaris",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "88616000",
+      "fsn": "Acne vulgaris (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Anaemia",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "271737000",
+      "fsn": "Anemia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Grade",
+        "options": [
+          {
+            "label": "absent (0)",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "doubtful (+/-)",
+            "sctid": "42425007",
+            "fsn": "Equivocal (qualifier value)"
+          },
+          {
+            "label": "mild (+)",
+            "sctid": "255604002",
+            "fsn": "Mild (qualifier value)"
+          },
+          {
+            "label": "moderate (++)",
+            "sctid": "6736007",
+            "fsn": "Moderate (severity modifier) (qualifier value)"
+          },
+          {
+            "label": "severe (+++)",
+            "sctid": "24484000",
+            "fsn": "Severe (severity modifier) (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Angular stomatitis",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "266429005",
+      "fsn": "Angular cheilitis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Aphthous ulcer",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "426965005",
+      "fsn": "Aphthous ulcer of mouth (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Ascites",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "389026000",
+      "fsn": "Ascites (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Athetosis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "58593005",
+      "fsn": "Athetoid movement (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Balanitis",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "44882003",
+      "fsn": "Balanitis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Barrel-shaped",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "24228002",
+      "fsn": "Barrel chest (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Chorea",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "271700006",
+      "fsn": "Chorea (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Dehydration",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "55241000087106",
+      "fsn": "Signs of dehydration (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Grade",
+        "options": [
+          {
+            "label": "absent (0)",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "doubtful (+/-)",
+            "sctid": "42425007",
+            "fsn": "Equivocal (qualifier value)"
+          },
+          {
+            "label": "mild (+)",
+            "sctid": "255604002",
+            "fsn": "Mild (qualifier value)"
+          },
+          {
+            "label": "moderate (++)",
+            "sctid": "6736007",
+            "fsn": "Moderate (severity modifier) (qualifier value)"
+          },
+          {
+            "label": "severe (+++)",
+            "sctid": "24484000",
+            "fsn": "Severe (severity modifier) (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Dental caries",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "80967001",
+      "fsn": "Dental caries (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Dysphonia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "16617009",
+      "fsn": "Dysphonia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Dystonia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "15802004",
+      "fsn": "Dystonia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Epididymitis",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "31070006",
+      "fsn": "Epididymitis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Gingivitis",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "66383009",
+      "fsn": "Gingivitis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Gynaecomastia",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "4754008",
+      "fsn": "Gynecomastia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hemiparesis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "20022000",
+      "fsn": "Hemiparesis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hemiplegia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "50582007",
+      "fsn": "Hemiplegia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "HTN retinopathy",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "6962006",
+      "fsn": "Hypertensive retinopathy (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hypospadias",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "416010008",
+      "fsn": "Hypospadias (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "impetigo",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "48277006",
+      "fsn": "Impetigo (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Koilonychia",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "66270006",
+      "fsn": "Koilonychia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Leukonychia",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "111202002",
+      "fsn": "Leukonychia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "lichen planus",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "4776004",
+      "fsn": "Lichen planus (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "LMNL",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "249933003",
+      "fsn": "Facial weakness, lower motor neurone (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Morbid obese",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "819948005",
+      "fsn": "Obese class III (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Nystagmus",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "563001",
+      "fsn": "Nystagmus (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Optic atrophy",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "76976005",
+      "fsn": "Optic atrophy (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Orofacial dyskinesia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "49386006",
+      "fsn": "Orofacial dyskinesia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Palmar erythema",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "56940005",
+      "fsn": "Palmar erythema (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Papilledema",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "423488006",
+      "fsn": "Papilledema - optic disc edema due to raised intracranial pressure (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Paronychia",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "71906005",
+      "fsn": "Paronychia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Parosmia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "708673009",
+      "fsn": "Parosmia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Pectus excavatum",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "391987005",
+      "fsn": "Pectus excavatum (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Pigeon chest",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "38774000",
+      "fsn": "Pectus carinatum (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "psoriasis",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "9014002",
+      "fsn": "Psoriasis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Rickety rosary",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "15214001",
+      "fsn": "Rachitic rosary (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Skin Lesion",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "95324001",
+      "fsn": "Skin lesion (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Spermatocele",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "49263001",
+      "fsn": "Spermatocele (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Torticollis",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "70070008",
+      "fsn": "Torticollis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Ulcer",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "76046001",
+      "fsn": "Ulcer of penis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Varicocele",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "51070004",
+      "fsn": "Varicocele (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "absent",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR",
+        "RESPIRATORY",
+        "ABDOMINAL",
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "2667000",
+      "fsn": "Absent (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "absent (0)",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "2667000",
+      "fsn": "Absent (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "aneurysmal",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "255378009",
+      "fsn": "Aneurysmal (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "brisk",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "263691002",
+      "fsn": "Brisk (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "central",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "26216008",
+      "fsn": "Central (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "doubtful (+/-)",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "42425007",
+      "fsn": "Equivocal (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Enlarged",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "260376009",
+      "fsn": "Enlarged (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "equivoc.",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "246589002",
+      "fsn": "Equivocal plantar response (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Exaggerated",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "260377000",
+      "fsn": "Exaggerated (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "extension",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "24154002",
+      "fsn": "Musculoskeletal extension, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "firm",
+      "systems": [
+        "GENERAL",
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "20583004",
+      "fsn": "Firm (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "fixed",
+      "systems": [
+        "GENERAL",
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "261010008",
+      "fsn": "Fixed (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Grade 1",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "258351006",
+      "fsn": "Grade 1 (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Grade 2",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "258352004",
+      "fsn": "Grade 2 (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Grade 3",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "258353009",
+      "fsn": "Grade 3 (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hard",
+      "systems": [
+        "GENERAL",
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "72505002",
+      "fsn": "Hard (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "high",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "75540009",
+      "fsn": "High (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Impaired",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "260379002",
+      "fsn": "Impaired (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "increased",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "35105006",
+      "fsn": "Increased (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Intact",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "11163003",
+      "fsn": "Intact (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "irregular",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "49608001",
+      "fsn": "Irregular (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "large",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "255509001",
+      "fsn": "Large (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "low",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "62482003",
+      "fsn": "Low (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Maculopapular",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "263804000",
+      "fsn": "Maculopapular (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Mass",
+      "systems": [
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "300848003",
+      "fsn": "Mass of body structure (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Midline",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "399488007",
+      "fsn": "Midline (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "mild",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "255604002",
+      "fsn": "Mild (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "mild (+)",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "255604002",
+      "fsn": "Mild (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "moderate",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "6736007",
+      "fsn": "Moderate (severity modifier) (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "moderate (++)",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "6736007",
+      "fsn": "Moderate (severity modifier) (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "multiple",
+      "systems": [
+        "GENERAL",
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "248528002",
+      "fsn": "Multiple lumps (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "negative",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "260385009",
+      "fsn": "Negative (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "nodular",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "255288007",
+      "fsn": "Nodular (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "normal",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR",
+        "RESPIRATORY",
+        "ABDOMINAL",
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "17621005",
+      "fsn": "Normal (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Over",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "238131007",
+      "fsn": "Overweight (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "palpable",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "103357000",
+      "fsn": "Palpable (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "papular",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "255438001",
+      "fsn": "Papular (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "paraumbilical",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "29862005",
+      "fsn": "Paraumbilical hernia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "positive",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "10828004",
+      "fsn": "Positive (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "present",
+      "systems": [
+        "GENERAL",
+        "RESPIRATORY",
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "52101004",
+      "fsn": "Present (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "pustular",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "255441005",
+      "fsn": "Pustular (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "raised",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "260399008",
+      "fsn": "Raised (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Recent",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "42176003",
+      "fsn": "Amnesia for recent events (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "reduced",
+      "systems": [
+        "RESPIRATORY",
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "1250004",
+      "fsn": "Decreased (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "regular",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "17854005",
+      "fsn": "Regular (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Sensory",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "55127008",
+      "fsn": "Trigeminal nerve sensory function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "severe (+++)",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "24484000",
+      "fsn": "Severe (severity modifier) (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "soft",
+      "systems": [
+        "GENERAL",
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "37378003",
+      "fsn": "Soft (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "spastic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "263875003",
+      "fsn": "Spastic (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tender",
+      "systems": [
+        "GENERAL",
+        "LOCOMOTOR",
+        "UROGENITAL"
+      ],
+      "primarySctid": "300820003",
+      "fsn": "Tender (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "tinkling",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "271684005",
+      "fsn": "Bowel sounds tinkling (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "vesicular",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "63727002",
+      "fsn": "Vesicular (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Volume",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "248642002",
+      "fsn": "Pulse volume (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "weak",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "260407003",
+      "fsn": "Weak (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "dull",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "39180009",
+      "fsn": "Chest dull to percussion (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "left iliac fossa",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "243964006",
+      "fsn": "Structure of left iliac fossa (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "left-sided",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "7771000",
+      "fsn": "Left (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "resonant",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "77422009",
+      "fsn": "Chest percussion normal (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "right iliac fossa",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "243963000",
+      "fsn": "Structure of right iliac fossa (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "right-sided",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "24028007",
+      "fsn": "Right (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "lt iliac fossa",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "243964006",
+      "fsn": "Structure of left iliac fossa (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "rt iliac fossa",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "243963000",
+      "fsn": "Structure of right iliac fossa (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tenderness in",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "43478001",
+      "fsn": "Abdominal tenderness (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "irreg. irregular",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "271637005",
+      "fsn": "Pulse irregularly irregular (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "reg. irregular",
+      "systems": [
+        "GENERAL",
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "271638000",
+      "fsn": "Pulse regularly irregular (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Bruit over",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "70466008",
+      "fsn": "Bruit (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "on the right",
+      "systems": [
+        "CARDIOVASCULAR",
+        "RESPIRATORY",
+        "UROGENITAL"
+      ],
+      "primarySctid": "24028007",
+      "fsn": "Right (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "on the left",
+      "systems": [
+        "RESPIRATORY",
+        "UROGENITAL"
+      ],
+      "primarySctid": "7771000",
+      "fsn": "Left (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Eczema over",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "43116000",
+      "fsn": "Eczema (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "to midline",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "399488007",
+      "fsn": "Midline (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "on right",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "24028007",
+      "fsn": "Right (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "on left",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "7771000",
+      "fsn": "Left (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Fingers clubbed",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "30760008",
+      "fsn": "Finger clubbing (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "GCS",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "248241002",
+      "fsn": "Glasgow coma score (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Chest wall deformity",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "448488004",
+      "fsn": "Deformity of chest wall (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "L limb paresis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "1137412000",
+      "fsn": "Weakness of muscle of lower limb (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "S1",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "47309005",
+      "fsn": "First heart sound, S>1<, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "S2",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "28827006",
+      "fsn": "Second heart sound, S>2<, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Finger-nose test",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "364718008",
+      "fsn": "Finger-nose test finding (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Heel-shin test",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "366719003",
+      "fsn": "Heel-shin test finding (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "lead-pipe rigidity",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "75147004",
+      "fsn": "Lead pipe muscle rigidity (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "two-point discrimination",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "299931000",
+      "fsn": "Two point discrimination distance (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "UMNL",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "249934009",
+      "fsn": "Facial weakness, upper motor neurone (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Rt lower limb",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "62175007",
+      "fsn": "Structure of right lower limb (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Lt lower limb",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "32153003",
+      "fsn": "Structure of left lower limb (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "MCP",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "70420003",
+      "fsn": "Metacarpophalangeal joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "MCPs",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "70420003",
+      "fsn": "Metacarpophalangeal joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "MTP",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "46658007",
+      "fsn": "Metatarsophalangeal joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "MTPs",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "46658007",
+      "fsn": "Metatarsophalangeal joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Rt upper limb",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "6921000",
+      "fsn": "Structure of right upper limb (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Right S-I joint",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "722778007",
+      "fsn": "Structure of right sacroiliac joint (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Lt upper limb",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "80768000",
+      "fsn": "Structure of left upper limb (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Left S-I joint",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "722777002",
+      "fsn": "Structure of left sacroiliac joint (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Cervical Spine",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "122494005",
+      "fsn": "Structure of cervical vertebral column (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Thoracic Spine",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "122495006",
+      "fsn": "Structure of thoracic vertebral column (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Lumbar spine",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "122496007",
+      "fsn": "Structure of lumbar vertebral column (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Urinary bladder",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "89837001",
+      "fsn": "Urinary bladder structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "left inguinal",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "236022004",
+      "fsn": "Left inguinal hernia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Right carotid artery",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "721033002",
+      "fsn": "Structure of right carotid artery (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "left carotid artery",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "721028001",
+      "fsn": "Structure of left carotid artery (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "cogwheel rigidity",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "55630000",
+      "fsn": "Cogwheel muscle rigidity (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "deviated to right",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "271631006",
+      "fsn": "Trachea displaced to right (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "deviated to left",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "271630007",
+      "fsn": "Trachea displaced to left (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Loss of lordosis",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "249711007",
+      "fsn": "Flattened lordosis (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Thyroid gland",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "69748006",
+      "fsn": "Thyroid structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Early diastolic",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "9559002",
+      "fsn": "Early diastolic murmur (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Rt inguinal",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "236021006",
+      "fsn": "Right inguinal hernia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Position Sense",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "271711003",
+      "fsn": "Joint position sense, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "abdominal aorta",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "7832008",
+      "fsn": "Abdominal aorta structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "PIP",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "871489002",
+      "fsn": "Structure of proximal interphalangeal joint of digit (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "PIPs",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "871489002",
+      "fsn": "Structure of proximal interphalangeal joint of digit (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Cannot be assessed",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "1156316003",
+      "fsn": "Cannot be determined (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Localised tenderness",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "247348008",
+      "fsn": "Tenderness (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "not palpable",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "271679004",
+      "fsn": "Liver not palpable (situation)",
+      "semanticTag": "situation",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "normal character",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "301137001",
+      "fsn": "Normal character apex beat (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Near vision",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "251743004",
+      "fsn": "Near visual acuity (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Pericardial rub",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "7036007",
+      "fsn": "Pericardial friction rub (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "dorsum of foot",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "2402003",
+      "fsn": "Structure of dorsum of foot (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Inguinal lymph nodes",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "8928004",
+      "fsn": "Inguinal lymph node structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "partially fixed",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "300825008",
+      "fsn": "Tethered (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Right hypochondrium",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "133946002",
+      "fsn": "Right hypochondriac region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Left hypochondrium",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "133945003",
+      "fsn": "Left hypochondriac region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "right renal artery",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "275208009",
+      "fsn": "Structure of right renal artery (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "left renal artery",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "275309004",
+      "fsn": "Structure of left renal artery (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Vibration Sense",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "397694001",
+      "fsn": "Ability to sense vibration (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Pleural rub",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "37636003",
+      "fsn": "Pleural friction rub (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "rt lower zone",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "281394001",
+      "fsn": "Structure of lower zone of lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "24028007"
+    },
+    {
+      "term": "rt upper zone",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "281392002",
+      "fsn": "Structure of upper zone of lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "24028007"
+    },
+    {
+      "term": "lt lower zone",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "281394001",
+      "fsn": "Structure of lower zone of lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "7771000"
+    },
+    {
+      "term": "lt upper zone",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "281392002",
+      "fsn": "Structure of upper zone of lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "7771000"
+    },
+    {
+      "term": "S4",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "48038003",
+      "fsn": "Fourth heart sound, S>4<, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Bowel sound",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "87042004",
+      "fsn": "Bowel sounds (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Sensory deficit",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "397974008",
+      "fsn": "Hypesthesia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Rash",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "271807003",
+      "fsn": "Eruption of skin (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "normal tone",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "827065006",
+      "fsn": "Normal tone in skeletal muscle (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "CMC",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "113237008",
+      "fsn": "Carpometacarpal joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Big Toe",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "78883009",
+      "fsn": "Great toe structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Ejection systolic",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "77197001",
+      "fsn": "Ejection murmur (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "left femoral",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "15971541000119105",
+      "fsn": "Left femoral hernia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "sebaceous cyst",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "62983000",
+      "fsn": "Sebaceous cyst of scrotum (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Mandib",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "1173001",
+      "fsn": "Structure of mandibular nerve (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Ophth",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "10056005",
+      "fsn": "Structure of ophthalmic nerve (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Oral thrush",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "79740000",
+      "fsn": "Candidiasis of mouth (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Memory loss",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "386807006",
+      "fsn": "Memory impairment (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Rt femoral",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "15971181000119105",
+      "fsn": "Right femoral hernia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "condylomata acuminata",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "266113007",
+      "fsn": "Genital warts (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "TMT",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "52741001",
+      "fsn": "Structure of tarsometatarsal joint (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "TMTs",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "52741001",
+      "fsn": "Structure of tarsometatarsal joint (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Lymph Nodes",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "59441001",
+      "fsn": "Structure of lymph node (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "No response",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "422768004",
+      "fsn": "Unresponsive (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "lower limbs",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "4180000",
+      "fsn": "Both lower extremities (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "upper limbs",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "88650009",
+      "fsn": "Both upper extremities (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "confused",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "40917007",
+      "fsn": "Clouded consciousness (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Patellar",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "54360005",
+      "fsn": "Patellar clonus (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "hemiplegic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "52751000",
+      "fsn": "Hemiplegic gait (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "paraplegic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "250035005",
+      "fsn": "Paraplegic gait (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Character",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "248656000",
+      "fsn": "Character of apex beat (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "fasciculations +",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "82470000",
+      "fsn": "Muscle fasciculation (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "inguinal",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "8928004",
+      "fsn": "Inguinal lymph node structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "wasted",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "88092000",
+      "fsn": "Muscle atrophy (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "inversion",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "13130004",
+      "fsn": "Foot inversion, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "feet",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "8580001",
+      "fsn": "Both feet (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "hyperactive",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "18101008",
+      "fsn": "Bowel sounds hyperactive (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Consciousness",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "6942003",
+      "fsn": "Level of consciousness (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "average",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "26941006",
+      "fsn": "Average intellect (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "average",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "248324001",
+      "fsn": "Well nourished (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "macular",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "271756005",
+      "fsn": "Macular eruption (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "eversion",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "69202003",
+      "fsn": "Foot eversion, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "systolic",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "271657009",
+      "fsn": "Systolic cardiac thrill (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "rt half",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "51872008",
+      "fsn": "Right thorax structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Crepitations",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "48409008",
+      "fsn": "Respiratory crackles (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Oral pigmentation",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "249405005",
+      "fsn": "Pigmentation of oral mucosa (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Fundoscopy",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "53524009",
+      "fsn": "Ophthalmoscopy (procedure)",
+      "semanticTag": "procedure",
+      "fhirTarget": "Observation.method"
+    },
+    {
+      "term": "normal site",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "301138006",
+      "fsn": "Apex beat normal position (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "to neck",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "45048000",
+      "fsn": "Neck structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "deformed",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "445144002",
+      "fsn": "Deformity of limb (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Shoulder",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "16982005",
+      "fsn": "Shoulder region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "lt half",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "40768004",
+      "fsn": "Left thorax structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Expansion",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "6427007",
+      "fsn": "Chest expansion (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Popliteal",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "74828005",
+      "fsn": "Popliteal pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "ataxic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "25136009",
+      "fsn": "Ataxic gait (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "mobile",
+      "systems": [
+        "GENERAL",
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "300824007",
+      "fsn": "Moveable (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "single",
+      "systems": [
+        "GENERAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "248527007",
+      "fsn": "Single lump (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Scrotum",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "20233005",
+      "fsn": "Scrotal structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "diastolic",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "271658004",
+      "fsn": "Diastolic cardiac thrill (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Maxil",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "91622003",
+      "fsn": "Structure of maxillary nerve (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "to axilla",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "91470000",
+      "fsn": "Axillary region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "dorsiflexion",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "71496008",
+      "fsn": "Dorsiflexion of foot, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Carotid",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "91214002",
+      "fsn": "Carotid arterial pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "femoral",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "67316000",
+      "fsn": "Femoral pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "femoral",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "279802007",
+      "fsn": "Femoral lymph node group (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "scaphoid",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "56446007",
+      "fsn": "Scaphoid abdomen (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Staccato",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "102936006",
+      "fsn": "Staccato speech (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "foot",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "56459004",
+      "fsn": "Foot structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "head",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "69536005",
+      "fsn": "Head structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Finger",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "7569003",
+      "fsn": "Finger structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Number",
+      "systems": [
+        "GENERAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "248526003",
+      "fsn": "Number of lumps (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Supinator",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "246582006",
+      "fsn": "Supinator reflex (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "bilateral",
+      "systems": [
+        "GENERAL",
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "51440002",
+      "fsn": "Right and left (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "bronchial",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "79451004",
+      "fsn": "Bronchial breathing (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Ankle",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "344001",
+      "fsn": "Ankle region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hands",
+      "systems": [
+        "GENERAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "12861001",
+      "fsn": "Both hands (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "liver",
+      "systems": [
+        "CARDIOVASCULAR",
+        "ABDOMINAL"
+      ],
+      "primarySctid": "10200004",
+      "fsn": "Liver structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Mouth",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "123851003",
+      "fsn": "Mouth region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Penis",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "18911002",
+      "fsn": "Penile structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tumour",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "300515007",
+      "fsn": "Mass of penis (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Wrist",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "8205005",
+      "fsn": "Wrist region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "diminished",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "1250004",
+      "fsn": "Decreased (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Speech",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "363918005",
+      "fsn": "Speech observable (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Slurred",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "289195008",
+      "fsn": "Slurred speech (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "violent",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "248004009",
+      "fsn": "Physical aggression (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "extensor",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "366575004",
+      "fsn": "Extensor plantar response finding (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Size",
+      "systems": [
+        "GENERAL",
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "248529005",
+      "fsn": "Lump size (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tone",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "6918002",
+      "fsn": "Muscle tone (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "agitated",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "47295007",
+      "fsn": "Psychomotor agitation (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Reflexes",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "87572000",
+      "fsn": "Reflex (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Response",
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "options": [
+          {
+            "label": "Normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "Diminished",
+            "sctid": "1250004",
+            "fsn": "Decreased (qualifier value)"
+          },
+          {
+            "label": "Exaggerated",
+            "sctid": "260377000",
+            "fsn": "Exaggerated (qualifier value)"
+          },
+          {
+            "label": "Absent",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "Brisk",
+            "sctid": "263691002",
+            "fsn": "Brisk (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "sluggish",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "15280003",
+      "fsn": "Decreased bowel sounds (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "oppos.",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "249959000",
+      "fsn": "Opposition of thumb, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Radial",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "65452004",
+      "fsn": "Radial pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Percussion Note",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "364058004",
+      "fsn": "Chest percussion (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Note",
+        "options": [
+          {
+            "label": "normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "dull",
+            "sctid": "39180009",
+            "fsn": "Chest dull to percussion (finding)"
+          },
+          {
+            "label": "stony dull",
+            "sctid": "47861000",
+            "fsn": "Chest stony dull to percussion (finding)"
+          },
+          {
+            "label": "resonant",
+            "sctid": "77422009",
+            "fsn": "Chest percussion normal (finding)"
+          },
+          {
+            "label": "hyperresonant",
+            "sctid": "64964006",
+            "fsn": "Hyperresonance (finding)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Plantar",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "91365008",
+      "fsn": "Plantar reflex (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Response",
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "options": [
+          {
+            "label": "Flexor",
+            "sctid": "366565002",
+            "fsn": "Flexor plantar response finding (finding)"
+          },
+          {
+            "label": "Extensor",
+            "sctid": "366575004",
+            "fsn": "Extensor plantar response finding (finding)"
+          },
+          {
+            "label": "Equivocal",
+            "sctid": "246589002",
+            "fsn": "Equivocal plantar response (finding)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Triceps",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "271716008",
+      "fsn": "Triceps reflex (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Elbow",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "16953009",
+      "fsn": "Elbow joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "limbs",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "66019005",
+      "fsn": "Limb structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "hypogastrium",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "11708003",
+      "fsn": "Hypogastric region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "pelvis",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "12921003",
+      "fsn": "Structure of pelvis (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Spleen",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "78961009",
+      "fsn": "Splenic structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "face",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "89545001",
+      "fsn": "Face structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "hand",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "85562004",
+      "fsn": "Hand structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "neck",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "45048000",
+      "fsn": "Neck structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "toes",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "29707007",
+      "fsn": "Toe structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Trachea",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "271628005",
+      "fsn": "Position of trachea (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Position",
+        "options": [
+          {
+            "label": "central",
+            "sctid": "26216008",
+            "fsn": "Central (qualifier value)"
+          },
+          {
+            "label": "deviated to left",
+            "sctid": "271630007",
+            "fsn": "Trachea displaced to left (disorder)"
+          },
+          {
+            "label": "deviated to right",
+            "sctid": "271631006",
+            "fsn": "Trachea displaced to right (disorder)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "Long-term",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247588002",
+      "fsn": "Poor long-term memory (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "impalpable",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "399333009",
+      "fsn": "Apex beat not palpable (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "epigastrium",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "27947004",
+      "fsn": "Epigastric region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "cervical",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "81105003",
+      "fsn": "Cervical lymph node structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Biceps",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "30901003",
+      "fsn": "Biceps reflex (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "apex",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "13383001",
+      "fsn": "Structure of apex of heart (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "flexor",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "366565002",
+      "fsn": "Flexor plantar response finding (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Global",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "48167000",
+      "fsn": "Amnesia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Short-term",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247592009",
+      "fsn": "Poor short-term memory (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Motor",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "69444007",
+      "fsn": "Trigeminal nerve motor function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Thumb",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "76505004",
+      "fsn": "Thumb structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Knee",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "72696002",
+      "fsn": "Knee region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "hypertrophied",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "249829006",
+      "fsn": "Skeletal muscle hypertrophy (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "anxious",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "48694002",
+      "fsn": "Anxiety (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Guarding in",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "249545003",
+      "fsn": "Abdominal guarding (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "frail",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "248279007",
+      "fsn": "Frailty (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "trunk",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "22943007",
+      "fsn": "Trunk structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Rhonchi",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "24612001",
+      "fsn": "Wheeze - rhonchi (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "incisional",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "236037000",
+      "fsn": "Incisional hernia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Subnormal",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247578003",
+      "fsn": "Low intelligence (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "alert",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "248234008",
+      "fsn": "Mentally alert (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hip",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "24136001",
+      "fsn": "Hip joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Axillary",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "68171009",
+      "fsn": "Axillary lymph node structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "audible",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "52101004",
+      "fsn": "Present (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Site",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "248660002",
+      "fsn": "Position of apex beat (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Best motor response",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "281396004",
+      "fsn": "Glasgow Coma Scale motor response subscore (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Palsy",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "1370930009",
+      "fsn": "Cranial nerve palsy (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Under",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "248342006",
+      "fsn": "Underweight (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "TIP",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "725412007",
+      "fsn": "Structure of distal interphalangeal joint (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "loud",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "271661003",
+      "fsn": "Heart sounds exaggerated (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hernia",
+      "systems": [
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "52515009",
+      "fsn": "Hernia of abdominal cavity (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Quadriplegia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "11538006",
+      "fsn": "Quadriplegia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Cachectic",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "238108007",
+      "fsn": "Cachexia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "hypotonic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "398151007",
+      "fsn": "Decreased muscle tone (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Scoliosis",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "298382003",
+      "fsn": "Scoliosis deformity of spine (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "submandibular",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "59503006",
+      "fsn": "Structure of submandibular lymph node (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "toe",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "29707007",
+      "fsn": "Toe structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "DM retinopathy",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "4855003",
+      "fsn": "Retinopathy due to diabetes mellitus (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "apraxic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "30767006",
+      "fsn": "Gait apraxia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Brachial",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "420340005",
+      "fsn": "Brachial pulse, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "kyphosis",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "414564002",
+      "fsn": "Kyphosis deformity of spine (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Visible renal mass",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "309088003",
+      "fsn": "Renal mass (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "whole body",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "38266002",
+      "fsn": "Entire body as a whole (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "stony dull",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "47861000",
+      "fsn": "Chest stony dull to percussion (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Skin lesions",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "95324001",
+      "fsn": "Skin lesion (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "waist",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "33673004",
+      "fsn": "Structure of waist (surface region) (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Quadriparesis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "91327001",
+      "fsn": "Quadriparesis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "over right lobe",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "29565003",
+      "fsn": "Structure of right lobe of thyroid gland (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "over left lobe",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "79163004",
+      "fsn": "Structure of left lobe of thyroid gland (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "ankles",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "69948000",
+      "fsn": "Both ankles (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "knees",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "36701003",
+      "fsn": "Both knees (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "U limb paresis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "713512009",
+      "fsn": "Muscle weakness of upper limb (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "distended",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "41931001",
+      "fsn": "Distension of abdomen (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "both",
+      "systems": [
+        "NEUROLOGICAL",
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "51440002",
+      "fsn": "Right and left (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "L limb paralysis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "80420005",
+      "fsn": "Monoplegia of lower limb (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "U limb paralysis",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "41764006",
+      "fsn": "Monoplegia of upper limb (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "doubtful",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "42425007",
+      "fsn": "Equivocal (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "wrists",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "8205005",
+      "fsn": "Wrist region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Rt lat. bending",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "255538003",
+      "fsn": "Lateral flexion, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "24028007"
+    },
+    {
+      "term": "lt mid zone",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "281393007",
+      "fsn": "Structure of middle zone of lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "7771000"
+    },
+    {
+      "term": "rt mid zone",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "281393007",
+      "fsn": "Structure of middle zone of lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "24028007"
+    },
+    {
+      "term": "Lt lat. bending",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "255538003",
+      "fsn": "Lateral flexion, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "7771000"
+    },
+    {
+      "term": "Bumps",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "445328000",
+      "fsn": "Papule of skin (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "symmetrically",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "255473004",
+      "fsn": "Symmetrical (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "non responsive",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "246592003",
+      "fsn": "Absent plantar response (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Best Verbal response",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "281397008",
+      "fsn": "Glasgow Coma Scale verbal response subscore (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Eye-opening",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "281395000",
+      "fsn": "Glasgow Coma Score eye opening subscore (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Involuntary movements",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "267078001",
+      "fsn": "Involuntary movement (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Boils over",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "416675009",
+      "fsn": "Furuncle (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "both renal arteries",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "2841007",
+      "fsn": "Structure of renal artery (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "shoulders",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "16982005",
+      "fsn": "Shoulder region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "rt base",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "51785002",
+      "fsn": "Structure of base of right lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "supratrochlear",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "279809003",
+      "fsn": "Supratrochlear lymph node group (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "elbows",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "16953009",
+      "fsn": "Elbow joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "lt base",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "60859004",
+      "fsn": "Structure of base of left lung (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "muffled",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "271662005",
+      "fsn": "Heart sounds diminished (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "paraaortic",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "245285004",
+      "fsn": "Para-aortic lymph node group (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tenderness in costovertebral angle",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "102830001",
+      "fsn": "Renal angle tenderness (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Surgical Scars",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "442523003",
+      "fsn": "Surgical scar finding (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Ataxic dysarthria",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "229687004",
+      "fsn": "Cerebellar dysarthria (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Bulbar dysarthria",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "229685007",
+      "fsn": "Flaccid dysarthria (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "hyperresonant",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "64964006",
+      "fsn": "Hyperresonance (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Short-term and long-term",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247592009",
+      "fsn": "Poor short-term memory (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "secondarySctid": "247588002",
+      "secondaryRole": "co_code",
+      "secondaryFsn": "Poor long-term memory (finding)"
+    },
+    {
+      "term": "hips",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "24136001",
+      "fsn": "Hip joint structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Recent and short-term",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247592009",
+      "fsn": "Poor short-term memory (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "secondarySctid": "42176003",
+      "secondaryRole": "co_code",
+      "secondaryFsn": "Amnesia for recent events (finding)"
+    },
+    {
+      "term": "Recent and long-term",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247588002",
+      "fsn": "Poor long-term memory (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "secondarySctid": "42176003",
+      "secondaryRole": "co_code",
+      "secondaryFsn": "Amnesia for recent events (finding)"
+    },
+    {
+      "term": "Right lumbar area",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "1017213002",
+      "fsn": "Structure of right abdominal lumbar region (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Left lumbar area",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "1017212007",
+      "fsn": "Structure of left abdominal lumbar region (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Sensory aphasia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "229664007",
+      "fsn": "Receptive dysphasia (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Pain/Temp",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "397704003",
+      "fsn": "Pain sensation, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "secondarySctid": "397638001",
+      "secondaryRole": "co_code",
+      "secondaryFsn": "Thermal sensation, function (observable entity)"
+    },
+    {
+      "term": "Power right side",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "249948009",
+      "fsn": "Grade of muscle power (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "24028007"
+    },
+    {
+      "term": "Bulk",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "364570006",
+      "fsn": "Size of skeletal muscle (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Power left side",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "249948009",
+      "fsn": "Grade of muscle power (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "7771000"
+    },
+    {
+      "term": "2nd Lt intercost. sp.",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "718479005",
+      "fsn": "Structure of cardiac auscultation pulmonic area (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "both carotid arteries",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "69105007",
+      "fsn": "Carotid artery structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Atrophic glossitis",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "9491003",
+      "fsn": "Atrophy of tongue papillae (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "2nd Rt intercost. sp.",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "718480008",
+      "fsn": "Structure of cardiac auscultation aortic area (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Breath sound",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "52653008",
+      "fsn": "Respiratory sounds (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation",
+      "guidedSlots": {
+        "primaryLabel": "Sound",
+        "options": [
+          {
+            "label": "normal",
+            "sctid": "17621005",
+            "fsn": "Normal (qualifier value)"
+          },
+          {
+            "label": "absent",
+            "sctid": "2667000",
+            "fsn": "Absent (qualifier value)"
+          },
+          {
+            "label": "reduced",
+            "sctid": "1250004",
+            "fsn": "Decreased (qualifier value)"
+          }
+        ]
+      }
+    },
+    {
+      "term": "surrounding testicle",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "12817009",
+      "fsn": "Tunica vaginalis structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Romberg's test",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "373620007",
+      "fsn": "Romberg test (procedure)",
+      "semanticTag": "procedure",
+      "fhirTarget": "Observation.method"
+    },
+    {
+      "term": "Added sound",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "248690009",
+      "fsn": "Added heart sounds (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "normal bulk",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "298275000",
+      "fsn": "Skeletal muscle size normal (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "freely mobile",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "300824007",
+      "fsn": "Moveable (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "high-stepping",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "27253007",
+      "fsn": "Foot-drop gait (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "just palpable",
+      "systems": [
+        "ABDOMINAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "103357000",
+      "fsn": "Palpable (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "only withdrawal",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "450847001",
+      "fsn": "Responds to pain (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "above testicle",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "49957000",
+      "fsn": "Spermatic cord structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "umbilical area",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "90290004",
+      "fsn": "Umbilical region structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Epididymal fibroma",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "92088003",
+      "fsn": "Benign neoplasm of epididymis (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tonsillar Membrane",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "301791008",
+      "fsn": "Exudate on tonsils (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Cerebellar Signs",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "85352007",
+      "fsn": "Coordination (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Fine Touch",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247311004",
+      "fsn": "Light touch, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Distant vision",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "251739003",
+      "fsn": "Distance visual acuity (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "back of knee",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "32361000",
+      "fsn": "Popliteal fossa structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Coated tongue",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "80060002",
+      "fsn": "Furred tongue (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "heaving type",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "421433001",
+      "fsn": "Precordial heave (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "sign of hypoandrogenism",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "48723006",
+      "fsn": "Male hypogonadism (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "front of elbow",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "50496004",
+      "fsn": "Structure of cubital fossa (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "flanks full",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "41931001",
+      "fsn": "Distension of abdomen (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "secondarySctid": "58602004",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Flank structure (body structure)"
+    },
+    {
+      "term": "big toes",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "78883009",
+      "fsn": "Great toe structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    },
+    {
+      "term": "Rebound phenomena",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "28581003",
+      "fsn": "Rebound dysmetria (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "in testicle proper",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "40689003",
+      "fsn": "Testis structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "All movements",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "404980009",
+      "fsn": "Spine - range of movement (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Sensory deficit in nerve distribution",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "397974008",
+      "fsn": "Hypesthesia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Sensory deficit in dermatomal distribution",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "30553004",
+      "fsn": "Spinal nerve sensory loss (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Jaw Jerk",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "4531001",
+      "fsn": "Jaw reflex (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Movement restriction",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "840678003",
+      "fsn": "Decreased range of spine movement (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Depressed left apex",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "448488004",
+      "fsn": "Deformity of chest wall (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation",
+      "secondarySctid": "14559000",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Structure of apex of left lung (body structure)"
+    },
+    {
+      "term": "Meatal stenosis",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "197919005",
+      "fsn": "Stenosis of urinary meatus (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Lower left sternal edge",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "718483005",
+      "fsn": "Structure of cardiac auscultation tricuspid area (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "trunk and limbs",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "22943007",
+      "fsn": "Trunk structure (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "secondarySctid": "66019005",
+      "secondaryRole": "co_code",
+      "secondaryFsn": "Limb structure (body structure)"
+    },
+    {
+      "term": "down and out",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "248661003",
+      "fsn": "Apex beat displaced (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "shifted out",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "248661003",
+      "fsn": "Apex beat displaced (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Confused, disoriented",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "62476001",
+      "fsn": "Disorientated (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "secondarySctid": "40917007",
+      "secondaryRole": "co_code",
+      "secondaryFsn": "Clouded consciousness (finding)"
+    },
+    {
+      "term": "Extension to painful stimuli (decerebrate posture)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "23073007",
+      "fsn": "Decerebrate posture (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Depressed rt apex",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "448488004",
+      "fsn": "Deformity of chest wall (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation",
+      "secondarySctid": "62884005",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Structure of apex of right lung (body structure)"
+    },
+    {
+      "term": "Bruit in costovertebral angle",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "419230002",
+      "fsn": "Renal bruit (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Ill-defined",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "300841009",
+      "fsn": "Poorly defined (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "vesicular with prolong expiration",
+      "systems": [
+        "RESPIRATORY"
+      ],
+      "primarySctid": "248586000",
+      "fsn": "Prolonged expiration (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "secondarySctid": "77047003",
+      "secondaryRole": "co_code",
+      "secondaryFsn": "Vesicular breathing (finding)"
+    },
+    {
+      "term": "All modalities",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "397725003",
+      "fsn": "Somatic sensation, function (observable entity)",
+      "semanticTag": "observable entity",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Sensory deficit in spinal cord distribution",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "397974008",
+      "fsn": "Hypesthesia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "visibly distended",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "54768000",
+      "fsn": "Distension of urinary bladder (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "palpably distended",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "249586005",
+      "fsn": "Urinary bladder palpable (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "all areas",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "60132005",
+      "fsn": "Generalized (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Kidney(s) ballotable",
+      "systems": [
+        "UROGENITAL"
+      ],
+      "primarySctid": "249579002",
+      "fsn": "Kidney palpable (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation",
+      "secondarySctid": "300823001",
+      "secondaryRole": "qualifier",
+      "secondaryFsn": "Ballottable (qualifier value)"
+    },
+    {
+      "term": "Abnormal flexion to painful stimuli (decorticate posture)",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "85157005",
+      "fsn": "Decorticate posture (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Small muscles wasted",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "88092000",
+      "fsn": "Muscle atrophy (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation",
+      "secondarySctid": "118497009",
+      "secondaryRole": "finding_site",
+      "secondaryFsn": "Structure of intrinsic muscle of hand (body structure)"
+    },
+    {
+      "term": "Oriented, converses normally",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "247663003",
+      "fsn": "Orientated (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Other Mass(es)",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "271860004",
+      "fsn": "Abdominal mass (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "bilaterally",
+      "systems": [
+        "GENERAL",
+        "RESPIRATORY",
+        "NEUROLOGICAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "51440002",
+      "fsn": "Right and left (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "dysaesthetic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "279079003",
+      "fsn": "Dysesthesia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Dysdiadochokinesia",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "23133003",
+      "fsn": "Dysdiadochokinesis (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Endsystolic",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "65254001",
+      "fsn": "Late systolic murmur (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Extraordinary",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "367358004",
+      "fsn": "Above average intellect (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "festinant",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "397776000",
+      "fsn": "Festinating gait (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Hemiballismus",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "66637005",
+      "fsn": "Hemiballism (disorder)",
+      "semanticTag": "disorder",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "huge",
+      "systems": [
+        "ABDOMINAL"
+      ],
+      "primarySctid": "46998006",
+      "fsn": "Massive (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "hyperaesthetic",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "14151009",
+      "fsn": "Hyperesthesia (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "malnourished",
+      "systems": [
+        "GENERAL"
+      ],
+      "primarySctid": "248325000",
+      "fsn": "Undernourished (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Middiastolic",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "79758006",
+      "fsn": "Mid-diastolic murmur (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Midsystolic",
+      "systems": [
+        "CARDIOVASCULAR"
+      ],
+      "primarySctid": "68494000",
+      "fsn": "Mid-systolic murmur (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "nontender",
+      "systems": [
+        "GENERAL",
+        "UROGENITAL"
+      ],
+      "primarySctid": "300821004",
+      "fsn": "Non-tender (qualifier value)",
+      "semanticTag": "qualifier value",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "Tics",
+      "systems": [
+        "NEUROLOGICAL"
+      ],
+      "primarySctid": "386783003",
+      "fsn": "Tic (finding)",
+      "semanticTag": "finding",
+      "fhirTarget": "Observation"
+    },
+    {
+      "term": "TIPs",
+      "systems": [
+        "LOCOMOTOR"
+      ],
+      "primarySctid": "725412007",
+      "fsn": "Structure of distal interphalangeal joint (body structure)",
+      "semanticTag": "body structure",
+      "fhirTarget": "Observation",
+      "lateralitySctid": "51440002"
+    }
+  ]
+}

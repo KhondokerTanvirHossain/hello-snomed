@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-route="overview">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinioo — Doctor-Native SNOMED CT Terminology Server Prototype</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    /* =========================================================================
+       CLINIOO DESIGN SYSTEM TOKENS (Locked to DESIGN.md)
+       Apple HIG Botanical Emerald + Sunlit Lime · High-Contrast Light & Dark
+       ========================================================================= */
+    :root,
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #EBEEF2;
+      --bg-surface: #FFFFFF;
+      --bg-grouped: #F2F4F7;
+      --bg-hover: #E4E7EC;
+      --bg-elevated: rgba(255, 255, 255, 0.90);
+      --bg-scrim: rgba(0, 0, 0, 0.48);
+
+      --ink-primary: #000000;
+      --ink-secondary: #344054;
+      --ink-tertiary: #475467;
+
+      --border-hairline: #D0D5DD;
+      --border-strong: #98A2B3;
+      --border-glass-top: rgba(255, 255, 255, 0.92);
+
+      --accent: #007038;
+      --accent-hover: #005C2E;
+      --accent-ink: #FFFFFF;
+      --accent-tint: rgba(0, 112, 56, 0.10);
+      --accent-ring: rgba(0, 112, 56, 0.28);
+
+      --brand-lime: #84CC16;
+      --sem-danger: #B42318;
+      --sem-danger-tint: rgba(180, 35, 24, 0.10);
+      --sem-warning: #B54708;
+      --sem-warning-tint: rgba(181, 71, 8, 0.11);
+      --sem-verified: #007038;
+      --sem-verified-tint: rgba(0, 112, 56, 0.10);
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 1px rgba(0, 0, 0, 0.08);
+      --shadow-floating: 0 14px 36px -4px rgba(0, 0, 0, 0.18), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+      --shadow-paper: 0 22px 54px -12px rgba(0, 0, 0, 0.28);
+
+      /* Overview World (Light) */
+      --ov-bg: #F6F8F7;
+      --ov-surface: rgba(255, 255, 255, 0.82);
+      --ov-border: rgba(15, 23, 42, 0.12);
+      --ov-ink-1: #090D10;
+      --ov-ink-2: #334155;
+      --ov-ink-3: #64748B;
+      --ov-pill-bg: #007038;
+      --ov-pill-ink: #FFFFFF;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #000000;
+      --bg-surface: #15181E;
+      --bg-grouped: #1E232C;
+      --bg-hover: #282F3B;
+      --bg-elevated: rgba(24, 29, 38, 0.90);
+      --bg-scrim: rgba(0, 0, 0, 0.74);
+
+      --ink-primary: #FFFFFF;
+      --ink-secondary: #D0D5DD;
+      --ink-tertiary: #98A2B3;
+
+      --border-hairline: #2C333F;
+      --border-strong: #475467;
+      --border-glass-top: rgba(255, 255, 255, 0.14);
+
+      --accent: #22C55E;
+      --accent-hover: #4ADE80;
+      --accent-ink: #052E16;
+      --accent-tint: rgba(34, 197, 94, 0.16);
+      --accent-ring: rgba(34, 197, 94, 0.34);
+
+      --brand-lime: #BEF264;
+      --sem-danger: #F97066;
+      --sem-danger-tint: rgba(249, 112, 102, 0.16);
+      --sem-warning: #FDB022;
+      --sem-warning-tint: rgba(253, 176, 34, 0.16);
+      --sem-verified: #4ADE80;
+      --sem-verified-tint: rgba(74, 222, 128, 0.16);
+
+      --shadow-card: none;
+      --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.55);
+      --shadow-floating: 0 18px 44px rgba(0, 0, 0, 0.64), 0 2px 10px rgba(0, 0, 0, 0.36);
+      --shadow-paper: 0 24px 64px -12px rgba(0, 0, 0, 0.72);
+
+      /* Overview World (Dark) */
+      --ov-bg: #000000;
+      --ov-surface: rgba(12, 16, 20, 0.74);
+      --ov-border: rgba(255, 255, 255, 0.13);
+      --ov-ink-1: #FFFFFF;
+      --ov-ink-2: rgba(255, 255, 255, 0.76);
+      --ov-ink-3: rgba(255, 255, 255, 0.50);
+      --ov-pill-bg: #FFFFFF;
+      --ov-pill-ink: #040709;
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+      --radius-xl: 16px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-press: 80ms;
+      --dur-fast: 140ms;
+      --dur-base: 210ms;
+      --nav-h: 56px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    ::selection { background: var(--accent-tint); color: var(--ink-primary); }
+    html {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      transition: background var(--dur-base) ease, color var(--dur-base) ease;
+    }
+    html[data-route="overview"] body { background: var(--ov-bg); color: var(--ov-ink-1); }
+    html[data-route="graph"] body { background: #070A0D; color: #F3F6F9; overflow: hidden; }
+
+    input, button, select { font-family: inherit; caret-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    .pressable {
+      transition: transform var(--dur-press) ease-out, background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+    .pressable:active { transform: scale(0.98); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .pressable:active { transform: none; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-layer { background: var(--bg-surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    }
+
+    /* =========================================================================
+       SHARED STICKY TRANSLUCENT APPLE-GLASS TOP NAV BAR
+       ========================================================================= */
+    .glass-layer {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+    .global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: var(--nav-h);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    html[data-route="graph"] .global-nav {
+      background: rgba(11, 15, 20, 0.84);
+      border-bottom-color: rgba(255, 255, 255, 0.10);
+      color: #F3F6F9;
+    }
+    html[data-route="graph"] .global-nav .nav-tab { color: rgba(226, 232, 240, 0.72); }
+    html[data-route="graph"] .global-nav .nav-tab[aria-current="page"] { color: #FFFFFF; background: rgba(255,255,255,0.10); }
+    html[data-route="graph"] .global-nav .brand-title { color: #FFFFFF; }
+    html[data-route="graph"] .global-nav .phi-badge { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: rgba(226,232,240,0.78); }
+    html[data-route="graph"] .global-nav .btn-icon { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: #FFFFFF; }
+    html[data-route="graph"] .global-nav .logo-mark-adaptive { filter: brightness(1.65) saturate(1.25); }
+
+    .global-nav-inner {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .logo-mark { display: block; object-fit: contain; flex-shrink: 0; }
+    html[data-theme="dark"] .logo-mark-adaptive { filter: brightness(1.65) saturate(1.25); }
+    .brand-title { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.025em; color: var(--ink-primary); }
+
+    .nav-routes { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { background: var(--bg-grouped); color: var(--ink-primary); }
+    .nav-tab[aria-current="page"] {
+      background: var(--accent-tint);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .phi-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-tertiary);
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+    @media (max-width: 860px) { .phi-badge { display: none; } }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-icon:hover { background: var(--bg-grouped); border-color: var(--border-strong); }
+
+    /* Shared Buttons & Sliding Segmented Control */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-surface); color: var(--ink-primary); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-grouped); }
+
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 2px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      width: 164px;
+      user-select: none;
+    }
+    .segmented-thumb {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: calc(50% - 2px);
+      height: calc(100% - 4px);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-thumb);
+      transition: transform 200ms var(--ease-spring);
+      pointer-events: none;
+    }
+    .segmented[data-index="1"] .segmented-thumb { transform: translateX(100%); }
+    .segmented button {
+      position: relative; z-index: 1;
+      border: none; background: transparent;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+    .segmented button[aria-pressed="true"] { color: var(--ink-primary); }
+
+    /* Route Views (4 Completely Separate Worlds) */
+    .world { display: none; }
+    .world.active { display: block; }
+
+    /* =========================================================================
+       WORLD 1: OVERVIEW (LANDING — PERSUADE MODE · GPU GLSL 4-ACT CHOREOGRAPHY)
+       ========================================================================= */
+    #gpu-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+    }
+    html[data-route="overview"] #gpu-stage { display: block; }
+    #gpu-stage canvas { width: 100%; height: 100%; display: block; }
+
+    #fluted-curtain {
+      position: fixed;
+      top: var(--nav-h); left: 0; bottom: 0;
+      width: 50vw;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0) 6px, rgba(0,0,0,0.16) 12px);
+      backdrop-filter: blur(7px) saturate(145%);
+      -webkit-backdrop-filter: blur(7px) saturate(145%);
+      transition: opacity 220ms ease;
+      display: none;
+    }
+    html[data-route="overview"] #fluted-curtain { display: block; }
+
+    .ov-main { position: relative; z-index: 5; }
+    .ov-act {
+      min-height: calc(100vh - var(--nav-h));
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (max-width: 780px) { .ov-act { padding: 48px 20px; } }
+
+    .ov-hero { align-items: flex-end; }
+    .ov-hero-block {
+      width: min(590px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .ov-h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 4.3vw, 3.85rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      color: var(--ov-ink-1);
+    }
+    .ov-h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 3.4vw, 2.95rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ov-ink-1);
+    }
+    .ov-p {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--ov-ink-2);
+      max-width: 50ch;
+    }
+    .ov-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ov-pill-pri {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 20px;
+      border-radius: 99px;
+      border: none;
+      background: var(--ov-pill-bg);
+      color: var(--ov-pill-ink);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ov-pill-sec {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 99px;
+      border: 1px solid var(--ov-border);
+      background: var(--ov-surface);
+      backdrop-filter: blur(16px);
+      color: var(--ov-ink-1);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ov-glass {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--ov-surface);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--ov-border);
+    }
+    .ov-chip {
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--ov-border);
+      background: transparent;
+      color: var(--ov-ink-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ov-chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+    .ov-node-pill {
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent);
+      font-size: 0.75rem;
+      color: var(--ov-ink-1);
+    }
+
+    .ov-split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+    @media (max-width: 860px) { .ov-split { grid-template-columns: 1fr; gap: 32px; } }
+    .cmp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid var(--ov-border);
+      font-size: 0.8125rem;
+    }
+    .cmp-row:first-child { border-top: none; padding-top: 0; }
+    .engine-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; margin-top: 18px; }
+    @media (max-width: 780px) { .engine-grid { grid-template-columns: 1fr; } }
+
+    /* =========================================================================
+       WORLD 2: WORKBENCH (OPERATE <-> EXPERIENCE · DECISION 3C STACKED STUDIO)
+       ========================================================================= */
+    .wb-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .wb-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preset-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .preset-pill {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-pill:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+    .preset-pill.active { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* 2-Row Clinical Header */
+    .erx-header { display: flex; flex-direction: column; gap: 10px; }
+    .erx-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .erx-header-row.patient-bar {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .erx-wordmark { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; }
+    .patient-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--ink-secondary); }
+    .patient-name { font-weight: 700; color: var(--ink-primary); }
+    .patient-id { font-size: 0.75rem; color: var(--ink-tertiary); }
+
+    /* 5 Clinical Tabs */
+    .erx-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 16px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow-x: auto;
+    }
+    .erx-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 12px 11px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .erx-tab:hover { color: var(--ink-primary); }
+    .erx-tab[aria-selected="true"] { color: var(--ink-primary); font-weight: 700; }
+    .erx-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 10px; right: 10px; bottom: 0;
+      height: 2.5px;
+      border-radius: 2px 2px 0 0;
+      background: var(--accent);
+    }
+    .tab-count {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+    .erx-tab[aria-selected="true"] .tab-count { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+
+    .erx-split { display: grid; grid-template-columns: 5fr 7fr; min-height: 430px; }
+    @media (max-width: 860px) { .erx-split { grid-template-columns: 1fr; } }
+    .erx-left {
+      padding: 20px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (max-width: 860px) { .erx-left { border-right: none; border-bottom: 1px solid var(--border-hairline); } }
+    .erx-right {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .sub-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sub-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .sub-pill.active { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+
+    /* Compact Tabular Vitals Strip (On Examination) */
+    .vitals-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+    }
+    @media (max-width: 640px) { .vitals-strip { grid-template-columns: repeat(2, 1fr); } }
+    .vital-cell { display: flex; flex-direction: column; gap: 3px; }
+    .vital-cell label { font-size: 11px; font-weight: 700; color: var(--ink-tertiary); }
+    .vital-cell input {
+      width: 100%;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Search Well + Voice Mic Button */
+    .search-well {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+    }
+    .search-well:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+    .search-well input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+      outline: none;
+    }
+    .search-well input::placeholder { color: var(--ink-tertiary); }
+    .mic-btn {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-grouped);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mic-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .mic-btn.listening { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+    /* Voice-to-Slot Staging Bar */
+    .voice-stage {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--accent);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .voice-stage.open { display: flex; }
+    .voice-transcript {
+      font-size: 0.8125rem;
+      color: var(--ink-primary);
+      font-style: italic;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Search Dropdown */
+    .results-box {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .results-list { list-style: none; margin: 0; padding: 0; }
+    .result-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border-hairline);
+      background: transparent;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink-primary);
+    }
+    .result-item:hover, .result-item.kbd-active { background: var(--bg-grouped); }
+    .result-term { font-size: 0.9375rem; font-weight: 600; }
+    .result-syn { font-size: 0.75rem; color: var(--ink-tertiary); margin-left: 6px; }
+    .badge-fuzzy {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--sem-warning-tint);
+      color: var(--sem-warning);
+      white-space: nowrap;
+    }
+    .escape-row {
+      width: 100%;
+      border: none;
+      background: var(--bg-grouped);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      text-align: left;
+    }
+    .escape-row:hover { background: var(--bg-hover); color: var(--ink-primary); }
+
+    .chip-group { display: flex; flex-direction: column; gap: 8px; }
+    .chip-group-title { font-size: 0.75rem; font-weight: 700; color: var(--ink-secondary); }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-grouped);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+    .chip-suggested { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+
+    /* Right Pane Sentences, Accordion & Micro-Popover */
+    .right-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .right-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary); }
+    .clear-btn {
+      border: none; background: transparent;
+      font-size: 0.75rem; font-weight: 600;
+      color: var(--ink-tertiary); cursor: pointer;
+      padding: 3px 7px; border-radius: 6px;
+    }
+    .clear-btn:hover { color: var(--sem-danger); background: var(--sem-danger-tint); }
+
+    .sentence-row { padding: 12px 0; border-bottom: 1px solid var(--border-hairline); }
+    .sentence-row:last-child { border-bottom: none; }
+    .sentence-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .sentence-main { display: flex; align-items: baseline; gap: 8px; font-size: 0.9375rem; line-height: 1.55; color: var(--ink-primary); }
+    .sentence-num { min-width: 18px; font-size: 0.8125rem; font-weight: 700; color: var(--ink-tertiary); }
+    .slot-token {
+      border-bottom: 1.5px dashed var(--accent);
+      padding: 0 3px 1px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .slot-token:hover { background: var(--accent-tint); color: var(--accent); }
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .verb-btn {
+      font-size: 0.75rem; font-weight: 700;
+      padding: 5px 10px; border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-grouped); color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .verb-btn:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+    .verb-btn.open { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+    .remove-btn {
+      width: 26px; height: 26px; border: none; background: transparent;
+      color: var(--ink-tertiary); border-radius: 6px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .remove-btn:hover { background: var(--sem-danger-tint); color: var(--sem-danger); }
+
+    .accordion-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 220ms var(--ease-spring), opacity 180ms ease;
+    }
+    .accordion-wrap.open { grid-template-rows: 1fr; opacity: 1; }
+    .accordion-inner { overflow: hidden; }
+    .accordion-body {
+      margin: 12px 0 2px 26px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .slot-row { display: flex; flex-direction: column; gap: 6px; }
+    .slot-label { font-size: 0.75rem; font-weight: 700; color: var(--ink-secondary); }
+    .slot-chip {
+      font-size: 0.75rem; font-weight: 600;
+      padding: 5px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface); color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .slot-chip:hover { border-color: var(--border-strong); }
+    .slot-chip.selected { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .mini-input {
+      width: 68px; padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--ink-primary);
+      font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+    .remarks-input {
+      width: 100%; padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--ink-primary);
+      font-size: 0.8125rem;
+    }
+    .more-toggle {
+      align-self: flex-start; border: none; background: transparent;
+      color: var(--accent); font-size: 0.75rem; font-weight: 700;
+      padding: 2px 0; cursor: pointer;
+    }
+    .promo-banner {
+      font-size: 0.75rem; font-weight: 700;
+      padding: 6px 10px; border-radius: 7px;
+      background: var(--sem-verified-tint); color: var(--sem-verified);
+    }
+
+    .empty-clini {
+      padding: 28px 16px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 10px; color: var(--ink-secondary); font-size: 0.875rem;
+    }
+
+    /* Translucent Floating Micro-Popover (0px Layout Shift) */
+    .slot-popover {
+      position: fixed;
+      z-index: 70;
+      min-width: 240px; max-width: 340px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      border-top-color: var(--border-glass-top);
+      box-shadow: var(--shadow-floating);
+      display: flex; flex-direction: column; gap: 10px;
+      opacity: 0; transform: scale(0.96); pointer-events: none;
+      transition: opacity 150ms var(--ease-spring), transform 160ms var(--ease-spring);
+    }
+    .slot-popover.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+    /* Decision 3C: Bottom Panoramic Studio Deck + Collapsed PoC Inspector */
+    .studio-deck {
+      display: none;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .studio-deck.open { display: block; }
+    .studio-deck-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .studio-deck-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      min-height: 290px;
+    }
+    @media (max-width: 900px) { .studio-deck-grid { grid-template-columns: 1fr; } }
+    .studio-graph-pane {
+      background: #080C10;
+      min-height: 290px;
+      position: relative;
+    }
+    .studio-graph-pane canvas { width: 100%; height: 100%; display: block; }
+    .studio-inspect-pane {
+      padding: 14px 16px;
+      border-left: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; gap: 10px;
+      overflow: auto;
+      max-height: 320px;
+    }
+    .inspector-card {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-grouped);
+      overflow: hidden;
+    }
+    .inspector-toggle {
+      width: 100%; padding: 12px 18px; border: none; background: transparent;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.75rem; font-weight: 600; color: var(--ink-secondary); cursor: pointer;
+    }
+    .inspector-body {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 16px 18px;
+      display: none; flex-direction: column; gap: 12px;
+    }
+    .inspector-body.open { display: flex; }
+
+    .inspector-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+    .inspector-table th {
+      text-align: left; padding: 7px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-grouped); color: var(--ink-secondary); font-weight: 700;
+    }
+    .inspector-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-hairline); color: var(--ink-secondary); }
+    .code-block {
+      margin: 0; padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped); border: 1px solid var(--border-hairline);
+      font-size: 0.75rem; color: var(--ink-primary); overflow-x: auto; line-height: 1.5;
+    }
+
+    /* =========================================================================
+       WORLD 3: GRAPH EXPLORER (EXPERIENCE MODE · DECISION 1 MATTE-BUBBLE UNIVERSE)
+       ========================================================================= */
+    .gx-stage {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - var(--nav-h));
+      background: #070A0D;
+      overflow: hidden;
+    }
+    #gx-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #gx-canvas:active { cursor: grabbing; }
+    .gx-glass {
+      background: rgba(13, 18, 24, 0.84);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #F3F6F9;
+    }
+    .gx-legend {
+      position: absolute; left: 20px; bottom: 20px; z-index: 12;
+      width: 170px; padding: 12px 14px; border-radius: 14px;
+      display: flex; flex-direction: column; gap: 7px; font-size: 12px;
+    }
+    .gx-dock {
+      position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+      z-index: 15; width: min(560px, calc(100vw - 40px));
+      padding: 12px 14px; border-radius: 18px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .gx-input-wrap {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px 8px 13px; border-radius: 11px;
+      background: rgba(248, 250, 252, 0.96); color: #0B0F14;
+    }
+    .gx-input-wrap input {
+      flex: 1; border: none; background: transparent;
+      font-size: 0.875rem; font-weight: 500; color: #0B0F14; outline: none;
+    }
+    .gx-slideover {
+      position: absolute; top: 18px; right: 20px; width: 300px; z-index: 18;
+      padding: 18px; border-radius: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      transform: translateX(340px); opacity: 0; pointer-events: none;
+      transition: transform 240ms var(--ease-spring), opacity 180ms ease;
+    }
+    .gx-slideover.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+    /* =========================================================================
+       WORLD 4: DEVELOPERS (READ MODE · LIVE API TRY-IT & SDK)
+       ========================================================================= */
+    .dev-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+      display: flex; flex-direction: column; gap: 32px;
+    }
+    .dev-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .dev-grid { grid-template-columns: 1fr; } }
+    .ep-btn {
+      width: 100%; text-align: left; padding: 11px 13px;
+      border-radius: var(--radius-md); border: 1px solid var(--border-hairline);
+      background: var(--bg-surface); color: var(--ink-primary);
+      cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    }
+    .ep-btn.active { border-color: var(--accent); background: var(--accent-tint); }
+    .method-tag { font-size: 11px; font-weight: 700; color: var(--accent); }
+    .tier-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .tier-table th, .tier-table td {
+      padding: 12px 14px; text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .tier-table th { background: var(--bg-grouped); font-weight: 700; color: var(--ink-primary); }
+
+    /* =========================================================================
+       A4 PRINT PREVIEW MODAL (ALWAYS #FFFFFF PAPER, #000000 INK, ZERO SNOMED)
+       ========================================================================= */
+    .print-modal {
+      position: fixed; inset: 0; z-index: 90;
+      background: var(--bg-scrim); backdrop-filter: blur(6px);
+      display: none; flex-direction: column; overflow-y: auto;
+    }
+    .print-modal.open { display: flex; }
+    .print-modal-bar {
+      position: sticky; top: 0; z-index: 10;
+      padding: 12px 24px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .a4-paper {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      border: 1px solid #98A2B3;
+      border-radius: 8px;
+      box-shadow: var(--shadow-paper);
+      padding: 36px 40px;
+      max-width: 794px; width: 100%;
+      margin: 28px auto 48px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .a4-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1.5px solid #344054; gap: 16px;
+    }
+    .a4-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; min-height: 360px; }
+    .a4-col-left {
+      padding-right: 20px; border-right: 1px solid #CBD5E1;
+      display: flex; flex-direction: column; gap: 14px;
+      font-size: 0.8125rem; line-height: 1.55; color: #000000;
+    }
+    .a4-sec-title {
+      font-size: 0.6875rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: #344054; margin-bottom: 4px;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      padding: 8px 14px; border-radius: var(--radius-md);
+      background: var(--ink-primary); color: var(--bg-surface);
+      font-size: 0.75rem; font-weight: 700;
+      opacity: 0; transform: translateY(8px); pointer-events: none;
+      transition: opacity 150ms ease, transform 180ms var(--ease-spring);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-sheet, #print-sheet * { visibility: visible; }
+      #print-sheet {
+        position: fixed; inset: 0;
+        border: none !important; box-shadow: none !important;
+        margin: 0 !important; max-width: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GPU GLSL Optical Fiber Backdrop (Active strictly in Overview world) -->
+  <div id="gpu-stage"></div>
+  <div id="fluted-curtain"></div>
+
+  <!-- =========================================================================
+       SHARED STICKY TRANSLUCENT APPLE-GLASS TOP NAV BAR
+       ========================================================================= -->
+  <header class="global-nav glass-layer">
+    <div class="global-nav-inner">
+      <button type="button" class="brand-lockup pressable" data-goto="overview" aria-label="Clinioo Overview">
+        <img src="assets/clinioo-logo-mark.png" alt="Clinioo logo" width="26" height="26" class="logo-mark logo-mark-adaptive" />
+        <span class="brand-title">Clinioo</span>
+      </button>
+
+      <nav class="nav-routes" aria-label="Primary routes">
+        <button type="button" class="nav-tab pressable" data-goto="overview" aria-current="page">Overview</button>
+        <button type="button" class="nav-tab pressable" data-goto="workbench">Workbench</button>
+        <button type="button" class="nav-tab pressable" data-goto="graph">Graph Explorer</button>
+        <button type="button" class="nav-tab pressable" data-goto="developers">Developers</button>
+      </nav>
+
+      <div class="nav-right">
+        <span class="phi-badge">Stateless Demo · Zero PHI Stored</span>
+        <button type="button" id="global-theme-btn" class="btn-icon pressable" aria-label="Toggle Light and Dark mode" title="Toggle Light / Dark Mode">
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       WORLD 1: OVERVIEW (LANDING — PERSUADE MODE · GPU GLSL 4-ACT)
+       ========================================================================= -->
+  <section id="world-overview" class="world active" aria-label="Overview">
+    <main class="ov-main">
+      <!-- Act 1: Hero -->
+      <section class="ov-act ov-hero">
+        <div class="ov-hero-block">
+          <h1 class="ov-h1" data-decode="The Doctor-Native SNOMED CT Server.">The Doctor-Native SNOMED CT Server.</h1>
+          <p class="ov-p">
+            Built for engineers to ship EHRs clinicians actually love — guided SNOMED attribute slots, South Asian clinical English, voice-to-slot staging, and 3-layer per-doctor ranking in under 10 ms.
+          </p>
+          <div class="ov-cta-row">
+            <button type="button" class="ov-pill-pri pressable" data-goto="workbench">
+              <span>Launch Live Workbench</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" class="ov-pill-sec pressable" data-goto="graph">Explore SNOMED Graph</button>
+          </div>
+
+          <!-- Interactive Mini Live Preview right in Hero -->
+          <div class="ov-glass" style="display:flex; flex-direction:column; gap:12px; margin-top:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="ov-hero-chips">
+              <button type="button" class="ov-chip active pressable" data-ov="lbp">Low back pain</button>
+              <button type="button" class="ov-chip pressable" data-ov="mech">Mechanical LBP</button>
+              <button type="button" class="ov-chip pressable" data-ov="loose">loose motion</button>
+              <button type="button" class="ov-chip pressable" data-ov="nasal">Nasal obstruction + pin</button>
+            </div>
+            <div id="ov-hero-sent" style="font-size:0.9375rem; font-weight:500;">
+              1. Low back pain radiating to <span class="slot-token">left lower limb</span> · <span class="slot-token">radiating / radicular</span> for <span class="slot-token tabular">3 weeks</span>
+            </div>
+            <div id="ov-hero-nodes" class="mono" style="display:flex; gap:7px; flex-wrap:wrap;">
+              <span class="ov-node-pill">Root · 279039007</span>
+              <span class="ov-node-pill">Laterality · 272741003</span>
+              <span class="ov-node-pill">[Dx] 2415007</span>
+              <span class="ov-node-pill">[Inv] 241648005</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Act 2: Why Clinioo vs Raw Snowstorm (Fluted Prism Split) -->
+      <section class="ov-act ov-split">
+        <div>
+          <h2 class="ov-h2" data-decode="Raw Snowstorm Is for Coders. Clinioo Is for OPD.">Raw Snowstorm Is for Coders. Clinioo Is for OPD.</h2>
+          <p class="ov-p">
+            Raw SNOMED CT servers dump 193,232 static strings into a flat dropdown. Clinioo adds the clinical intelligence layer so 55-year-old OPD clinicians finish notes in 3 minutes while verified SNOMED CT + HL7 FHIR R4 is captured silently.
+          </p>
+        </div>
+        <div class="ov-glass">
+          <div class="cmp-row">
+            <div style="color:var(--ov-ink-3);"><strong>Raw Snowstorm</strong><br/>Flat FSN strings, zero clinical context</div>
+            <div style="color:var(--ov-ink-1); font-weight:600;"><strong>Clinioo Server</strong><br/>5-section eRx context + guided SNOMED slots</div>
+          </div>
+          <div class="cmp-row">
+            <div style="color:var(--ov-ink-3);">Misses <code>loose motion</code>, <code>LBP</code>, <code>HTN + DM</code></div>
+            <div style="color:var(--ov-ink-1); font-weight:600;">South Asian clinical English + 1-click compound macro split</div>
+          </div>
+          <div class="cmp-row">
+            <div style="color:var(--ov-ink-3);">Static BM25 buries common OPD complaints</div>
+            <div style="color:var(--ov-ink-1); font-weight:600;">3-layer personalization: Global → Specialty → Doctor</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Act 3: 4 Core Engines Visual Strip (Diagonal Laser Beam) -->
+      <section class="ov-act">
+        <h2 class="ov-h2" data-decode="Four Clinical Engines. One Embeddable Server.">Four Clinical Engines. One Embeddable Server.</h2>
+        <p class="ov-p">Every keystroke, chip click, and spoken phrase flows through deterministic SNOMED validation — zero diagnostic auto-promotion in Chief Complaints.</p>
+        <div class="engine-grid">
+          <div class="ov-glass">
+            <div style="font-weight:700; margin-bottom:6px;">1 · Guided SNOMED Elaboration</div>
+            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Uninterrupted left search + optional single-open right accordion (`Elaborate` / `Specify` / `Notes`) + 0px-shift inline micro-popovers.</div>
+          </div>
+          <div class="ov-glass">
+            <div style="font-weight:700; margin-bottom:6px;">2 · Voice-to-Slot Assistant</div>
+            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Speech-to-text proposes verified SNOMED concepts &amp; slots in a Review &amp; Confirm staging bar — clinician confirms in 1 click.</div>
+          </div>
+          <div class="ov-glass">
+            <div style="font-weight:700; margin-bottom:6px;">3 · Cross-Section Next-Hop Graph</div>
+            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Committed C/C entries pre-warm `Investigation` (`MRI of lumbar spine`) and `Diagnosis` (`Lumbosacral radiculopathy`) as 1-click chips.</div>
+          </div>
+          <div class="ov-glass">
+            <div style="font-weight:700; margin-bottom:6px;">4 · Free Stateless vs. Enterprise HIPAA</div>
+            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Stateless showcase stores zero PHI. Enterprise deploys a dedicated HIPAA-ready OPD server with tenant-isolated 3-layer learning.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Act 4: Finale Twist + Clini Brand Story -->
+      <section class="ov-act" style="align-items:center; text-align:center; gap:20px;">
+        <!-- Clini Minimal Geometric Owl (Permitted in brand/empty-state story only) -->
+        <svg width="72" height="72" viewBox="0 0 96 96" fill="none" aria-label="Clini the minimal geometric owl">
+          <defs><linearGradient id="clini-ov" x1="12" y1="10" x2="84" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#007A3D"/><stop offset="60%" stop-color="#16A34A"/><stop offset="100%" stop-color="#84CC16"/></linearGradient></defs>
+          <path d="M22 24L32 14L38 24H22Z" fill="#007A3D"/><path d="M74 24L64 14L58 24H74Z" fill="#16A34A"/>
+          <rect x="16" y="20" width="64" height="66" rx="32" fill="url(#clini-ov)"/>
+          <path d="M32 62C32 54.268 38.268 48 46 48H50C57.732 48 64 54.268 64 62V72C64 79.732 57.732 86 50 86H46C38.268 86 32 79.732 32 72V62Z" fill="#FFFFFF"/>
+          <rect x="46" y="61" width="4" height="12" rx="2" fill="#007A3D"/><rect x="42" y="65" width="12" height="4" rx="2" fill="#007A3D"/>
+          <circle cx="35" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/><circle cx="61" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+          <line x1="46" y1="41" x2="50" y2="41" stroke="#052E16" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="36" cy="41" r="4.2" fill="#000000"/><circle cx="60" cy="41" r="4.2" fill="#000000"/>
+          <circle cx="37.5" cy="39.5" r="1.4" fill="#FFFFFF"/><circle cx="61.5" cy="39.5" r="1.4" fill="#FFFFFF"/>
+          <path d="M44 48H52L48 55L44 48Z" fill="#BEF264" stroke="#052E16" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <h2 class="ov-h2" style="max-width:20ch;" data-decode="Calm for Doctors. Transparent for Engineers.">Calm for Doctors. Transparent for Engineers.</h2>
+        <p class="ov-p" style="max-width:54ch;">
+          Clini stays quietly in empty states and docs — never in the active OPD header, clinical rows, or A4 printout. Open the live Workbench or inspect the full SNOMED Universe now.
+        </p>
+        <div class="ov-cta-row" style="justify-content:center;">
+          <button type="button" class="ov-pill-pri pressable" data-goto="workbench">Open Clinician Workbench →</button>
+          <button type="button" class="ov-pill-sec pressable" data-goto="developers">Read API &amp; SDK</button>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- =========================================================================
+       WORLD 2: WORKBENCH (OPERATE <-> EXPERIENCE · DECISION 3C STACKED STUDIO)
+       ========================================================================= -->
+  <section id="world-workbench" class="world" aria-label="Clinician Workbench">
+    <div class="wb-wrap">
+      <!-- Top View Switcher + Scenario Presets (Outside Clinical Card) -->
+      <div class="wb-topbar">
+        <div class="segmented" id="wb-view-seg" data-index="0" style="width:236px;" role="group" aria-label="Workbench view">
+          <div class="segmented-thumb"></div>
+          <button type="button" data-wbview="clinician" aria-pressed="true">Clinician View</button>
+          <button type="button" data-wbview="studio" aria-pressed="false">Studio View</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="Demo scenarios">
+          <button type="button" class="preset-pill pressable" data-preset="empty">Empty Visit</button>
+          <button type="button" class="preset-pill pressable" data-preset="uc1">UC-1: Rapid Plain</button>
+          <button type="button" class="preset-pill active pressable" data-preset="uc2">UC-2: Guided LBP → Radiculopathy</button>
+          <button type="button" class="preset-pill pressable" data-preset="uc3">UC-3: Full 5-Tab Visit</button>
+          <button type="button" class="preset-pill pressable" data-preset="uc4">UC-4: Fuzzy &amp; Escape</button>
+          <button type="button" class="preset-pill pressable" data-preset="uc5">UC-5: Voice Demo</button>
+        </div>
+      </div>
+
+      <!-- 2-Row Clinical Header (Zero Telemetry, Zero Clini) -->
+      <div class="erx-header">
+        <div class="erx-header-row">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="assets/clinioo-logo-mark.png" alt="Clinioo" width="28" height="28" class="logo-mark logo-mark-adaptive" />
+            <h1 class="erx-wordmark">Clinioo</h1>
+          </div>
+          <div class="segmented" id="wb-mode-seg" data-index="1" role="group" aria-label="Documentation mode">
+            <div class="segmented-thumb"></div>
+            <button type="button" data-mode="PLAIN" aria-pressed="false">PLAIN</button>
+            <button type="button" data-mode="GUIDED" aria-pressed="true">GUIDED</button>
+          </div>
+        </div>
+
+        <div class="erx-header-row patient-bar">
+          <div class="patient-meta tabular">
+            <span class="patient-name">Tan</span>
+            <span>·</span>
+            <span>35 yrs, Male</span>
+            <span>·</span>
+            <span class="patient-id mono">PT-20260728-4907</span>
+          </div>
+          <button type="button" id="open-print-btn" class="btn btn-primary pressable" style="width:164px;">Print &amp; Preview</button>
+        </div>
+      </div>
+
+      <!-- Main 12-Column Clinical Workspace Card -->
+      <div class="surface-card" style="padding:4px 0 8px;">
+        <nav id="wb-tabs" class="erx-tabs" role="tablist" aria-label="Clinical encounter sections"></nav>
+
+        <div class="erx-split">
+          <!-- LEFT PANE (5/12): Uninterrupted Search + Mic + Suggested + Frequent -->
+          <div class="erx-left">
+            <div id="wb-subfilters" class="sub-filters" style="display:none;"></div>
+            <div id="wb-vitals" class="vitals-strip" style="display:none;">
+              <div class="vital-cell"><label for="v-bp">BP (mmHg)</label><input id="v-bp" value="120/80" /></div>
+              <div class="vital-cell"><label for="v-pulse">Pulse (/m)</label><input id="v-pulse" value="78" /></div>
+              <div class="vital-cell"><label for="v-temp">Temp (°F)</label><input id="v-temp" value="98.6" /></div>
+              <div class="vital-cell"><label for="v-spo2">SpO2 (%)</label><input id="v-spo2" value="98" /></div>
+              <div class="vital-cell"><label for="v-wt">Weight (kg)</label><input id="v-wt" value="72" /></div>
+            </div>
+
+            <div class="search-well">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-tertiary)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input id="wb-search" type="text" autocomplete="off" spellcheck="false" placeholder="Search chief complaint (try: LBP, loose motion, nemonia, HTN + DM)..." />
+              <button type="button" id="wb-search-clear" class="remove-btn" style="display:none;" aria-label="Clear search">×</button>
+              <button type="button" id="wb-mic-btn" class="mic-btn pressable" aria-label="Voice-to-Slot Assistant" title="Voice-to-Slot Assistant">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+            </div>
+
+            <!-- Voice-to-Slot Review & Confirm Staging Bar -->
+            <div id="wb-voice-stage" class="voice-stage">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:700; color:var(--accent);">
+                <span>Voice-to-Slot Staging (Review &amp; Confirm)</span>
+                <button type="button" id="voice-close-btn" class="remove-btn" aria-label="Discard voice staging">×</button>
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="sub-pill pressable" data-vscript="lbp">Sim: "LBP left leg 3 wks"</button>
+                <button type="button" class="sub-pill pressable" data-vscript="nasal">Sim: "Pin in right nose 2 hrs"</button>
+                <button type="button" class="sub-pill pressable" data-vscript="headache">Sim: "Throbbing headache 2 days"</button>
+              </div>
+              <div id="voice-transcript" class="voice-transcript">"Low back pain radiating to left lower limb for 3 weeks, severe"</div>
+              <div id="voice-extracted" style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.75rem;"></div>
+              <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" id="voice-discard-btn" class="btn btn-secondary pressable" style="padding:5px 10px; font-size:0.75rem;">Discard</button>
+                <button type="button" id="voice-confirm-btn" class="btn btn-primary pressable" style="padding:5px 12px; font-size:0.75rem;">Confirm &amp; Add ↵</button>
+              </div>
+            </div>
+
+            <div id="wb-results-box" class="results-box" style="display:none;">
+              <ul id="wb-results-list" class="results-list" role="listbox"></ul>
+              <button type="button" id="wb-escape-btn" class="escape-row pressable">
+                <span>Add <strong id="wb-escape-label" style="color:var(--ink-primary);"></strong> as free text</span>
+                <span class="mono">↵</span>
+              </button>
+            </div>
+
+            <div id="wb-chips-area" style="display:flex; flex-direction:column; gap:14px;">
+              <div id="wb-suggested-group" class="chip-group" style="display:none;">
+                <div class="chip-group-title">Suggested from C/C</div>
+                <div id="wb-suggested-chips" class="chip-wrap"></div>
+              </div>
+              <div class="chip-group">
+                <div class="chip-group-title">Frequent</div>
+                <div id="wb-frequent-chips" class="chip-wrap"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT PANE (7/12): Numbered Clinical Sentences + Single-Open Accordion -->
+          <div class="erx-right">
+            <div>
+              <div class="right-header">
+                <span id="wb-right-title" class="right-title">Chief Complaints</span>
+                <button type="button" id="wb-clear-tab" class="clear-btn pressable">Clear</button>
+              </div>
+              <div id="wb-added-list"></div>
+            </div>
+            <div style="padding-top:12px; border-top:1px solid var(--border-hairline); display:flex; justify-content:flex-end;">
+              <button type="button" id="wb-next-tab" class="btn btn-secondary pressable">Next: Medical History →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DECISION 3C: BOTTOM PANORAMIC STUDIO DECK (Visible strictly in Studio View) -->
+      <section id="studio-deck" class="studio-deck" aria-label="Live Studio SNOMED Deck">
+        <div class="studio-deck-head">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:0.8125rem;">
+            <strong>Panoramic Live SNOMED Studio</strong>
+            <span class="mono tabular" style="font-size:0.75rem; color:var(--ink-tertiary);" id="studio-metrics">Server: 1.4 ms · Coded: 100% · L3 Doctor Cache Hit</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="studio-tab-bar">
+            <button type="button" class="sub-pill active pressable" data-stab="fhir">FHIR R4 &amp; Cross-Map</button>
+            <button type="button" class="sub-pill pressable" data-stab="table">SNOMED Table</button>
+            <button type="button" class="sub-pill pressable" data-stab="cache">3-Layer Ranking &amp; Cache</button>
+          </div>
+        </div>
+        <div class="studio-deck-grid">
+          <div class="studio-graph-pane">
+            <canvas id="studio-graph-canvas"></canvas>
+          </div>
+          <div class="studio-inspect-pane" id="studio-inspect-content"></div>
+        </div>
+      </section>
+
+      <!-- COLLAPSED POC INSPECTOR DRAWER (Visible in Clinician View only) -->
+      <div id="poc-inspector-card" class="inspector-card">
+        <button type="button" id="poc-inspector-toggle" class="inspector-toggle" aria-expanded="false">
+          <span>PoC Inspector &amp; SNOMED CT Codes (collapsed from clinician view)</span>
+          <span id="poc-inspector-pill" class="mono">Collapsed</span>
+        </button>
+        <div id="poc-inspector-body" class="inspector-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:0.75rem;" class="mono tabular">
+            <span id="poc-metrics">Server: 1.4 ms · Coded: 100% · Laterality: 272741003</span>
+            <div style="display:flex; gap:6px;" id="poc-tab-bar">
+              <button type="button" class="sub-pill active pressable" data-ptab="table">Table</button>
+              <button type="button" class="sub-pill pressable" data-ptab="fhir">FHIR R4</button>
+              <button type="button" class="sub-pill pressable" data-ptab="cache">Ranking &amp; Cache</button>
+            </div>
+          </div>
+          <div id="poc-content"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       WORLD 3: GRAPH EXPLORER (EXPERIENCE MODE · DECISION 1 MATTE-BUBBLE UNIVERSE)
+       ========================================================================= -->
+  <section id="world-graph" class="world" aria-label="SNOMED Graph Explorer">
+    <div class="gx-stage">
+      <canvas id="gx-canvas"></canvas>
+
+      <aside class="gx-legend gx-glass" aria-label="SNOMED domain legend">
+        <div style="font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:rgba(148,163,184,0.75);">SNOMED Domains</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:9px;height:9px;border-radius:99px;background:#E8D5A8;"></span>Ontology Root</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:9px;height:9px;border-radius:99px;background:#DF8CA2;"></span>Chief Complaints</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:9px;height:9px;border-radius:99px;background:#A28CE0;"></span>Disorders &amp; Dx</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:9px;height:9px;border-radius:99px;background:#72B8D6;"></span>Investigations</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:9px;height:9px;border-radius:99px;background:#8CCFB8;"></span>Attributes / Slots</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:9px;height:9px;border-radius:99px;background:#E5B673;"></span>Body Sites</div>
+      </aside>
+
+      <!-- Node Glass Slide-Over with Send to Workbench -->
+      <aside id="gx-slideover" class="gx-slideover gx-glass" aria-label="Selected SNOMED Concept"></aside>
+
+      <!-- Floating Bottom Search-to-Dive Dock -->
+      <div class="gx-dock gx-glass">
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:rgba(148,163,184,0.85);" class="tabular">
+          <span>Ontology: <strong style="color:#FFF;">193,232</strong></span>
+          <span id="gx-status">All Concepts Active</span>
+          <button type="button" id="gx-reset" style="background:none; border:none; color:#E8D5A8; font-weight:700; cursor:pointer; font-size:11px;">Reset View</button>
+        </div>
+        <div class="gx-input-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="gx-search" type="text" placeholder="Search SNOMED universe (Low back pain, loose motion, nasal, headache, nemonia)..." />
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="gx-presets">
+          <button type="button" class="sub-pill pressable" style="background:rgba(255,255,255,0.06); color:#E2E8F0; border-color:rgba(255,255,255,0.14);" data-gxq="low back pain">Low back pain</button>
+          <button type="button" class="sub-pill pressable" style="background:rgba(255,255,255,0.06); color:#E2E8F0; border-color:rgba(255,255,255,0.14);" data-gxq="loose motion">loose motion</button>
+          <button type="button" class="sub-pill pressable" style="background:rgba(255,255,255,0.06); color:#E2E8F0; border-color:rgba(255,255,255,0.14);" data-gxq="nasal obstruction">Nasal obstruction</button>
+          <button type="button" class="sub-pill pressable" style="background:rgba(255,255,255,0.06); color:#E2E8F0; border-color:rgba(255,255,255,0.14);" data-gxq="headache">Headache</button>
+          <button type="button" class="sub-pill pressable" style="background:rgba(255,255,255,0.06); color:#E2E8F0; border-color:rgba(255,255,255,0.14);" data-gxq="nemonia">nemonia (fuzzy)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       WORLD 4: DEVELOPERS (READ MODE · LIVE API TRY-IT, SDK & TIERS)
+       ========================================================================= -->
+  <section id="world-developers" class="world" aria-label="Developer API and SDK">
+    <div class="dev-wrap">
+      <div>
+        <h1 style="margin:0 0 8px; font-size:2rem; font-weight:700; letter-spacing:-0.03em;">Clinioo Developer API &amp; Embed SDK</h1>
+        <p style="margin:0; max-width:68ch; color:var(--ink-secondary);">
+          Drop doctor-native SNOMED CT search, guided slots, and HL7 FHIR R4 serialization into any EHR in minutes. Test live responses below — `POST /api/v1/fhir/bundle` serializes your current Workbench encounter live.
+        </p>
+      </div>
+
+      <div class="dev-grid">
+        <div style="display:flex; flex-direction:column; gap:8px;" id="dev-ep-list">
+          <button type="button" class="ep-btn active pressable" data-ep="search">
+            <span class="method-tag mono">GET</span>
+            <strong class="mono" style="font-size:0.8125rem;">/api/v1/search</strong>
+            <span style="font-size:0.75rem; color:var(--ink-secondary);">Synonyms, fuzzy guard &amp; 3-layer ranking</span>
+          </button>
+          <button type="button" class="ep-btn pressable" data-ep="templates">
+            <span class="method-tag mono">GET</span>
+            <strong class="mono" style="font-size:0.8125rem;">/api/v1/templates/{sctid}</strong>
+            <span style="font-size:0.75rem; color:var(--ink-secondary);">Guided SNOMED slots &amp; lexical promotion</span>
+          </button>
+          <button type="button" class="ep-btn pressable" data-ep="fhir">
+            <span class="method-tag mono">POST</span>
+            <strong class="mono" style="font-size:0.8125rem;">/api/v1/fhir/bundle</strong>
+            <span style="font-size:0.75rem; color:var(--ink-secondary);">HL7 FHIR R4 Bundle + ICD-10 cross-map</span>
+          </button>
+          <button type="button" class="ep-btn pressable" data-ep="signals">
+            <span class="method-tag mono">POST</span>
+            <strong class="mono" style="font-size:0.8125rem;">/api/v1/signals</strong>
+            <span style="font-size:0.75rem; color:var(--ink-secondary);">Zero-PHI anonymized personalization</span>
+          </button>
+        </div>
+
+        <div class="surface-card" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <strong class="mono" id="dev-ep-title">GET /api/v1/search?q=loose+motion&amp;uiContext=CHIEF_COMPLAINT</strong>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="dev-copy-curl" class="btn btn-secondary pressable">Copy curl</button>
+              <button type="button" id="dev-run-btn" class="btn btn-primary pressable">Run Request</button>
+            </div>
+          </div>
+
+          <div id="dev-query-controls" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="sub-pill active pressable" data-devq="loose motion">q="loose motion"</button>
+            <button type="button" class="sub-pill pressable" data-devq="nemonia">q="nemonia" (fuzzy)</button>
+            <button type="button" class="sub-pill pressable" data-devq="HTN + DM">q="HTN + DM" (macro)</button>
+          </div>
+
+          <div>
+            <div style="font-size:0.75rem; font-weight:700; color:var(--ink-secondary); margin-bottom:6px;">cURL Request</div>
+            <pre class="code-block mono" id="dev-curl-box"></pre>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; font-weight:700; color:var(--ink-secondary); margin-bottom:6px;">Live Response (<span class="tabular" id="dev-latency">1.4 ms</span>)</div>
+            <pre class="code-block mono" id="dev-response-box"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drop-in React SDK -->
+      <div class="surface-card" style="padding:20px; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <h2 style="margin:0; font-size:1.125rem; font-weight:700;">React Drop-In SDK</h2>
+          <button type="button" id="copy-sdk-btn" class="btn btn-secondary pressable">Copy JSX</button>
+        </div>
+        <pre class="code-block mono" id="sdk-code">import { CliniooWorkbench } from '@clinioo/react';
+
+export function OpdEncounter({ patient, onCommitFhir }) {
+  return (
+    &lt;CliniooWorkbench
+      endpoint="https://api.clinioo.dev/v1"
+      mode="GUIDED"
+      specialty="neurology"
+      patientAge={patient.age}
+      patientSex={patient.sex}
+      zeroPhiStateless={true}
+      onFhirBundleChange={onCommitFhir}
+    /&gt;
+  );
+}</pre>
+      </div>
+
+      <!-- Free Stateless vs Paid Enterprise HIPAA Table -->
+      <div class="surface-card" style="overflow:hidden;">
+        <table class="tier-table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Free Stateless Showcase (Zero-PHI)</th>
+              <th>Paid Enterprise OPD Server (HIPAA-Ready)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Patient Data Persistence</strong></td>
+              <td>Zero PHI stored — 100% stateless on-the-fly print/copy</td>
+              <td>HIPAA-ready BAA, encrypted tenant-isolated OPD processing</td>
+            </tr>
+            <tr>
+              <td><strong>3-Layer Personalization</strong></td>
+              <td>Global BD OPD Base + Specialty Packs</td>
+              <td>Global → Custom Specialty Packs → Per-Doctor 30-day decay overlay</td>
+            </tr>
+            <tr>
+              <td><strong>Standards Output</strong></td>
+              <td>SNOMED CT GPS (193,232 active) + FHIR R4 demo</td>
+              <td>Full RF2 SNOMED CT + HL7 FHIR R4 + ICD-10-CM / RxNorm crosswalks</td>
+            </tr>
+            <tr>
+              <td><strong>Deployment</strong></td>
+              <td>Public web showcase &amp; sandbox API</td>
+              <td>Dedicated cloud VPC or on-premise Docker/Kubernetes deployment</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anchored Translucent Micro-Popover (0px Layout Shift) -->
+  <div id="slot-popover" class="slot-popover glass-layer" role="dialog" aria-label="Edit clinical attribute"></div>
+
+  <!-- A4 Print Preview Modal (Always #FFFFFF paper, #000000 ink, ZERO SNOMED codes, ZERO Clini) -->
+  <div id="print-modal" class="print-modal" role="dialog" aria-modal="true" aria-label="A4 Print Preview">
+    <div class="print-modal-bar glass-layer">
+      <strong style="font-size:0.875rem;">A4 Prescription Print Preview (Zero SNOMED Codes · Crisp White Paper)</strong>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="copy-clinical-btn" class="btn btn-secondary pressable">Copy Clinical Text</button>
+        <button type="button" id="do-print-btn" class="btn btn-primary pressable">Print / Save PDF</button>
+        <button type="button" id="close-print-btn" class="btn btn-secondary pressable">Close</button>
+      </div>
+    </div>
+    <div id="print-sheet" class="a4-paper"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. VERIFIED ACTIVE SNOMED CT GPS 2026-01-01 CATALOG (docs/SPEC.md)
+    //    Verified active SCTIDs only
+    // =========================================================================
+    const TABS = [
+      { id: 'cc', label: 'C/C List', title: 'Chief Complaints', verb: 'Elaborate', placeholder: 'Search chief complaint (LBP, loose motion, nemonia)...' },
+      { id: 'hx', label: 'Medical History', title: 'Medical History', verb: 'Specify', placeholder: 'Search medical history (HTN + DM, NKDA, stroke)...', subfilters: ['All', 'Chronic', 'Surgical', 'Allergy', 'Family', 'Social'] },
+      { id: 'oe', label: 'On Examination', title: 'On Examination', verb: 'Specify', placeholder: 'Search O/E findings (Jaundice, Pallor, Wheezing)...', subfilters: ['All O/E', 'General', 'CVS', 'Respiratory', 'Abdominal', 'Neuro'] },
+      { id: 'inv', label: 'Investigation', title: 'Investigations', verb: 'Notes', placeholder: 'Search investigations (MRI lumbar, CBC, MRI brain)...' },
+      { id: 'dx', label: 'Diagnosis', title: 'Diagnosis', verb: 'Specify', placeholder: 'Search diagnosis (Radiculopathy, Migraine, Pneumonia)...' }
+    ];
+
+    const CATALOG = [
+      // C/C List
+      {
+        id: '279039007', tab: 'cc', term: 'Low back pain', fsn: 'Low back pain (finding)', synonyms: ['lbp', 'back pain', 'lower back ache'], icd10: 'M54.50', fhir: 'Condition',
+        slots: {
+          radiation: ['left lower limb', 'right lower limb', 'bilateral lower limbs', 'localized lumbar'],
+          course: ['radiating / radicular', 'mechanical', 'claudication']
+        },
+        promotions: [{ when: { radiation: 'localized lumbar', course: 'mechanical' }, id: '279040009', term: 'Mechanical low back pain', icd10: 'M54.59' }],
+        nextHops: { inv: ['241648005'], dx: ['2415007'] },
+        coOccurs: ['404640003', '25064002']
+      },
+      {
+        id: '25064002', tab: 'cc', term: 'Headache', fsn: 'Headache (finding)', synonyms: ['head ache', 'cephalgia'], icd10: 'R51.9', fhir: 'Condition',
+        slots: { laterality: ['unilateral', 'bilateral', 'frontal'], character: ['throbbing', 'dull aching', 'band-like'] },
+        nextHops: { inv: ['241684001'], dx: ['37796009'] },
+        coOccurs: ['386661006', '404640003']
+      },
+      {
+        id: '232209000', tab: 'cc', term: 'Nasal obstruction', fsn: 'Nasal obstruction (disorder)', synonyms: ['blocked nose', 'nose block', 'pin nose'], icd10: 'R09.81', fhir: 'Condition',
+        slots: { site: ['nose', 'right nostril', 'left nostril'], cause: ['foreign body', 'congestion', 'polyp'] },
+        promotions: [{ when: { site: 'nose', cause: 'foreign body' }, id: '74699008', term: 'Foreign body in nose', icd10: 'T17.1XXA' }],
+        coOccurs: ['386661006', '49727002']
+      },
+      { id: '386661006', tab: 'cc', term: 'Fever', fsn: 'Fever (finding)', synonyms: ['pyrexia', 'high temp'], icd10: 'R50.9', fhir: 'Condition', slots: { pattern: ['intermittent', 'continuous', 'low-grade'] }, nextHops: { inv: ['26604007'] }, coOccurs: ['25064002', '49727002'] },
+      { id: '404640003', tab: 'cc', term: 'Dizziness', fsn: 'Dizziness (finding)', synonyms: ['giddiness', 'lightheadedness'], icd10: 'R42', fhir: 'Condition' },
+      { id: '62315008', tab: 'cc', term: 'Diarrhea', fsn: 'Diarrhea (finding)', synonyms: ['loose motion', 'watery stool', 'diarrhoea'], icd10: 'R19.7', fhir: 'Condition' },
+      { id: '49650001', tab: 'cc', term: 'Dysuria', fsn: 'Dysuria (finding)', synonyms: ['burning micturition', 'painful urination'], icd10: 'R30.0', fhir: 'Condition' },
+      { id: '16331000', tab: 'cc', term: 'Heartburn', fsn: 'Heartburn (finding)', synonyms: ['acidity', 'gastric'], icd10: 'R12', fhir: 'Condition' },
+      { id: '162031009', tab: 'cc', term: 'Indigestion', fsn: 'Indigestion (finding)', synonyms: ['acidity', 'dyspepsia', 'gastric'], icd10: 'K30', fhir: 'Condition' },
+      { id: '267036007', tab: 'cc', term: 'Dyspnea', fsn: 'Dyspnea (finding)', synonyms: ['sob', 'shortness of breath'], icd10: 'R06.02', fhir: 'Condition' },
+      { id: '49727002', tab: 'cc', term: 'Cough', fsn: 'Cough (finding)', synonyms: ['dry cough', 'productive cough'], icd10: 'R05.9', fhir: 'Condition' },
+      { id: '233604007', tab: 'cc', term: 'Pneumonia', fsn: 'Pneumonia (disorder)', synonyms: ['neumonia'], fuzzyTriggers: ['nemonia', 'numonia'], icd10: 'J18.9', fhir: 'Condition' },
+
+      // Medical History
+      { id: '38341003', tab: 'hx', sub: 'Chronic', term: 'Hypertension', fsn: 'Hypertensive disorder (disorder)', synonyms: ['htn', 'high bp', 'k/c/o htn'], icd10: 'I10', fhir: 'Condition', slots: { status: ['Known', 'Controlled', 'Uncontrolled'] } },
+      { id: '73211009', tab: 'hx', sub: 'Chronic', term: 'Diabetes mellitus', fsn: 'Diabetes mellitus (disorder)', synonyms: ['dm', 'sugar', 'daibetes'], icd10: 'E11.9', fhir: 'Condition', slots: { status: ['Known', 'Controlled', 'On insulin'] } },
+      { id: '407153006', tab: 'hx', sub: 'Chronic', term: 'History of stroke', fsn: 'Injury / History of cerebrovascular event', synonyms: ['h/o rta', 'stroke', 'cva'], icd10: 'Z86.73', fhir: 'Condition' },
+      { id: '409137002', tab: 'hx', sub: 'Allergy', term: 'No known drug allergy', fsn: 'No known drug allergy (situation)', synonyms: ['nkda', 'no allergy'], icd10: 'Z88.9', fhir: 'AllergyIntolerance' },
+
+      // On Examination
+      { id: '18165001', tab: 'oe', sub: 'General', term: 'Jaundice', fsn: 'Jaundice (finding)', synonyms: ['icterus'], icd10: 'R17', fhir: 'Observation', slots: { grade: ['absent (0)', 'mild (+)', 'moderate (++)', 'severe (+++)'] } },
+      { id: '267029006', tab: 'oe', sub: 'General', term: 'Pallor', fsn: 'Pallor (finding)', synonyms: ['anemia sign'], icd10: 'R23.1', fhir: 'Observation', slots: { grade: ['absent (0)', 'mild (+)', 'moderate (++)'] } },
+      { id: '56018004', tab: 'oe', sub: 'Respiratory', term: 'Wheezing', fsn: 'Wheezing (finding)', synonyms: ['rhonchi'], icd10: 'R06.2', fhir: 'Observation', slots: { laterality: ['Left (7771000)', 'Right (24028007)', 'Bilateral (51440002)'] } },
+      { id: '247348008', tab: 'oe', sub: 'Neuro', term: 'SLR test positive', fsn: 'Straight leg raise sign (finding)', synonyms: ['slr', 'neuro'], icd10: 'M54.17', fhir: 'Observation', slots: { laterality: ['Left (7771000)', 'Right (24028007)', 'Bilateral (51440002)'] } },
+
+      // Investigation
+      { id: '241648005', tab: 'inv', term: 'MRI of lumbar spine', fsn: 'MRI of lumbar spine (procedure)', synonyms: ['mri l/s', 'mri ls spine'], icd10: 'CPT 72148', fhir: 'ServiceRequest' },
+      { id: '26604007', tab: 'inv', term: 'CBC with ESR', fsn: 'Complete blood count (procedure)', synonyms: ['cbc', 'blood count'], icd10: 'CPT 85025', fhir: 'ServiceRequest' },
+      { id: '241684001', tab: 'inv', term: 'MRI of brain', fsn: 'MRI of brain (procedure)', synonyms: ['brain mri'], icd10: 'CPT 70551', fhir: 'ServiceRequest' },
+
+      // Diagnosis
+      { id: '2415007', tab: 'dx', term: 'Lumbosacral radiculopathy', fsn: 'Lumbosacral radiculopathy (disorder)', synonyms: ['sciatica', 'radiculopathy'], icd10: 'M54.17', fhir: 'Condition', slots: { certainty: ['Provisional', 'Confirmed'], laterality: ['Left (7771000)', 'Right (24028007)', 'Bilateral (51440002)'] } },
+      { id: '37796009', tab: 'dx', term: 'Migraine', fsn: 'Migraine (disorder)', synonyms: ['migraine headache'], icd10: 'G43.909', fhir: 'Condition', slots: { certainty: ['Provisional', 'Confirmed'] } },
+      { id: '233604007', tab: 'dx', term: 'Pneumonia', fsn: 'Pneumonia (disorder)', synonyms: ['neumonia'], fuzzyTriggers: ['nemonia'], icd10: 'J18.9', fhir: 'Condition', slots: { certainty: ['Provisional', 'Confirmed'] } }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & ROUTER (4 SEPARATE WORLDS)
+    // =========================================================================
+    const state = {
+      route: 'overview',
+      theme: 'light',
+      wbView: 'clinician', // 'clinician' | 'studio'
+      mode: 'GUIDED',      // 'PLAIN' | 'GUIDED'
+      activeTab: 'cc',
+      subFilter: { hx: 'All', oe: 'All O/E' },
+      openAccordionId: null,
+      showMoreIds: new Set(),
+      studioTab: 'fhir',
+      pocTab: 'table',
+      searchActiveIdx: -1,
+      items: { cc: [], hx: [], oe: [], inv: [], dx: [] },
+      nextRowUid: 1
+    };
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function setRoute(route) {
+      state.route = route;
+      document.documentElement.setAttribute('data-route', route);
+      document.querySelectorAll('.world').forEach(w => w.classList.toggle('active', w.id === `world-${route}`));
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        if (b.dataset.goto === route) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (route === 'graph') gxUniverse.resize();
+      if (route === 'workbench' && state.wbView === 'studio') studioUniverse.resize();
+      if (route === 'developers') renderDevEndpoint();
+    }
+
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => setRoute(btn.dataset.goto));
+    });
+
+    // Global Light/Dark Theme Toggle
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('icon-moon').style.display = theme === 'light' ? 'block' : 'none';
+      document.getElementById('icon-sun').style.display = theme === 'dark' ? 'block' : 'none';
+      gpuUniforms.uDark.value = theme === 'dark' ? 1.0 : 0.0;
+      gpuMat.blending = theme === 'dark' ? THREE.AdditiveBlending : THREE.NormalBlending;
+      gpuMat.needsUpdate = true;
+    }
+    document.getElementById('global-theme-btn').addEventListener('click', () => {
+      setTheme(state.theme === 'light' ? 'dark' : 'light');
+    });
+
+    // =========================================================================
+    // 3. WORKBENCH ENGINE (Strict Safety, Mutual Exclusion, Micro-Popover, Voice)
+    // =========================================================================
+    function createRow(concept, presetSlots = {}) {
+      return {
+        uid: `row_${state.nextRowUid++}`,
+        conceptId: concept.id,
+        term: concept.term,
+        fsn: concept.fsn || concept.term,
+        icd10: concept.icd10 || '—',
+        fhir: concept.fhir || 'Condition',
+        freeText: !!concept.freeText,
+        slots: { ...presetSlots },
+        durationVal: presetSlots._durVal || '',
+        durationUnit: presetSlots._durUnit || 'Weeks',
+        onset: presetSlots._onset || '',
+        severity: presetSlots._severity || '',
+        remarks: presetSlots._remarks || ''
+      };
+    }
+
+    function getResolvedConcept(row) {
+      const c = CATALOG.find(x => x.id === row.conceptId && x.tab === state.activeTab) || CATALOG.find(x => x.id === row.conceptId);
+      if (c && c.promotions) {
+        for (const p of c.promotions) {
+          const allMatch = Object.entries(p.when).every(([k, v]) => row.slots[k] === v);
+          if (allMatch) return { id: p.id, term: p.term, icd10: p.icd10, promoted: true };
+        }
+      }
+      return { id: row.conceptId, term: row.term, icd10: row.icd10, promoted: false };
+    }
+
+    function formatClinicalSentence(row, clickableTokens = true) {
+      const tok = (slotKey, text) => clickableTokens
+        ? `<span class="slot-token" data-row="${row.uid}" data-slot="${slotKey}">${text}</span>`
+        : text;
+
+      const parts = [row.term];
+      if (row.slots.radiation) {
+        const prefix = row.slots.radiation === 'localized lumbar' ? '· ' : 'radiating to ';
+        parts.push(prefix + tok('radiation', row.slots.radiation));
+      }
+      ['site', 'cause', 'laterality', 'character', 'course', 'pattern', 'status', 'grade', 'certainty'].forEach(k => {
+        if (row.slots[k]) parts.push('· ' + tok(k, row.slots[k]));
+      });
+      if (row.durationVal) parts.push('for ' + tok('duration', `${row.durationVal} ${row.durationUnit.toLowerCase()}`));
+      if (row.onset) parts.push('· ' + tok('onset', row.onset));
+      if (row.severity) parts.push('· ' + tok('severity', row.severity));
+      if (row.remarks) parts.push('— ' + tok('remarks', row.remarks));
+      return parts.join(' ');
+    }
+
+    function addConceptToTab(concept, tabId = state.activeTab, presetSlots = {}, forceCollapse = false) {
+      const row = createRow(concept, presetSlots);
+      state.items[tabId].push(row);
+      const hasSlots = !!(concept.slots && Object.keys(concept.slots).length);
+      if (!forceCollapse && state.mode === 'GUIDED' && hasSlots) {
+        state.openAccordionId = row.uid;
+      } else {
+        state.openAccordionId = null;
+      }
+      renderWorkbench();
+      syncStudioGraph();
+    }
+
+    function renderWorkbench() {
+      // Tabs
+      const tabsEl = document.getElementById('wb-tabs');
+      tabsEl.innerHTML = TABS.map(t => {
+        const cnt = state.items[t.id].length;
+        return `<button type="button" class="erx-tab" role="tab" aria-selected="${t.id === state.activeTab}" data-tab="${t.id}">
+          <span>${t.label}</span>
+          ${cnt ? `<span class="tab-count tabular">${cnt}</span>` : ''}
+        </button>`;
+      }).join('');
+      tabsEl.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeTab = b.dataset.tab;
+          state.openAccordionId = null;
+          closePopover();
+          document.getElementById('wb-search').value = '';
+          document.getElementById('wb-results-box').style.display = 'none';
+          renderWorkbench();
+        });
+      });
+
+      const tabDef = TABS.find(t => t.id === state.activeTab);
+      document.getElementById('wb-search').placeholder = tabDef.placeholder;
+      document.getElementById('wb-right-title').textContent = tabDef.title;
+
+      // Sub-filters & Vitals
+      const sfEl = document.getElementById('wb-subfilters');
+      if (tabDef.subfilters) {
+        sfEl.style.display = 'flex';
+        const cur = state.subFilter[state.activeTab];
+        sfEl.innerHTML = tabDef.subfilters.map(f => `<button type="button" class="sub-pill pressable ${f === cur ? 'active' : ''}" data-sf="${f}">${f}</button>`).join('');
+        sfEl.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => { state.subFilter[state.activeTab] = b.dataset.sf; renderWorkbench(); });
+        });
+      } else {
+        sfEl.style.display = 'none';
+      }
+      document.getElementById('wb-vitals').style.display = state.activeTab === 'oe' ? 'grid' : 'none';
+
+      // Next tab CTA
+      const curIdx = TABS.findIndex(t => t.id === state.activeTab);
+      const nextTab = TABS[(curIdx + 1) % TABS.length];
+      const nextBtn = document.getElementById('wb-next-tab');
+      nextBtn.textContent = curIdx < TABS.length - 1 ? `Next: ${nextTab.label} →` : 'Print & Preview →';
+      nextBtn.onclick = () => {
+        if (curIdx < TABS.length - 1) { state.activeTab = nextTab.id; state.openAccordionId = null; renderWorkbench(); }
+        else openPrintModal();
+      };
+
+      // Suggested from C/C + Frequent Chips (auto-hiding already-added items)
+      const addedIds = new Set(state.items[state.activeTab].map(r => r.conceptId));
+      const suggestedIds = new Set();
+      state.items.cc.forEach(ccRow => {
+        const c = CATALOG.find(x => x.id === ccRow.conceptId);
+        if (!c) return;
+        if (state.activeTab === 'cc' && c.coOccurs) c.coOccurs.forEach(id => suggestedIds.add(id));
+        if (c.nextHops && c.nextHops[state.activeTab]) c.nextHops[state.activeTab].forEach(id => suggestedIds.add(id));
+      });
+      const sugConcepts = [...suggestedIds]
+        .filter(id => !addedIds.has(id))
+        .map(id => CATALOG.find(c => c.id === id && c.tab === state.activeTab))
+        .filter(Boolean);
+
+      const sugGroup = document.getElementById('wb-suggested-group');
+      if (sugConcepts.length) {
+        sugGroup.style.display = 'flex';
+        document.getElementById('wb-suggested-chips').innerHTML = sugConcepts.map(c =>
+          `<button type="button" class="chip chip-suggested pressable" data-add="${c.id}">+ ${c.term}</button>`
+        ).join('');
+      } else {
+        sugGroup.style.display = 'none';
+      }
+
+      const activeSub = state.subFilter[state.activeTab];
+      const freqConcepts = CATALOG.filter(c =>
+        c.tab === state.activeTab &&
+        !addedIds.has(c.id) &&
+        !suggestedIds.has(c.id) &&
+        (!activeSub || activeSub.startsWith('All') || c.sub === activeSub)
+      );
+      document.getElementById('wb-frequent-chips').innerHTML = freqConcepts.map(c =>
+        `<button type="button" class="chip pressable" data-add="${c.id}">${c.term}</button>`
+      ).join('') || `<span style="font-size:0.75rem; color:var(--ink-tertiary);">All frequent items added.</span>`;
+
+      document.querySelectorAll('#wb-chips-area [data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = CATALOG.find(x => x.id === btn.dataset.add && x.tab === state.activeTab);
+          if (c) addConceptToTab(c);
+        });
+      });
+
+      // Right Pane: Numbered Clinical Sentences + Single-Open Accordion
+      const listEl = document.getElementById('wb-added-list');
+      const rows = state.items[state.activeTab];
+      if (!rows.length) {
+        listEl.innerHTML = `
+          <div class="empty-clini">
+            <svg width="52" height="52" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <defs><linearGradient id="clini-emp" x1="12" y1="10" x2="84" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#007A3D"/><stop offset="60%" stop-color="#16A34A"/><stop offset="100%" stop-color="#84CC16"/></linearGradient></defs>
+              <path d="M22 24L32 14L38 24H22Z" fill="#007A3D"/><path d="M74 24L64 14L58 24H74Z" fill="#16A34A"/>
+              <rect x="16" y="20" width="64" height="66" rx="32" fill="url(#clini-emp)"/>
+              <path d="M32 62C32 54.268 38.268 48 46 48H50C57.732 48 64 54.268 64 62V72C64 79.732 57.732 86 50 86H46C38.268 86 32 79.732 32 72V62Z" fill="#FFFFFF"/>
+              <circle cx="35" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/><circle cx="61" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+              <line x1="46" y1="41" x2="50" y2="41" stroke="#052E16" stroke-width="2.5"/>
+              <circle cx="36" cy="41" r="4" fill="#000"/><circle cx="60" cy="41" r="4" fill="#000"/>
+              <path d="M44 48H52L48 55L44 48Z" fill="#BEF264" stroke="#052E16" stroke-width="1.5"/>
+            </svg>
+            <div>No entries in <strong>${tabDef.label}</strong> yet. Search on the left, tap the mic, or click a chip.</div>
+          </div>`;
+      } else {
+        listEl.innerHTML = rows.map((row, idx) => {
+          const isOpen = state.openAccordionId === row.uid;
+          const concept = CATALOG.find(x => x.id === row.conceptId && x.tab === state.activeTab) || CATALOG.find(x => x.id === row.conceptId);
+          const resolved = getResolvedConcept(row);
+          const showMore = state.showMoreIds.has(row.uid);
+
+          let slotHtml = '';
+          if (concept && concept.slots) {
+            slotHtml += Object.entries(concept.slots).map(([sKey, vals]) => `
+              <div class="slot-row">
+                <span class="slot-label" style="text-transform:capitalize;">${sKey}</span>
+                <div class="chip-wrap">
+                  ${vals.map(v => `<button type="button" class="slot-chip pressable ${row.slots[sKey] === v ? 'selected' : ''}" data-setslot="${row.uid}" data-skey="${sKey}" data-sval="${v}">${v}</button>`).join('')}
+                </div>
+              </div>
+            `).join('');
+          }
+
+          const durationHtml = state.activeTab === 'cc' ? `
+            <div class="slot-row">
+              <span class="slot-label">Duration</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <input type="number" min="1" class="mini-input" data-durval="${row.uid}" value="${row.durationVal}" placeholder="3" />
+                ${['Hours', 'Days', 'Weeks', 'Months', 'Year'].map(u => `
+                  <button type="button" class="slot-chip pressable ${row.durationUnit === u ? 'selected' : ''}" data-durunit="${row.uid}" data-u="${u}">${u}</button>
+                `).join('')}
+              </div>
+            </div>` : '';
+
+          const tier2Html = showMore ? `
+            <div class="slot-row">
+              <span class="slot-label">Onset</span>
+              <div class="chip-wrap">${['Acute', 'Sub-acute', 'Insidious'].map(o => `<button type="button" class="slot-chip pressable ${row.onset === o ? 'selected' : ''}" data-meta="${row.uid}" data-mkey="onset" data-mval="${o}">${o}</button>`).join('')}</div>
+            </div>
+            <div class="slot-row">
+              <span class="slot-label">Severity</span>
+              <div class="chip-wrap">${['Mild', 'Moderate', 'Severe'].map(sv => `<button type="button" class="slot-chip pressable ${row.severity === sv ? 'selected' : ''}" data-meta="${row.uid}" data-mkey="severity" data-mval="${sv}">${sv}</button>`).join('')}</div>
+            </div>
+            <div class="slot-row">
+              <span class="slot-label">Remarks</span>
+              <input type="text" class="remarks-input" data-remarks="${row.uid}" value="${row.remarks}" placeholder="Add any remarks..." />
+            </div>` : '';
+
+          return `
+            <div class="sentence-row" data-row-wrap="${row.uid}">
+              <div class="sentence-top">
+                <div class="sentence-main">
+                  <span class="sentence-num tabular">${idx + 1}.</span>
+                  <span>${formatClinicalSentence(row, !isOpen)}</span>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="verb-btn pressable ${isOpen ? 'open' : ''}" data-toggle-acc="${row.uid}">${isOpen ? 'Hide' : tabDef.verb}</button>
+                  <button type="button" class="remove-btn pressable" data-remove="${row.uid}" aria-label="Remove item">×</button>
+                </div>
+              </div>
+              <div class="accordion-wrap ${isOpen ? 'open' : ''}">
+                <div class="accordion-inner">
+                  <div class="accordion-body">
+                    ${resolved.promoted ? `<div class="promo-banner">✓ Matched: ${resolved.term} (Strict Lexical Pre-Coordination)</div>` : ''}
+                    ${slotHtml}
+                    ${durationHtml}
+                    <button type="button" class="more-toggle" data-more="${row.uid}">${showMore ? '− Less' : '+ More (Onset, Severity, Remarks)'}</button>
+                    ${tier2Html}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Bind row interactions
+        listEl.querySelectorAll('[data-toggle-acc]').forEach(b => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopover();
+            state.openAccordionId = state.openAccordionId === b.dataset.toggleAcc ? null : b.dataset.toggleAcc;
+            renderWorkbench();
+          });
+        });
+        listEl.querySelectorAll('[data-remove]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.items[state.activeTab] = state.items[state.activeTab].filter(r => r.uid !== b.dataset.remove);
+            if (state.openAccordionId === b.dataset.remove) state.openAccordionId = null;
+            renderWorkbench();
+            syncStudioGraph();
+          });
+        });
+        listEl.querySelectorAll('[data-setslot]').forEach(b => {
+          b.addEventListener('click', () => {
+            const row = state.items[state.activeTab].find(r => r.uid === b.dataset.setslot);
+            if (!row) return;
+            const k = b.dataset.skey, v = b.dataset.sval;
+            row.slots[k] = row.slots[k] === v ? '' : v;
+            // Mutually exclusive slot guard: localized lumbar <-> radiating / radicular
+            if (k === 'radiation' && v === 'localized lumbar' && row.slots.course === 'radiating / radicular') row.slots.course = '';
+            if (k === 'course' && v === 'radiating / radicular' && row.slots.radiation === 'localized lumbar') row.slots.radiation = '';
+            renderWorkbench();
+            syncStudioGraph();
+          });
+        });
+        listEl.querySelectorAll('[data-durval]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const row = state.items[state.activeTab].find(r => r.uid === inp.dataset.durval);
+            if (row) { row.durationVal = inp.value; renderInspectorPanels(); }
+          });
+        });
+        listEl.querySelectorAll('[data-durunit]').forEach(b => {
+          b.addEventListener('click', () => {
+            const row = state.items[state.activeTab].find(r => r.uid === b.dataset.durunit);
+            if (row) { row.durationUnit = b.dataset.u; renderWorkbench(); }
+          });
+        });
+        listEl.querySelectorAll('[data-more]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.more;
+            if (state.showMoreIds.has(id)) state.showMoreIds.delete(id); else state.showMoreIds.add(id);
+            renderWorkbench();
+          });
+        });
+        listEl.querySelectorAll('[data-meta]').forEach(b => {
+          b.addEventListener('click', () => {
+            const row = state.items[state.activeTab].find(r => r.uid === b.dataset.meta);
+            if (row) { row[b.dataset.mkey] = row[b.dataset.mkey] === b.dataset.mval ? '' : b.dataset.mval; renderWorkbench(); }
+          });
+        });
+        listEl.querySelectorAll('[data-remarks]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const row = state.items[state.activeTab].find(r => r.uid === inp.dataset.remarks);
+            if (row) { row.remarks = inp.value; }
+          });
+        });
+        listEl.querySelectorAll('.slot-token').forEach(tokEl => {
+          tokEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.openAccordionId === tokEl.dataset.row) return; // Never overlap open accordion
+            openMicroPopover(tokEl, tokEl.dataset.row, tokEl.dataset.slot);
+          });
+        });
+      }
+
+      renderInspectorPanels();
+    }
+
+    // Anchored Micro-Popover (0px layout shift)
+    const popoverEl = document.getElementById('slot-popover');
+    function closePopover() { popoverEl.classList.remove('visible'); }
+    function openMicroPopover(anchorEl, rowUid, slotKey) {
+      const row = state.items[state.activeTab].find(r => r.uid === rowUid);
+      if (!row) return;
+      const concept = CATALOG.find(x => x.id === row.conceptId);
+      const rect = anchorEl.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 350, Math.max(12, rect.left));
+      const top = Math.min(window.innerHeight - 180, rect.bottom + 8);
+      popoverEl.style.left = `${left}px`;
+      popoverEl.style.top = `${top}px`;
+
+      if (slotKey === 'duration') {
+        popoverEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:700; color:var(--ink-secondary);">
+            <span>Edit Duration</span>
+            <button type="button" class="clear-btn" id="pop-clear">Clear</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <input id="pop-dur-in" type="number" min="1" class="mini-input" value="${row.durationVal}" />
+            ${['Hours','Days','Weeks','Months','Year'].map(u => `<button type="button" class="slot-chip pressable ${row.durationUnit===u?'selected':''}" data-popu="${u}">${u}</button>`).join('')}
+          </div>`;
+        popoverEl.querySelector('#pop-clear').onclick = () => { row.durationVal = ''; closePopover(); renderWorkbench(); };
+        const inp = popoverEl.querySelector('#pop-dur-in');
+        inp.focus();
+        inp.oninput = () => { row.durationVal = inp.value; renderWorkbench(); };
+        inp.onkeydown = (e) => { if (e.key === 'Enter') closePopover(); };
+        popoverEl.querySelectorAll('[data-popu]').forEach(b => {
+          b.onclick = () => { row.durationUnit = b.dataset.popu; closePopover(); renderWorkbench(); };
+        });
+      } else {
+        const opts = (concept && concept.slots && concept.slots[slotKey]) || (slotKey === 'onset' ? ['Acute','Sub-acute','Insidious'] : ['Mild','Moderate','Severe']);
+        popoverEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:700; color:var(--ink-secondary);">
+            <span style="text-transform:capitalize;">Edit ${slotKey}</span>
+            <button type="button" class="clear-btn" id="pop-clear">Clear</button>
+          </div>
+          <div class="chip-wrap">${opts.map(o => `<button type="button" class="slot-chip pressable ${(row.slots[slotKey]===o || row[slotKey]===o)?'selected':''}" data-popv="${o}">${o}</button>`).join('')}</div>`;
+        popoverEl.querySelector('#pop-clear').onclick = () => {
+          if (slotKey in row.slots) row.slots[slotKey] = ''; else row[slotKey] = '';
+          closePopover(); renderWorkbench(); syncStudioGraph();
+        };
+        popoverEl.querySelectorAll('[data-popv]').forEach(b => {
+          b.onclick = () => {
+            const v = b.dataset.popv;
+            if (slotKey === 'onset' || slotKey === 'severity') row[slotKey] = v;
+            else {
+              row.slots[slotKey] = v;
+              if (slotKey === 'radiation' && v === 'localized lumbar' && row.slots.course === 'radiating / radicular') row.slots.course = '';
+              if (slotKey === 'course' && v === 'radiating / radicular' && row.slots.radiation === 'localized lumbar') row.slots.radiation = '';
+            }
+            closePopover(); renderWorkbench(); syncStudioGraph();
+          };
+        });
+      }
+      popoverEl.classList.add('visible');
+    }
+
+    // Defocus auto-collapse (outside click, search typing, Esc)
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.slot-popover') && !e.target.closest('.slot-token')) closePopover();
+      if (state.openAccordionId && !e.target.closest(`[data-row-wrap="${state.openAccordionId}"]`)) {
+        state.openAccordionId = null;
+        renderWorkbench();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePopover();
+        if (state.openAccordionId) { state.openAccordionId = null; renderWorkbench(); }
+        document.getElementById('print-modal').classList.remove('open');
+      }
+    });
+
+    // Search + Opposite Affix Guard + Fuzzy Safety + Compound Macro HTN + DM
+    const wbSearch = document.getElementById('wb-search');
+    const wbResBox = document.getElementById('wb-results-box');
+    const wbResList = document.getElementById('wb-results-list');
+    let currentSearchMatches = [];
+
+    function runWorkbenchSearch(raw) {
+      const q = raw.trim();
+      document.getElementById('wb-search-clear').style.display = q ? 'inline-flex' : 'none';
+      if (!q) { wbResBox.style.display = 'none'; state.searchActiveIdx = -1; return; }
+      if (state.openAccordionId) { state.openAccordionId = null; renderWorkbench(); }
+
+      const ql = q.toLowerCase();
+      // Compound macro check: HTN + DM
+      const isCompound = (ql.includes('htn') && ql.includes('dm')) || ql === 'htn+dm';
+      let matches = [];
+      if (isCompound) {
+        matches = [{
+          compound: true,
+          term: 'Hypertension + Diabetes mellitus',
+          syn: 'expands to 2 separate SNOMED rows (38341003 & 73211009)',
+          fuzzy: false
+        }];
+      } else {
+        matches = CATALOG.filter(c => c.tab === state.activeTab).map(c => {
+          const tLow = c.term.toLowerCase();
+          if (tLow.includes(ql)) return { c, fuzzy: false, syn: '' };
+          const synHit = (c.synonyms || []).find(s => s.includes(ql) || ql.includes(s));
+          if (synHit) return { c, fuzzy: false, syn: `via "${synHit}"` };
+          const fzHit = (c.fuzzyTriggers || []).find(f => f.includes(ql) || ql.includes(f));
+          if (fzHit) return { c, fuzzy: true, syn: '' };
+          return null;
+        }).filter(Boolean);
+      }
+
+      currentSearchMatches = matches;
+      // Clinical Safety: NEVER auto-highlight rank #1 if it is a fuzzy typo match!
+      state.searchActiveIdx = (matches.length && !matches[0].fuzzy) ? 0 : -1;
+
+      wbResList.innerHTML = matches.map((m, idx) => `
+        <li>
+          <button type="button" class="result-item ${idx === state.searchActiveIdx ? 'kbd-active' : ''}" data-midx="${idx}">
+            <span>
+              <span class="result-term">${m.compound ? m.term : m.c.term}</span>
+              ${m.syn ? `<span class="result-syn">${m.syn}</span>` : ''}
+            </span>
+            ${m.fuzzy ? `<span class="badge-fuzzy">Did you mean?</span>` : ''}
+          </button>
+        </li>`).join('');
+
+      wbResList.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => commitSearchMatch(Number(b.dataset.midx)));
+      });
+      document.getElementById('wb-escape-label').textContent = `"${q}"`;
+      wbResBox.style.display = 'block';
+    }
+
+    function commitSearchMatch(idx) {
+      const m = currentSearchMatches[idx];
+      if (!m) return;
+      if (m.compound) {
+        const htn = CATALOG.find(x => x.id === '38341003');
+        const dm = CATALOG.find(x => x.id === '73211009');
+        addConceptToTab(htn, 'hx', { status: 'Known' }, true);
+        addConceptToTab(dm, 'hx', { status: 'Known' }, true);
+        showToast('Expanded HTN + DM into 2 separate FHIR Condition rows');
+      } else {
+        addConceptToTab(m.c);
+      }
+      wbSearch.value = '';
+      wbResBox.style.display = 'none';
+      wbSearch.focus();
+    }
+
+    wbSearch.addEventListener('input', (e) => runWorkbenchSearch(e.target.value));
+    wbSearch.addEventListener('keydown', (e) => {
+      if (wbResBox.style.display === 'none') return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); state.searchActiveIdx = Math.min(currentSearchMatches.length - 1, state.searchActiveIdx + 1); runWorkbenchSearch(wbSearch.value); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); state.searchActiveIdx = Math.max(-1, state.searchActiveIdx - 1); runWorkbenchSearch(wbSearch.value); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.searchActiveIdx >= 0 && currentSearchMatches[state.searchActiveIdx]) {
+          commitSearchMatch(state.searchActiveIdx);
+        } else if (wbSearch.value.trim()) {
+          // 0 ms Free-Text Escape Hatch (never auto-commits fuzzy #1!)
+          const txt = wbSearch.value.trim();
+          addConceptToTab({ id: 'UNMAPPED', term: txt, freeText: true, fhir: 'Condition (code.text)' }, state.activeTab, {}, true);
+          wbSearch.value = '';
+          wbResBox.style.display = 'none';
+          showToast('Saved as free text in 0 ms (unmapped)');
+        }
+      }
+    });
+    document.getElementById('wb-search-clear').addEventListener('click', () => { wbSearch.value = ''; runWorkbenchSearch(''); wbSearch.focus(); });
+    document.getElementById('wb-escape-btn').addEventListener('click', () => {
+      const txt = wbSearch.value.trim();
+      if (!txt) return;
+      addConceptToTab({ id: 'UNMAPPED', term: txt, freeText: true, fhir: 'Condition (code.text)' }, state.activeTab, {}, true);
+      wbSearch.value = '';
+      wbResBox.style.display = 'none';
+      showToast('Saved as free text in 0 ms');
+    });
+    document.getElementById('wb-clear-tab').addEventListener('click', () => {
+      state.items[state.activeTab] = [];
+      state.openAccordionId = null;
+      renderWorkbench();
+      syncStudioGraph();
+    });
+
+    // Voice-to-Slot Assistant (Real Web Speech API + 1-Click Simulated Scripts)
+    const VOICE_SCRIPTS = {
+      lbp: { text: '"Low back pain radiating to left lower limb for 3 weeks, severe"', conceptId: '279039007', slots: { radiation: 'left lower limb', course: 'radiating / radicular', _durVal: '3', _durUnit: 'Weeks', _severity: 'Severe' } },
+      nasal: { text: '"Child has nasal obstruction in nose due to foreign body pin for 2 hours"', conceptId: '232209000', slots: { site: 'nose', cause: 'foreign body', _durVal: '2', _durUnit: 'Hours' } },
+      headache: { text: '"Unilateral throbbing headache for 2 days, moderate"', conceptId: '25064002', slots: { laterality: 'unilateral', character: 'throbbing', _durVal: '2', _durUnit: 'Days', _severity: 'Moderate' } }
+    };
+    let activeVoiceDraft = VOICE_SCRIPTS.lbp;
+
+    function openVoiceStage(scriptKey = 'lbp') {
+      activeVoiceDraft = VOICE_SCRIPTS[scriptKey];
+      const stage = document.getElementById('wb-voice-stage');
+      stage.classList.add('open');
+      document.getElementById('voice-transcript').textContent = activeVoiceDraft.text;
+      const c = CATALOG.find(x => x.id === activeVoiceDraft.conceptId);
+      const chips = [`Concept: ${c.term} (${c.id})`, ...Object.entries(activeVoiceDraft.slots).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`)];
+      if (activeVoiceDraft.slots._durVal) chips.push(`Duration: ${activeVoiceDraft.slots._durVal} ${activeVoiceDraft.slots._durUnit}`);
+      document.getElementById('voice-extracted').innerHTML = chips.map(ch => `<span class="chip chip-suggested" style="pointer-events:none; padding:3px 8px; font-size:0.75rem;">${ch}</span>`).join('');
+    }
+    document.getElementById('wb-mic-btn').addEventListener('click', () => {
+      openVoiceStage('lbp');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        try {
+          const rec = new SR();
+          rec.lang = 'en-US';
+          rec.onresult = (ev) => {
+            const spoken = ev.results[0][0].transcript;
+            document.getElementById('voice-transcript').textContent = `"${spoken}"`;
+          };
+          rec.start();
+        } catch (_) {}
+      }
+    });
+    document.querySelectorAll('[data-vscript]').forEach(b => b.addEventListener('click', () => openVoiceStage(b.dataset.vscript)));
+    document.getElementById('voice-close-btn').onclick = () => document.getElementById('wb-voice-stage').classList.remove('open');
+    document.getElementById('voice-discard-btn').onclick = () => document.getElementById('wb-voice-stage').classList.remove('open');
+    document.getElementById('voice-confirm-btn').onclick = () => {
+      const c = CATALOG.find(x => x.id === activeVoiceDraft.conceptId);
+      if (c) addConceptToTab(c, 'cc', activeVoiceDraft.slots, true);
+      document.getElementById('wb-voice-stage').classList.remove('open');
+      showToast(`Confirmed via Voice: ${c.term}`);
+    };
+
+    // Mode & View Segmented Controls
+    const modeSeg = document.getElementById('wb-mode-seg');
+    modeSeg.querySelectorAll('button').forEach((b, idx) => {
+      b.addEventListener('click', () => {
+        state.mode = b.dataset.mode;
+        modeSeg.setAttribute('data-index', String(idx));
+        modeSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        showToast(`Switched to ${state.mode} mode`);
+      });
+    });
+
+    const viewSeg = document.getElementById('wb-view-seg');
+    viewSeg.querySelectorAll('button').forEach((b, idx) => {
+      b.addEventListener('click', () => {
+        state.wbView = b.dataset.wbview;
+        viewSeg.setAttribute('data-index', String(idx));
+        viewSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        document.getElementById('studio-deck').classList.toggle('open', state.wbView === 'studio');
+        document.getElementById('poc-inspector-card').style.display = state.wbView === 'clinician' ? 'block' : 'none';
+        if (state.wbView === 'studio') { studioUniverse.resize(); syncStudioGraph(); }
+      });
+    });
+
+    // Scenario Presets
+    function applyPreset(key) {
+      state.items = { cc: [], hx: [], oe: [], inv: [], dx: [] };
+      state.openAccordionId = null;
+      document.getElementById('wb-voice-stage').classList.remove('open');
+      document.querySelectorAll('.preset-pill').forEach(p => p.classList.toggle('active', p.dataset.preset === key));
+
+      if (key === 'uc1') {
+        state.mode = 'PLAIN'; modeSeg.setAttribute('data-index', '0');
+        state.activeTab = 'cc';
+        addConceptToTab(CATALOG.find(x => x.id === '25064002'), 'cc', {}, true);
+        addConceptToTab(CATALOG.find(x => x.id === '404640003'), 'cc', {}, true);
+        addConceptToTab(CATALOG.find(x => x.id === '62315008'), 'cc', {}, true);
+      } else if (key === 'uc2') {
+        state.mode = 'GUIDED'; modeSeg.setAttribute('data-index', '1');
+        state.activeTab = 'cc';
+        addConceptToTab(CATALOG.find(x => x.id === '279039007'), 'cc', { radiation: 'left lower limb', course: 'radiating / radicular', _durVal: '3', _durUnit: 'Weeks' }, true);
+      } else if (key === 'uc3') {
+        state.mode = 'GUIDED'; modeSeg.setAttribute('data-index', '1');
+        addConceptToTab(CATALOG.find(x => x.id === '279039007'), 'cc', { radiation: 'left lower limb', course: 'radiating / radicular', _durVal: '3', _durUnit: 'Weeks' }, true);
+        addConceptToTab(CATALOG.find(x => x.id === '38341003'), 'hx', { status: 'Known' }, true);
+        addConceptToTab(CATALOG.find(x => x.id === '73211009'), 'hx', { status: 'Controlled' }, true);
+        addConceptToTab(CATALOG.find(x => x.id === '409137002'), 'hx', {}, true);
+        addConceptToTab(CATALOG.find(x => x.id === '247348008'), 'oe', { laterality: 'Left (7771000)' }, true);
+        addConceptToTab(CATALOG.find(x => x.id === '241648005'), 'inv', {}, true);
+        addConceptToTab(CATALOG.find(x => x.id === '2415007'), 'dx', { certainty: 'Provisional', laterality: 'Left (7771000)' }, true);
+        state.activeTab = 'cc';
+      } else if (key === 'uc4') {
+        state.activeTab = 'cc';
+        renderWorkbench();
+        wbSearch.value = 'nemonia';
+        runWorkbenchSearch('nemonia');
+        wbSearch.focus();
+        return;
+      } else if (key === 'uc5') {
+        state.activeTab = 'cc';
+        renderWorkbench();
+        openVoiceStage('lbp');
+        return;
+      }
+      renderWorkbench();
+      syncStudioGraph();
+    }
+    document.querySelectorAll('.preset-pill').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+    // =========================================================================
+    // 4. INSPECTOR & FHIR R4 SERIALIZER (Shared by Studio Deck, PoC Drawer & Devs)
+    // =========================================================================
+    function buildFhirBundle() {
+      const entries = [];
+      Object.entries(state.items).forEach(([tabId, rows]) => {
+        rows.forEach(r => {
+          const res = getResolvedConcept(r);
+          entries.push({
+            resource: {
+              resourceType: r.fhir.split(' ')[0],
+              clinicalSection: tabId.toUpperCase(),
+              code: r.freeText
+                ? { text: r.term }
+                : { coding: [{ system: 'http://snomed.info/sct', code: res.id, display: res.term }], text: formatClinicalSentence(r, false) },
+              ...(r.slots.laterality ? { lateralityAttribute: '272741003', lateralityValue: r.slots.laterality } : {}),
+              ...(r.durationVal ? { onsetString: `${r.durationVal} ${r.durationUnit.toLowerCase()}` } : {}),
+              ...(res.icd10 && res.icd10 !== '—' ? { crossMapIcd10: res.icd10 } : {})
+            }
+          });
+        });
+      });
+      return { resourceType: 'Bundle', type: 'collection', total: entries.length, entry: entries };
+    }
+
+    function renderInspectorHtml(tabKey) {
+      const allRows = Object.entries(state.items).flatMap(([sec, rs]) => rs.map(r => ({ sec, r, res: getResolvedConcept(r) })));
+      if (tabKey === 'fhir') {
+        return `<pre class="code-block mono">${JSON.stringify(buildFhirBundle(), null, 2)}</pre>`;
+      }
+      if (tabKey === 'cache') {
+        return `
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:0.75rem;">
+            <div style="font-weight:700; color:var(--ink-primary);">3-Layer Personalization &amp; Cache Hit Path</div>
+            <div class="code-block mono">Layer 1 (Global OPD Base)   → 1.0× weight · 193,232 GPS indexed
+Layer 2 (Neurology Pack)    → 2.5× weight · 40.8% qualified C/C slots
+Layer 3 (Dr. Rahman Overlay)→ 5.0× weight · 30-day decay (U ≤ 2.0 cap)
+Latency: L1 Lucene 1.1 ms + L2 Java 0.3 ms = 1.4 ms total</div>
+          </div>`;
+      }
+      if (!allRows.length) return `<div style="font-size:0.75rem; color:var(--ink-tertiary);">Add clinical entries to inspect settled SNOMED CT codes.</div>`;
+      return `
+        <table class="inspector-table">
+          <thead><tr><th>Section</th><th>Sentence</th><th>SCTID</th><th>ICD-10</th><th>FHIR</th></tr></thead>
+          <tbody>
+            ${allRows.map(({ sec, r, res }) => `
+              <tr>
+                <td class="mono" style="text-transform:uppercase;">${sec}</td>
+                <td>${formatClinicalSentence(r, false)}</td>
+                <td class="mono" style="color:var(--accent); font-weight:700;">${r.freeText ? 'UNMAPPED' : res.id}${res.promoted ? ' ✓' : ''}</td>
+                <td class="mono">${res.icd10}</td>
+                <td class="mono">${r.fhir}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderInspectorPanels() {
+      const allRows = Object.values(state.items).flat();
+      const coded = allRows.filter(r => !r.freeText).length;
+      const pct = allRows.length ? Math.round((coded / allRows.length) * 100) : 100;
+      document.getElementById('studio-metrics').textContent = `Server: 1.4 ms · Coded: ${pct}% · L3 Doctor Cache Hit`;
+      document.getElementById('poc-metrics').textContent = `Server: 1.4 ms · Coded: ${pct}% · Laterality: 272741003`;
+      document.getElementById('studio-inspect-content').innerHTML = renderInspectorHtml(state.studioTab);
+      document.getElementById('poc-content').innerHTML = renderInspectorHtml(state.pocTab);
+    }
+
+    document.querySelectorAll('#studio-tab-bar button').forEach(b => {
+      b.addEventListener('click', () => {
+        state.studioTab = b.dataset.stab;
+        document.querySelectorAll('#studio-tab-bar button').forEach(x => x.classList.toggle('active', x === b));
+        renderInspectorPanels();
+      });
+    });
+    document.querySelectorAll('#poc-tab-bar button').forEach(b => {
+      b.addEventListener('click', () => {
+        state.pocTab = b.dataset.ptab;
+        document.querySelectorAll('#poc-tab-bar button').forEach(x => x.classList.toggle('active', x === b));
+        renderInspectorPanels();
+      });
+    });
+    document.getElementById('poc-inspector-toggle').addEventListener('click', () => {
+      const body = document.getElementById('poc-inspector-body');
+      const open = body.classList.toggle('open');
+      document.getElementById('poc-inspector-pill').textContent = open ? 'Expanded' : 'Collapsed';
+      document.getElementById('poc-inspector-toggle').setAttribute('aria-expanded', String(open));
+    });
+
+    // =========================================================================
+    // 5. A4 PRINT PREVIEW MODAL (Theme-Invariant White Paper, Zero SNOMED Codes)
+    // =========================================================================
+    function buildPlainClinicalText() {
+      const lines = ['PATIENT: Tan · 35 yrs, Male · PT-20260728-4907', ''];
+      TABS.forEach(t => {
+        const rs = state.items[t.id];
+        if (!rs.length) return;
+        lines.push(`${t.title.toUpperCase()}:`);
+        rs.forEach((r, i) => lines.push(`  ${i + 1}. ${formatClinicalSentence(r, false)}`));
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function openPrintModal() {
+      const sheet = document.getElementById('print-sheet');
+      const secBlock = (id, title) => {
+        const rs = state.items[id];
+        if (!rs.length) return '';
+        return `<div><div class="a4-sec-title">${title}</div>${rs.map((r, i) => `<div>${i + 1}. ${formatClinicalSentence(r, false)}</div>`).join('')}</div>`;
+      };
+      const bp = document.getElementById('v-bp').value;
+      const pulse = document.getElementById('v-pulse').value;
+      const temp = document.getElementById('v-temp').value;
+      const spo2 = document.getElementById('v-spo2').value;
+      sheet.innerHTML = `
+        <div class="a4-head">
+          <div>
+            <div style="font-size:1.125rem; font-weight:700;">Dr. Rahman · Neurology OPD</div>
+            <div style="font-size:0.75rem; color:#344054;">Patient: <strong>Tan</strong> · 35 yrs, Male · <span class="mono">PT-20260728-4907</span></div>
+          </div>
+          <!-- Crisp Vector Barcode -->
+          <svg width="110" height="34" viewBox="0 0 110 34" aria-label="Encounter barcode">
+            <rect x="2" y="2" width="2" height="30" fill="#000"/><rect x="6" y="2" width="4" height="30" fill="#000"/><rect x="13" y="2" width="2" height="30" fill="#000"/>
+            <rect x="18" y="2" width="5" height="30" fill="#000"/><rect x="26" y="2" width="2" height="30" fill="#000"/><rect x="31" y="2" width="3" height="30" fill="#000"/>
+            <rect x="37" y="2" width="2" height="30" fill="#000"/><rect x="42" y="2" width="4" height="30" fill="#000"/><rect x="50" y="2" width="2" height="30" fill="#000"/>
+            <rect x="55" y="2" width="5" height="30" fill="#000"/><rect x="64" y="2" width="2" height="30" fill="#000"/><rect x="69" y="2" width="3" height="30" fill="#000"/>
+            <rect x="76" y="2" width="4" height="30" fill="#000"/><rect x="84" y="2" width="2" height="30" fill="#000"/><rect x="90" y="2" width="5" height="30" fill="#000"/>
+            <rect x="99" y="2" width="2" height="30" fill="#000"/><rect x="104" y="2" width="3" height="30" fill="#000"/>
+          </svg>
+        </div>
+        <div class="a4-grid">
+          <div class="a4-col-left">
+            ${secBlock('cc', 'Chief Complaints')}
+            ${secBlock('hx', 'Medical History')}
+            <div>
+              <div class="a4-sec-title">On Examination</div>
+              <div class="tabular" style="font-size:0.75rem; color:#344054; margin-bottom:4px;">BP ${bp} mmHg · Pulse ${pulse}/m · Temp ${temp}°F · SpO2 ${spo2}%</div>
+              ${state.items.oe.map((r, i) => `<div>${i + 1}. ${formatClinicalSentence(r, false)}</div>`).join('')}
+            </div>
+            ${secBlock('inv', 'Investigations')}
+            ${secBlock('dx', 'Diagnosis')}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="font-size:1.5rem; font-weight:700; font-family:Georgia, serif;">Rx</div>
+            <div style="font-size:0.8125rem; color:#475467;">Medications &amp; clinical advice appear here. Zero SNOMED CT codes and zero mascot artwork appear on printed prescriptions.</div>
+          </div>
+        </div>`;
+      document.getElementById('print-modal').classList.add('open');
+    }
+    document.getElementById('open-print-btn').addEventListener('click', openPrintModal);
+    document.getElementById('close-print-btn').addEventListener('click', () => document.getElementById('print-modal').classList.remove('open'));
+    document.getElementById('do-print-btn').addEventListener('click', () => window.print());
+    document.getElementById('copy-clinical-btn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(buildPlainClinicalText()).catch(() => {});
+      showToast('Copied clean clinical text (Zero SNOMED codes)');
+    });
+
+    // =========================================================================
+    // 6. CLEAN MATTE-BUBBLE SNOMED UNIVERSE ENGINE (Decision 1 — Shared by Graph Explorer & Studio Deck)
+    // =========================================================================
+    const U_COLORS = { root: '#E8D5A8', cc: '#DF8CA2', dx: '#A28CE0', inv: '#72B8D6', attr: '#8CCFB8', site: '#E5B673' };
+    class MatteBubbleUniverse {
+      constructor(canvasId, interactive = true) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.interactive = interactive;
+        this.nodes = []; this.edges = []; this.map = {};
+        this.cam = { x: 0, y: 0, zoom: 1, tx: 0, ty: 0, tzoom: 1 };
+        this.focusSet = null;
+        this.hovered = null;
+        this.dragging = false; this.dragStart = { x: 0, y: 0 };
+        this.build();
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        if (interactive) this.bindEvents();
+      }
+      resize() {
+        const r = this.canvas.parentElement.getBoundingClientRect();
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = Math.max(100, r.width); this.h = Math.max(100, r.height);
+        this.canvas.width = this.w * this.dpr; this.canvas.height = this.h * this.dpr;
+      }
+      build() {
+        let s = 42;
+        const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+        const add = (id, label, sub, x, y, r, dom, tier, meta = {}) => {
+          const n = { id, label, sub, x, y, bx: x, by: y, tx: x, ty: y, r, color: U_COLORS[dom], tier, a: 1, ta: 1, sat: 1, tsat: 1, meta };
+          this.nodes.push(n); this.map[id] = n;
+        };
+        const link = (a, b, k = 'std') => this.edges.push({ a, b, k });
+
+        add('ROOT', 'SNOMED CT GPS', '193,232 concepts', 0, -10, 20, 'root', 0, { fsn: 'SNOMED CT Global Patient Set (2026-01-01)', fhir: 'Terminology', icd10: '—' });
+        const hubs = [
+          ['H_NEURO', 'Neurology & Spine', '28,410', 220, -95, 'cc'],
+          ['H_GI', 'Gastrointestinal', '19,820', 235, 92, 'cc'],
+          ['H_ENT', 'ENT & Airway', '14,190', 35, 175, 'site'],
+          ['H_RESP', 'Respiratory', '22,640', -215, 110, 'dx'],
+          ['H_CARDIO', 'Cardiometabolic', '31,105', -245, -35, 'dx'],
+          ['H_INV', 'Investigations', '56,722', -180, -165, 'inv'],
+          ['H_ATTR', 'SNOMED Attributes', 'MRCM Slots', 30, -175, 'attr']
+        ];
+        hubs.forEach(([id, l, sub, x, y, d]) => { add(id, l, sub, x, y, 11, d, 1); link('ROOT', id, 'beam'); });
+
+        const near = (pid, id, l, sub, dx, dy, r, d, meta = {}) => {
+          const p = this.map[pid];
+          add(id, l, sub, p.bx + dx, p.by + dy, r, d, 2, meta);
+          link(pid, id);
+        };
+        near('H_NEURO', '279039007', 'Low back pain', '279039007', 88, -46, 8, 'cc', { tab: 'cc', fsn: 'Low back pain (finding)', fhir: 'Condition', icd10: 'M54.50' });
+        near('279039007', '279040009', 'Mechanical low back pain', '279040009 · Strict', 96, -34, 6.5, 'attr', { tab: 'cc', fsn: 'Mechanical low back pain (finding)', fhir: 'Condition (Canonical)', icd10: 'M54.59' });
+        near('279039007', '2415007', 'Lumbosacral radiculopathy', '2415007 · [Dx]', 104, 18, 7.5, 'dx', { tab: 'dx', fsn: 'Lumbosacral radiculopathy (disorder)', fhir: 'Condition (Dx)', icd10: 'M54.17' });
+        near('279039007', '241648005', 'MRI of lumbar spine', '241648005 · [Inv]', 72, 62, 7, 'inv', { tab: 'inv', fsn: 'MRI of lumbar spine (procedure)', fhir: 'ServiceRequest', icd10: 'CPT 72148' });
+        near('H_NEURO', '25064002', 'Headache', '25064002', 36, -98, 7.5, 'cc', { tab: 'cc', fsn: 'Headache (finding)', fhir: 'Condition', icd10: 'R51.9' });
+        near('25064002', '37796009', 'Migraine', '37796009 · [Dx]', 80, -34, 7, 'dx', { tab: 'dx', fsn: 'Migraine (disorder)', fhir: 'Condition (Dx)', icd10: 'G43.909' });
+        near('25064002', '241684001', 'MRI of brain', '241684001 · [Inv]', -16, -64, 6.5, 'inv', { tab: 'inv', fsn: 'MRI of brain (procedure)', fhir: 'ServiceRequest', icd10: 'CPT 70551' });
+
+        near('H_GI', '62315008', 'Diarrhea', '62315008 · via "loose motion"', 88, 22, 8, 'cc', { tab: 'cc', fsn: 'Diarrhea (finding)', fhir: 'Condition', icd10: 'R19.7' });
+        near('H_GI', '16331000', 'Heartburn', '16331000 · acidity', 62, 68, 6.5, 'cc', { tab: 'cc', fsn: 'Heartburn (finding)', fhir: 'Condition', icd10: 'R12' });
+        near('H_GI', '162031009', 'Indigestion', '162031009 · dyspepsia', 10, 82, 6.5, 'cc', { tab: 'cc', fsn: 'Indigestion (finding)', fhir: 'Condition', icd10: 'K30' });
+
+        near('H_ENT', '232209000', 'Nasal obstruction', '232209000', 44, 66, 8, 'cc', { tab: 'cc', fsn: 'Nasal obstruction (disorder)', fhir: 'Condition', icd10: 'R09.81' });
+        near('232209000', '45206002', 'Nasal structure', '45206002 · Site', -58, 46, 6, 'site', { fsn: 'Nasal structure (body structure)', fhir: 'Condition.bodySite', icd10: '—' });
+        near('232209000', '19227008', 'Foreign body', '19227008 · Cause', 14, 58, 6, 'attr', { fsn: 'Foreign body (physical object)', fhir: 'Cause attribute', icd10: '—' });
+        near('232209000', '74699008', 'Foreign body in nose', '74699008 · Strict', 82, 32, 7.5, 'dx', { tab: 'cc', fsn: 'Foreign body in nose (disorder)', fhir: 'Condition (Canonical)', icd10: 'T17.1XXA' });
+
+        near('H_RESP', '233604007', 'Pneumonia', '233604007 · Fuzzy guard', -84, 52, 8, 'dx', { tab: 'dx', fsn: 'Pneumonia (disorder)', fhir: 'Condition', icd10: 'J18.9' });
+        near('H_RESP', '267036007', 'Dyspnea', '267036007 · SOB', -30, 80, 6.5, 'cc', { tab: 'cc', fsn: 'Dyspnea (finding)', fhir: 'Condition', icd10: 'R06.02' });
+        near('H_CARDIO', '38341003', 'Hypertension', '38341003 · HTN', -88, -22, 7.5, 'dx', { tab: 'hx', fsn: 'Hypertensive disorder (disorder)', fhir: 'Condition', icd10: 'I10' });
+        near('H_CARDIO', '73211009', 'Diabetes mellitus', '73211009 · DM', -76, 38, 7.5, 'dx', { tab: 'hx', fsn: 'Diabetes mellitus (disorder)', fhir: 'Condition', icd10: 'E11.9' });
+
+        near('H_ATTR', '363698007', 'Finding site', '363698007', -52, -62, 6.5, 'attr', { fsn: 'Finding site (attribute)', fhir: 'Condition.bodySite', icd10: '—' });
+        near('H_ATTR', '272741003', 'Laterality', '272741003 · Left/Right', 24, -72, 6.5, 'attr', { fsn: 'Laterality (attribute)', fhir: 'bodySite.extension', icd10: '—' });
+        near('H_ATTR', '263502005', 'Clinical course', '263502005 · Radicular', 78, -42, 6.5, 'attr', { fsn: 'Clinical course (attribute)', fhir: 'Condition.note', icd10: '—' });
+
+        link('279039007', '363698007'); link('279039007', '272741003'); link('279039007', '263502005');
+
+        for (let i = 0; i < 140; i++) {
+          const hid = hubs[i % hubs.length][0];
+          const h = this.map[hid];
+          const ang = rnd() * Math.PI * 2, dist = 32 + rnd() * 115;
+          const lid = `BG_${i}`;
+          add(lid, '', '', h.bx + Math.cos(ang) * dist, h.by + Math.sin(ang) * dist * 0.85, 1.8 + rnd() * 2.4, hubs[i % hubs.length][5], 4);
+          link(hid, lid, 'cap');
+        }
+      }
+      focusIds(ids, centerId) {
+        if (!ids || !ids.length) {
+          this.focusSet = null;
+          this.cam.tx = 0; this.cam.ty = -10; this.cam.tzoom = 1.0;
+          this.nodes.forEach(n => { n.tx = n.bx; n.ty = n.by; n.ta = 1; n.tsat = 1; });
+          return;
+        }
+        this.focusSet = new Set(ids);
+        const c = this.map[centerId] || this.map[ids[0]];
+        if (!c) return;
+        const others = ids.filter(id => id !== c.id);
+        const spreadR = this.interactive ? 142 : 95;
+        this.nodes.forEach(n => {
+          const hit = this.focusSet.has(n.id);
+          n.ta = hit ? 1.0 : 0.14;
+          n.tsat = hit ? 1.0 : 0.0;
+          if (n.id === c.id) { n.tx = c.bx; n.ty = c.by; }
+          else if (hit) {
+            const idx = others.indexOf(n.id);
+            const ang = -Math.PI * 0.72 + (idx / Math.max(1, others.length - 1)) * Math.PI * 1.44;
+            n.tx = c.bx + Math.cos(ang) * spreadR * 1.32;
+            n.ty = c.by + Math.sin(ang) * spreadR * 0.85;
+          } else {
+            const dx = n.bx - c.bx, dy = n.by - c.by, dist = Math.hypot(dx, dy) || 1;
+            const push = dist < 210 ? (210 - dist) * 0.6 : 0;
+            n.tx = n.bx + (dx / dist) * push; n.ty = n.by + (dy / dist) * push;
+          }
+        });
+        this.cam.tx = c.bx + 28; this.cam.ty = c.by + 16; this.cam.tzoom = this.interactive ? 1.32 : 1.05;
+      }
+      bindEvents() {
+        const s2w = (sx, sy) => ({ x: (sx - this.w / 2) / this.cam.zoom + this.cam.x, y: (sy - this.h / 2) / this.cam.zoom + this.cam.y });
+        this.canvas.addEventListener('pointerdown', (e) => { this.dragging = true; this.dragStart = { x: e.clientX, y: e.clientY }; });
+        window.addEventListener('pointermove', (e) => {
+          if (state.route !== 'graph') return;
+          const rect = this.canvas.getBoundingClientRect();
+          const w = s2w(e.clientX - rect.left, e.clientY - rect.top);
+          this.hovered = this.nodes.find(n => n.tier <= 2 && Math.hypot(n.x - w.x, n.y - w.y) < Math.max(18, n.r + 9)) || null;
+          this.canvas.style.cursor = this.dragging ? 'grabbing' : (this.hovered ? 'pointer' : 'grab');
+          if (!this.dragging) return;
+          this.cam.tx -= (e.clientX - this.dragStart.x) / this.cam.zoom;
+          this.cam.ty -= (e.clientY - this.dragStart.y) / this.cam.zoom;
+          this.dragStart = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('pointerup', () => { this.dragging = false; });
+        this.canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          this.cam.tzoom = Math.max(0.65, Math.min(2.6, this.cam.tzoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+        }, { passive: false });
+        this.canvas.addEventListener('click', () => {
+          if (this.hovered && this.hovered.tier === 2) openGxSlideover(this.hovered);
+        });
+      }
+      tick() {
+        const ctx = this.ctx;
+        this.cam.x += (this.cam.tx - this.cam.x) * 0.09;
+        this.cam.y += (this.cam.ty - this.cam.y) * 0.09;
+        this.cam.zoom += (this.cam.tzoom - this.cam.zoom) * 0.09;
+        for (const n of this.nodes) {
+          n.x += (n.tx - n.x) * 0.09; n.y += (n.ty - n.y) * 0.09;
+          n.a += (n.ta - n.a) * 0.11; n.sat += (n.tsat - n.sat) * 0.11;
+        }
+        ctx.save();
+        ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        ctx.clearRect(0, 0, this.w, this.h);
+        ctx.translate(this.w / 2, this.h / 2);
+        ctx.scale(this.cam.zoom, this.cam.zoom);
+        ctx.translate(-this.cam.x, -this.cam.y);
+
+        const toRgb = (hex, sat) => {
+          const num = parseInt(hex.slice(1), 16);
+          return `${Math.round(104+(((num>>16)&255)-104)*sat)},${Math.round(104+(((num>>8)&255)-104)*sat)},${Math.round(104+((num&255)-104)*sat)}`;
+        };
+
+        for (const e of this.edges) {
+          const a = this.map[e.a], b = this.map[e.b], ea = Math.min(a.a, b.a);
+          if (ea < 0.03) continue;
+          const act = this.focusSet && this.focusSet.has(e.a) && this.focusSet.has(e.b);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(${toRgb(e.k === 'beam' ? U_COLORS.root : b.color, Math.min(a.sat, b.sat))}, ${(act ? 0.72 : (e.k === 'cap' ? 0.13 : 0.24)) * ea})`;
+          ctx.lineWidth = act ? 1.5 : (e.k === 'cap' ? 0.65 : 1.0);
+          ctx.stroke();
+        }
+        for (const n of this.nodes) {
+          const rgb = toRgb(n.color, n.sat), foc = this.focusSet && this.focusSet.has(n.id), hov = this.hovered === n;
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r * (hov ? 1.16 : 1), 0, Math.PI * 2);
+          ctx.fillStyle = (this.focusSet && !foc) ? `rgba(110,120,132,${0.42 * n.a})` : `rgba(${rgb},${0.95 * n.a})`;
+          ctx.fill();
+          if (n.tier === 0 || foc || hov) {
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3.5, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${rgb},${0.52 * n.a})`; ctx.lineWidth = 1.2; ctx.stroke();
+          }
+          if (n.label && (n.tier <= 1 || foc || hov)) {
+            ctx.font = `${n.tier === 0 || foc ? 600 : 500} 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
+            ctx.fillStyle = `rgba(243,246,249,${Math.min(1, n.a * 0.96)})`;
+            ctx.fillText(n.label, n.x + n.r + 8, n.y + 1);
+            if (n.sub) {
+              ctx.font = `500 9.5px ui-monospace, monospace`;
+              ctx.fillStyle = `rgba(176,190,206,${Math.min(0.8, n.a * 0.75)})`;
+              ctx.fillText(n.sub, n.x + n.r + 8, n.y + 13);
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    const gxUniverse = new MatteBubbleUniverse('gx-canvas', true);
+    const studioUniverse = new MatteBubbleUniverse('studio-graph-canvas', false);
+
+    function syncStudioGraph() {
+      const ids = [];
+      let center = null;
+      Object.values(state.items).flat().forEach(r => {
+        const res = getResolvedConcept(r);
+        if (studioUniverse.map[r.conceptId]) { ids.push(r.conceptId); if (!center) center = r.conceptId; }
+        if (res.promoted && studioUniverse.map[res.id]) ids.push(res.id);
+        const c = CATALOG.find(x => x.id === r.conceptId);
+        if (c && c.nextHops) Object.values(c.nextHops).flat().forEach(nid => { if (studioUniverse.map[nid]) ids.push(nid); });
+        if (r.slots.laterality) ids.push('272741003');
+        if (r.slots.radiation || r.slots.site) ids.push('363698007');
+        if (r.slots.course) ids.push('263502005');
+      });
+      studioUniverse.focusIds([...new Set(ids)], center);
+    }
+
+    // Graph Explorer Search & Slide-Over ("Send to Workbench →")
+    const GX_GROUPS = {
+      'low back pain': { ids: ['H_NEURO','279039007','279040009','2415007','241648005','363698007','272741003','263502005'], c: '279039007' },
+      'loose motion': { ids: ['H_GI','62315008','16331000','162031009'], c: '62315008' },
+      'nasal obstruction': { ids: ['H_ENT','232209000','45206002','19227008','74699008'], c: '232209000' },
+      'headache': { ids: ['H_NEURO','25064002','37796009','241684001','272741003'], c: '25064002' },
+      'nemonia': { ids: ['H_RESP','233604007','267036007'], c: '233604007' }
+    };
+    function runGxSearch(raw) {
+      const q = raw.trim().toLowerCase();
+      const slide = document.getElementById('gx-slideover');
+      if (!q) {
+        gxUniverse.focusIds([], null);
+        document.getElementById('gx-status').textContent = 'All Concepts Active';
+        slide.classList.remove('open');
+        return;
+      }
+      const key = Object.keys(GX_GROUPS).find(k => k.includes(q) || q.includes(k.split(' ')[0]));
+      if (key) {
+        const g = GX_GROUPS[key];
+        gxUniverse.focusIds(g.ids, g.c);
+        document.getElementById('gx-status').textContent = `${g.ids.length} Matched · Rest Dimmed`;
+        openGxSlideover(gxUniverse.map[g.c]);
+      }
+    }
+    function openGxSlideover(node) {
+      const el = document.getElementById('gx-slideover');
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <div style="font-size:11px; font-weight:700; color:#E8D5A8; text-transform:uppercase;">Verified Active GPS</div>
+            <div style="font-size:1rem; font-weight:700;">${node.label}</div>
+          </div>
+          <button type="button" id="gx-sl-close" style="background:none; border:1px solid rgba(255,255,255,0.2); color:#FFF; width:26px; height:26px; border-radius:99px; cursor:pointer;">×</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px; font-size:0.75rem;">
+          <div style="display:flex; justify-content:space-between;"><span style="color:#94A3B8;">SCTID</span><span class="mono">${node.id}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:#94A3B8;">FSN</span><span style="text-align:right;">${node.meta.fsn || node.label}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:#94A3B8;">FHIR R4</span><span class="mono">${node.meta.fhir || 'Condition'}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:#94A3B8;">ICD-10</span><span class="mono">${node.meta.icd10 || '—'}</span></div>
+        </div>
+        <button type="button" id="gx-send-wb" class="btn btn-primary pressable" style="width:100%;">Send to Workbench →</button>`;
+      el.classList.add('open');
+      el.querySelector('#gx-sl-close').onclick = () => el.classList.remove('open');
+      el.querySelector('#gx-send-wb').onclick = () => {
+        const c = CATALOG.find(x => x.id === node.id);
+        if (c) {
+          state.activeTab = c.tab;
+          addConceptToTab(c, c.tab);
+        }
+        setRoute('workbench');
+        showToast(`Sent "${node.label}" to Workbench`);
+      };
+    }
+    document.getElementById('gx-search').addEventListener('input', (e) => runGxSearch(e.target.value));
+    document.getElementById('gx-reset').addEventListener('click', () => { document.getElementById('gx-search').value = ''; runGxSearch(''); });
+    document.querySelectorAll('[data-gxq]').forEach(b => b.addEventListener('click', () => { document.getElementById('gx-search').value = b.dataset.gxq; runGxSearch(b.dataset.gxq); }));
+
+    // =========================================================================
+    // 7. DEVELOPERS LIVE API TRY-IT
+    // =========================================================================
+    let activeDevEp = 'search', activeDevQ = 'loose motion';
+    const DEV_RESPONSES = {
+      'loose motion': { ms: '1.1 ms', body: { query: 'loose motion', uiContext: 'CHIEF_COMPLAINT', matchTier: 'EXACT_SYNONYM', cacheLayer: 'L1_GLOBAL_BD_OPD', matchedConcepts: [{ conceptId: '62315008', preferredTerm: 'Diarrhea', matchedSynonym: 'loose motion', l2Score: 148.2, didYouMean: false }] } },
+      'nemonia': { ms: '6.8 ms', body: { query: 'nemonia', uiContext: 'CHIEF_COMPLAINT', matchTier: 'FUZZY', safetyGuard: 'NO_SILENT_AUTO_COMMIT', matchedConcepts: [{ conceptId: '233604007', preferredTerm: 'Pneumonia', didYouMean: true, phoneticFolded: 'neumonia', editDistance: 1 }] } },
+      'HTN + DM': { ms: '1.2 ms', body: { query: 'HTN + DM', uiContext: 'MEDICAL_HISTORY', compoundExpansion: true, expandsTo: [{ conceptId: '38341003', preferredTerm: 'Hypertension', fhir: 'Condition' }, { conceptId: '73211009', preferredTerm: 'Diabetes mellitus', fhir: 'Condition' }] } }
+    };
+    function renderDevEndpoint() {
+      const qCtrl = document.getElementById('dev-query-controls');
+      qCtrl.style.display = activeDevEp === 'search' ? 'flex' : 'none';
+      const titleEl = document.getElementById('dev-ep-title');
+      const curlEl = document.getElementById('dev-curl-box');
+      const resEl = document.getElementById('dev-response-box');
+      const latEl = document.getElementById('dev-latency');
+
+      if (activeDevEp === 'search') {
+        const d = DEV_RESPONSES[activeDevQ];
+        titleEl.textContent = `GET /api/v1/search?q=${encodeURIComponent(activeDevQ)}&uiContext=CHIEF_COMPLAINT`;
+        curlEl.textContent = `curl -s "https://api.clinioo.dev/v1/search?q=${encodeURIComponent(activeDevQ)}&uiContext=CHIEF_COMPLAINT&specialty=neurology"`;
+        resEl.textContent = JSON.stringify(d.body, null, 2);
+        latEl.textContent = d.ms;
+      } else if (activeDevEp === 'templates') {
+        titleEl.textContent = 'GET /api/v1/templates/279039007';
+        curlEl.textContent = 'curl -s "https://api.clinioo.dev/v1/templates/279039007"';
+        resEl.textContent = JSON.stringify({
+          conceptId: '279039007', preferredTerm: 'Low back pain',
+          tier1Slots: { radiation: ['left lower limb','right lower limb','bilateral lower limbs','localized lumbar'], course: ['radiating / radicular','mechanical','claudication'], duration: true },
+          strictLexicalPromotions: [{ when: { radiation: 'localized lumbar', course: 'mechanical' }, promoteTo: '279040009 | Mechanical low back pain' }],
+          nextHopSuggestions: { DIAGNOSIS: ['2415007 | Lumbosacral radiculopathy'], INVESTIGATION: ['241648005 | MRI of lumbar spine'] }
+        }, null, 2);
+        latEl.textContent = '0.8 ms';
+      } else if (activeDevEp === 'fhir') {
+        titleEl.textContent = 'POST /api/v1/fhir/bundle (Live from your Workbench)';
+        curlEl.textContent = 'curl -X POST "https://api.clinioo.dev/v1/fhir/bundle" -H "Content-Type: application/json" -d @encounter.json';
+        resEl.textContent = JSON.stringify(buildFhirBundle(), null, 2);
+        latEl.textContent = '1.9 ms';
+      } else {
+        titleEl.textContent = 'POST /api/v1/signals (Zero-PHI Anonymized)';
+        curlEl.textContent = 'curl -X POST "https://api.clinioo.dev/v1/signals" -H "Content-Type: application/json" -d \'{"doctorHash":"doc_9f2a","conceptId":"279039007","selectedRank":2}\'';
+        resEl.textContent = JSON.stringify({ status: 'ACCEPTED', phiStored: false, positionBiasWeightAdded: 1.0, decayHalfLifeDays: 30, usageMultiplierCap: 2.0 }, null, 2);
+        latEl.textContent = '0.6 ms';
+      }
+    }
+    document.querySelectorAll('#dev-ep-list button').forEach(b => b.addEventListener('click', () => {
+      activeDevEp = b.dataset.ep;
+      document.querySelectorAll('#dev-ep-list button').forEach(x => x.classList.toggle('active', x === b));
+      renderDevEndpoint();
+    }));
+    document.querySelectorAll('[data-devq]').forEach(b => b.addEventListener('click', () => {
+      activeDevQ = b.dataset.devq;
+      document.querySelectorAll('[data-devq]').forEach(x => x.classList.toggle('active', x === b));
+      renderDevEndpoint();
+    }));
+    document.getElementById('dev-run-btn').addEventListener('click', () => { renderDevEndpoint(); showToast('200 OK · Response refreshed'); });
+    document.getElementById('dev-copy-curl').addEventListener('click', () => { navigator.clipboard?.writeText(document.getElementById('dev-curl-box').textContent).catch(()=>{}); showToast('Copied cURL'); });
+    document.getElementById('copy-sdk-btn').addEventListener('click', () => { navigator.clipboard?.writeText(document.getElementById('sdk-code').textContent).catch(()=>{}); showToast('Copied React SDK JSX'); });
+
+    // Overview Hero Live Mini Preview
+    const OV_SAMPLES = {
+      lbp: { sent: '1. Low back pain radiating to <span class="slot-token">left lower limb</span> · <span class="slot-token">radiating / radicular</span> for <span class="slot-token tabular">3 weeks</span>', nodes: ['Root · 279039007','Laterality · 272741003','[Dx] 2415007','[Inv] 241648005'] },
+      mech: { sent: '1. Low back pain · <span class="slot-token">localized lumbar</span> · <span class="slot-token">mechanical</span> → <strong>Mechanical low back pain</strong>', nodes: ['Root · 279039007','✓ Strict Promotion · 279040009','ICD-10 · M54.59'] },
+      loose: { sent: '1. Diarrhea <span style="opacity:0.7">(via "loose motion")</span> for <span class="slot-token tabular">2 days</span>', nodes: ['Root · 62315008','South Asian English','FHIR · Condition'] },
+      nasal: { sent: '1. Nasal obstruction · <span class="slot-token">nose</span> · <span class="slot-token">foreign body</span> → <strong>Foreign body in nose</strong>', nodes: ['Root · 232209000','Site · 45206002','✓ Strict Promotion · 74699008'] }
+    };
+    document.querySelectorAll('#ov-hero-chips button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#ov-hero-chips button').forEach(x => x.classList.toggle('active', x === b));
+      const d = OV_SAMPLES[b.dataset.ov];
+      document.getElementById('ov-hero-sent').innerHTML = d.sent;
+      document.getElementById('ov-hero-nodes').innerHTML = d.nodes.map(n => `<span class="ov-node-pill">${n}</span>`).join('');
+    }));
+
+    // =========================================================================
+    // 8. SINGLE-DRAW-CALL GPU GLSL 3D OPTICAL FIBER ENGINE (Overview World Only)
+    // =========================================================================
+    const gpuContainer = document.getElementById('gpu-stage');
+    const curtain = document.getElementById('fluted-curtain');
+    const gpuScene = new THREE.Scene();
+    const gpuCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    gpuCam.position.set(0, 0, 11.5);
+    const gpuRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    gpuRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    gpuRenderer.setSize(window.innerWidth, window.innerHeight);
+    gpuContainer.appendChild(gpuRenderer.domElement);
+
+    const STRANDS = 300, SEGS = 88, totalV = STRANDS * SEGS * 2;
+    const posArr = new Float32Array(totalV * 3), tArr = new Float32Array(totalV), uArr = new Float32Array(totalV), seedArr = new Float32Array(totalV * 3);
+    let gs = 1337;
+    const grnd = () => { gs = (gs * 1664525 + 1013904223) % 4294967296; return gs / 4294967296; };
+    let vi = 0;
+    for (let i = 0; i < STRANDS; i++) {
+      const u = (i / (STRANDS - 1)) * 2 - 1, curl = (grnd() - 0.5) * 2, ph = grnd() * Math.PI * 2, spd = 0.35 + grnd() * 0.7;
+      for (let j = 0; j < SEGS; j++) {
+        for (let k = 0; k < 2; k++) {
+          tArr[vi] = (j + k) / SEGS; uArr[vi] = u;
+          seedArr[vi*3] = curl; seedArr[vi*3+1] = ph; seedArr[vi*3+2] = spd; vi++;
+        }
+      }
+    }
+    const gpuGeo = new THREE.BufferGeometry();
+    gpuGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    gpuGeo.setAttribute('aT', new THREE.BufferAttribute(tArr, 1));
+    gpuGeo.setAttribute('aU', new THREE.BufferAttribute(uArr, 1));
+    gpuGeo.setAttribute('aSeed', new THREE.BufferAttribute(seedArr, 3));
+
+    const gpuUniforms = { uTime: { value: 0 }, uScroll: { value: 0 }, uAspect: { value: window.innerWidth / window.innerHeight }, uDark: { value: 0.0 } };
+    const gpuMat = new THREE.ShaderMaterial({
+      uniforms: gpuUniforms, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+      vertexShader: `
+        attribute float aT; attribute float aU; attribute vec3 aSeed;
+        uniform float uTime; uniform float uScroll; uniform float uAspect;
+        varying float vT; varying float vU; varying float vSpeed; varying float vPhase;
+        vec3 bez(vec3 p0, vec3 p1, vec3 p2, vec3 p3, float t){ float mt=1.0-t; return mt*mt*mt*p0+3.0*mt*mt*t*p1+3.0*mt*t*t*p2+t*t*t*p3; }
+        void main(){
+          float t=aT, u=aU, sp=sign(u)*pow(abs(u),0.76), curl=aSeed.x, ph=aSeed.y, spd=aSeed.z;
+          float hW=5.4*uAspect, hH=5.2;
+          float w1=sin(uTime*spd*0.9+ph+t*3.8)*0.32, w2=cos(uTime*spd*0.7+ph*1.3+t*2.6)*0.26;
+          vec3 p0=bez(vec3(-hW*1.05,u*0.08,u*0.15), vec3(-hW*0.45+curl*0.4,sp*1.1+w1*0.5,curl*1.2), vec3(hW*0.02+curl*0.8,sp*hH*1.15+w2,sin(u*3.14+uTime*0.4)*1.8), vec3(hW*(0.28+abs(curl)*0.35),sp*hH*1.55+w1,curl*2.4), t);
+          vec3 p1=bez(vec3(-hW*1.08,sp*hH*0.85,curl*1.4), vec3(-hW*0.52,sp*hH*0.52+w1*0.6,curl*0.9), vec3(-hW*0.08,sp*hH*0.68-w2*0.5,u*0.8), vec3(0.02+u*0.14,sp*hH*1.25,u*0.4), t);
+          vec3 p2=bez(vec3(-hW*1.12,-hH*0.42+u*0.05,u*0.05), vec3(-hW*0.35,-hH*0.12+u*0.06,u*0.08), vec3(hW*0.35,hH*0.18+u*0.06,u*0.08), vec3(hW*1.12,hH*0.46+u*0.05,u*0.05), t);
+          float ang=u*1.65+uTime*0.28;
+          vec3 p3=bez(vec3(-hW*1.08,u*hH*0.88,sin(ang)*2.2), vec3(-hW*0.38,u*hH*0.22+w1*0.25,cos(ang)*1.6), vec3(hW*0.38,-u*hH*0.22-w1*0.25,-cos(ang)*1.6), vec3(hW*1.08,-u*hH*0.88,-sin(ang)*2.2), t);
+          float sf=uScroll*3.0;
+          vec3 fp = sf<1.0 ? mix(p0,p1,smoothstep(0.0,1.0,sf)) : (sf<2.0 ? mix(p1,p2,smoothstep(0.0,1.0,sf-1.0)) : mix(p2,p3,smoothstep(0.0,1.0,sf-2.0)));
+          vT=t; vU=u; vSpeed=spd; vPhase=ph;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(fp,1.0);
+        }`,
+      fragmentShader: `
+        uniform float uTime; uniform float uDark;
+        varying float vT; varying float vU; varying float vSpeed; varying float vPhase;
+        void main(){
+          float pulsePos=fract(uTime*vSpeed*0.32+vPhase*0.15915);
+          float d=abs(vT-pulsePos), pulse=exp(-d*d*240.0);
+          float fade=smoothstep(0.0,0.06,vT)*(1.0-smoothstep(0.72,1.0,vT)*0.85)*(1.0-abs(vU)*0.45);
+          vec3 col=mix(vec3(0.95,1.0,0.97), vec3(0.16,0.85,0.44), smoothstep(0.0,0.42,vT));
+          col=mix(col, vec3(0.74,0.95,0.39), smoothstep(0.55,1.0,vT));
+          col=mix(col, vec3(1.0), pulse*0.85);
+          float alpha=(0.11+pulse*0.42)*fade;
+          if(uDark<0.5){ col=mix(vec3(0.0,0.44,0.22), vec3(0.10,0.64,0.30), vT); alpha*=1.35; }
+          gl_FragColor=vec4(col, alpha);
+        }`
+    });
+    gpuScene.add(new THREE.LineSegments(gpuGeo, gpuMat));
+
+    let ovScroll = 0, ovSmooth = 0, ptrX = 0, ptrY = 0;
+    window.addEventListener('scroll', () => {
+      if (state.route !== 'overview') return;
+      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      ovScroll = Math.min(1, Math.max(0, window.scrollY / maxS));
+      curtain.style.opacity = (Math.max(0, 1 - Math.abs(ovScroll - 0.33) * 4.2) * 0.9).toFixed(2);
+    }, { passive: true });
+    window.addEventListener('pointermove', (e) => { ptrX = (e.clientX/window.innerWidth-0.5)*1.1; ptrY = (e.clientY/window.innerHeight-0.5)*0.7; });
+    window.addEventListener('resize', () => {
+      gpuCam.aspect = window.innerWidth / window.innerHeight; gpuCam.updateProjectionMatrix();
+      gpuRenderer.setSize(window.innerWidth, window.innerHeight); gpuUniforms.uAspect.value = window.innerWidth / window.innerHeight;
+    });
+
+    // Main Render Loop (Only renders the currently active world!)
+    const clock = new THREE.Clock();
+    function tickAll() {
+      requestAnimationFrame(tickAll);
+      if (state.route === 'overview') {
+        ovSmooth += (ovScroll - ovSmooth) * 0.075;
+        gpuUniforms.uTime.value = clock.getElapsedTime();
+        gpuUniforms.uScroll.value = ovSmooth;
+        gpuCam.position.x += (ptrX - gpuCam.position.x) * 0.05;
+        gpuCam.position.y += (-ptrY - gpuCam.position.y) * 0.05;
+        gpuCam.lookAt(0, 0, 0);
+        gpuRenderer.render(gpuScene, gpuCam);
+      } else if (state.route === 'graph') {
+        gxUniverse.tick();
+      } else if (state.route === 'workbench' && state.wbView === 'studio') {
+        studioUniverse.tick();
+      }
+    }
+
+    // Boot
+    applyPreset('uc2');
+    renderDevEndpoint();
+    setTheme('dark'); // Default to dark for cinematic Overview, 1-click toggle to Light anytime
+    tickAll();
+  </script>
+</body>
+</html>

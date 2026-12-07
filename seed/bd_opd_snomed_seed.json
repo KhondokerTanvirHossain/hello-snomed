@@ -1,0 +1,3187 @@
+{
+  "version": "2.4.1",
+  "sections": {
+    "CHIEF_COMPLAINT": {
+      "label": "C/C List",
+      "frequentConceptIds": [
+        "25064002",
+        "404640003",
+        "81680005",
+        "279039007",
+        "386807006",
+        "386661006",
+        "49727002",
+        "62315008",
+        "16331000",
+        "232209000"
+      ],
+      "pertinentNegativeIds": [
+        "162339002",
+        "162350004",
+        "860636001",
+        "45850009"
+      ]
+    },
+    "MEDICAL_HISTORY": {
+      "label": "Medical History",
+      "frequentConceptIds": [
+        "38341003",
+        "73211009",
+        "414545008",
+        "709044004",
+        "370992007",
+        "40930008",
+        "275526006",
+        "195967001",
+        "77176002"
+      ],
+      "pertinentNegativeIds": []
+    },
+    "ON_EXAMINATION": {
+      "label": "On Examination",
+      "frequentConceptIds": [
+        "719640000",
+        "18165001",
+        "267038008",
+        "56018004",
+        "48409008",
+        "43478001"
+      ],
+      "pertinentNegativeIds": [
+        "301961009",
+        "164716009",
+        "49051001"
+      ]
+    },
+    "INVESTIGATION": {
+      "label": "Investigation",
+      "frequentConceptIds": [
+        "26604007",
+        "70901006",
+        "27171005",
+        "33747003",
+        "29303009",
+        "241601008",
+        "241648005",
+        "399208008",
+        "303653007",
+        "45036003"
+      ],
+      "pertinentNegativeIds": []
+    },
+    "DIAGNOSIS": {
+      "label": "Diagnosis",
+      "frequentConceptIds": [
+        "38341003",
+        "73211009",
+        "2415007",
+        "54404000",
+        "52448006",
+        "38362002",
+        "405737000",
+        "233604007",
+        "68566005"
+      ],
+      "pertinentNegativeIds": []
+    }
+  },
+  "compoundMacros": [
+    {
+      "macroId": "macro-htn-dm",
+      "displayLabel": "HTN + DM",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS",
+        "CHIEF_COMPLAINT"
+      ],
+      "triggers": [
+        "HTN + DM",
+        "HTN + DM (known)",
+        "DM+HTN",
+        "DM + HTN",
+        "DM+HTN (known)",
+        "Known DM, HTN",
+        "K/C/O HTN + DM"
+      ],
+      "compoundExpandsTo": [
+        "38341003",
+        "73211009"
+      ]
+    },
+    {
+      "macroId": "macro-nausea-vomiting",
+      "displayLabel": "Nausea + Vomiting",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "triggers": [
+        "Nausea, Vomiting",
+        "Nausea + Vomiting",
+        "N/V"
+      ],
+      "compoundExpandsTo": [
+        "422587007",
+        "422400008"
+      ]
+    },
+    {
+      "macroId": "macro-no-hearing-tinnitus",
+      "displayLabel": "No hearing loss + No tinnitus",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "triggers": [
+        "No hearing loss, No tinnitus",
+        "No HL/tinnitus"
+      ],
+      "compoundExpandsTo": [
+        "162339002",
+        "162350004"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "conceptId": "386661006",
+      "displayLabel": "Fever",
+      "fsn": "Fever (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "pyrexia",
+        "high temperature"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "25064002",
+        "68962001",
+        "49727002",
+        "43724002",
+        "271807003"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "26604007",
+          "118026001",
+          "27171005"
+        ],
+        "DIAGNOSIS": [
+          "10151000132103",
+          "38362002",
+          "4834000"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Pattern / Grade",
+        "sitePrep": "—",
+        "findingSite": [
+          "high-grade",
+          "low-grade",
+          "intermittent",
+          "continuous"
+        ],
+        "causeLabel": "Associated",
+        "causePrep": "",
+        "possibleCauses": [
+          "with chills & rigors",
+          "evening rise",
+          "relieved by antipyretic"
+        ],
+        "hasBuiltInLaterality": true,
+        "laterality": [],
+        "duration": [
+          "1d",
+          "3d",
+          "5d",
+          "1w"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "25064002",
+      "displayLabel": "Headache",
+      "fsn": "Headache (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "head pain",
+        "headache intermittent",
+        "severe headache",
+        "heaviness in head"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "422587007",
+        "409668002",
+        "313387002",
+        "81680005",
+        "301345002"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "303653007",
+          "241601008"
+        ],
+        "DIAGNOSIS": [
+          "37796009",
+          "398057008"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Pattern",
+        "sitePrep": "—",
+        "findingSite": [
+          "unilateral",
+          "intermittent",
+          "sinus",
+          "generalized"
+        ],
+        "causeLabel": "Quality",
+        "causePrep": "",
+        "possibleCauses": [
+          "throbbing",
+          "band-like tension",
+          "mixed type"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "duration": [
+          "2h",
+          "1d",
+          "3d",
+          "1w",
+          "1m"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "279039007",
+      "displayLabel": "Low back pain",
+      "fsn": "Low back pain (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "backache",
+        "lumbar pain",
+        "low back pain without radiation"
+      ],
+      "shorthands": [
+        "LBP"
+      ],
+      "coOccursWith": [
+        "90834002",
+        "91019004",
+        "68962001"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "241648005",
+          "26604007",
+          "70901006"
+        ],
+        "DIAGNOSIS": [
+          "2415007",
+          "23056005"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Radiation",
+        "sitePrep": "radiating to",
+        "findingSite": [
+          "left lower limb",
+          "right lower limb",
+          "bilateral lower limbs",
+          "localized lumbar"
+        ],
+        "causeLabel": "Course",
+        "causePrep": "",
+        "possibleCauses": [
+          "radiating / radicular",
+          "mechanical",
+          "claudication"
+        ],
+        "hasBuiltInLaterality": true,
+        "laterality": [],
+        "duration": [
+          "2h",
+          "1d",
+          "3d",
+          "1w",
+          "1m"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": [
+          {
+            "site": "localized lumbar",
+            "cause": "mechanical",
+            "pairedConceptId": "279040009"
+          }
+        ]
+      }
+    },
+    {
+      "conceptId": "81680005",
+      "displayLabel": "Neck pain",
+      "fsn": "Neck pain (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "neckache",
+        "cervical pain"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "25064002",
+        "91019004",
+        "279039007"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "241601008",
+          "26604007"
+        ],
+        "DIAGNOSIS": [
+          "54404000"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Radiation",
+        "sitePrep": "radiating to",
+        "findingSite": [
+          "right upper limb",
+          "left upper limb",
+          "localized neck"
+        ],
+        "causeLabel": "Course",
+        "causePrep": "",
+        "possibleCauses": [
+          "radicular",
+          "mechanical stiffness"
+        ],
+        "hasBuiltInLaterality": true,
+        "laterality": [],
+        "duration": [
+          "3d",
+          "1w",
+          "1m"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "404640003",
+      "displayLabel": "Dizziness",
+      "fsn": "Dizziness (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "giddiness",
+        "lightheadedness",
+        "imbalance on standing and walking"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "399153001",
+        "162339002",
+        "162350004",
+        "422587007"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "26604007",
+          "29303009",
+          "241601008"
+        ],
+        "DIAGNOSIS": [
+          "399153001"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Pattern",
+        "sitePrep": "—",
+        "findingSite": [
+          "with imbalance on standing",
+          "episodic spinning",
+          "postural"
+        ],
+        "causeLabel": "Course",
+        "causePrep": "",
+        "possibleCauses": [
+          "acute",
+          "recurrent",
+          "gradual"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [],
+        "duration": [
+          "2h",
+          "1d",
+          "3d",
+          "1w"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "399153001",
+      "displayLabel": "Vertigo",
+      "fsn": "Vertigo (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "episodic vertigo",
+        "spinning sensation"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "162339002",
+        "162350004",
+        "422587007"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "26604007",
+          "241601008"
+        ],
+        "DIAGNOSIS": [
+          "399153001"
+        ]
+      }
+    },
+    {
+      "conceptId": "26544005",
+      "displayLabel": "Weakness",
+      "fsn": "Muscle weakness (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "generalized weakness",
+        "limb weakness",
+        "hemiparesis"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "91019004",
+        "84229001",
+        "404640003"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "241601008",
+          "26604007"
+        ],
+        "DIAGNOSIS": [
+          "275526006"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Distribution",
+        "sitePrep": "—",
+        "findingSite": [
+          "right sided",
+          "left sided",
+          "lower limbs",
+          "generalized"
+        ],
+        "causeLabel": "Onset",
+        "causePrep": "",
+        "possibleCauses": [
+          "sudden",
+          "gradually progressive",
+          "intermittent"
+        ],
+        "hasBuiltInLaterality": true,
+        "laterality": [],
+        "duration": [
+          "2h",
+          "1d",
+          "3d",
+          "1w"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "91019004",
+      "displayLabel": "Tingling / Paresthesia",
+      "fsn": "Paresthesia (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "tingling",
+        "tingling and numbness",
+        "pins and needles"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "90673000",
+        "279039007",
+        "26544005"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "33747003",
+          "43396009"
+        ],
+        "DIAGNOSIS": [
+          "230572002",
+          "2415007"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Site",
+        "sitePrep": "in",
+        "findingSite": [
+          "lower limbs",
+          "upper limb",
+          "hands"
+        ],
+        "causeLabel": "Quality",
+        "causePrep": "",
+        "possibleCauses": [
+          "tingling & numbness",
+          "burning paresthesia"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "duration": [
+          "1w",
+          "1m"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "91175000",
+      "displayLabel": "Seizure / Convulsion",
+      "fsn": "Seizure (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "convulsion",
+        "repeated convulsion",
+        "fits",
+        "convulsion with LOC"
+      ],
+      "shorthands": [
+        "GTCS"
+      ],
+      "coOccursWith": [
+        "860636001",
+        "45850009",
+        "25064002"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "241601008",
+          "40701008",
+          "25197003"
+        ],
+        "DIAGNOSIS": [
+          "84757009"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Pattern",
+        "sitePrep": "—",
+        "findingSite": [
+          "generalized tonic-clonic",
+          "focal",
+          "with LOC"
+        ],
+        "causeLabel": "Course",
+        "causePrep": "",
+        "possibleCauses": [
+          "first episode",
+          "recurrent",
+          "breakthrough"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [],
+        "duration": [
+          "2h",
+          "1d",
+          "1w"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "90834002",
+      "displayLabel": "Joint / Limb pain",
+      "fsn": "Pain in limb (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "knee pain",
+        "limb pain",
+        "shoulder pain",
+        "cramp in lower limbs"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "279039007",
+        "68962001"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "26604007",
+          "55235003"
+        ],
+        "DIAGNOSIS": [
+          "2415007"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Region",
+        "sitePrep": "in",
+        "findingSite": [
+          "upper limb",
+          "lower limb",
+          "knee",
+          "shoulder"
+        ],
+        "causeLabel": "Character",
+        "causePrep": "",
+        "possibleCauses": [
+          "cramping",
+          "aching",
+          "radiating"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "duration": [
+          "3d",
+          "1w",
+          "1m"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "386807006",
+      "displayLabel": "Memory impairment",
+      "fsn": "Memory impairment (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "forgetfulness",
+        "recent memory loss",
+        "memory loss"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "301345002",
+        "404640003"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "241601008",
+          "61167004",
+          "25197003"
+        ],
+        "DIAGNOSIS": [
+          "52448006"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Domain",
+        "sitePrep": "—",
+        "findingSite": [
+          "recent memory",
+          "short-term",
+          "with behavioral change"
+        ],
+        "causeLabel": "Progression",
+        "causePrep": "",
+        "possibleCauses": [
+          "gradually progressive",
+          "stepwise",
+          "acute"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [],
+        "duration": [
+          "1m",
+          "6m",
+          "1y"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "90673000",
+      "displayLabel": "Burning sensation",
+      "fsn": "Burning sensation (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "burning feet",
+        "burning lower extremities",
+        "hot head"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "91019004",
+        "301345002"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "33747003",
+          "43396009"
+        ],
+        "DIAGNOSIS": [
+          "230572002"
+        ]
+      },
+      "guidedTemplate": {
+        "siteLabel": "Site",
+        "sitePrep": "in",
+        "findingSite": [
+          "feet / below knee",
+          "generalized",
+          "hands",
+          "scalp / head"
+        ],
+        "causeLabel": "Course",
+        "causePrep": "",
+        "possibleCauses": [
+          "neuropathic / nocturnal",
+          "intermittent"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "duration": [
+          "1w",
+          "1m"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "severe"
+          ]
+        },
+        "promotions": []
+      }
+    },
+    {
+      "conceptId": "232209000",
+      "displayLabel": "Nasal obstruction",
+      "fsn": "Nasal obstruction (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "obstruction",
+        "blocked nose",
+        "nose block"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "68235000",
+        "25064002"
+      ],
+      "guidedTemplate": {
+        "siteLabel": "Body Site",
+        "sitePrep": "in",
+        "findingSite": [
+          "nose",
+          "ear",
+          "throat"
+        ],
+        "causeLabel": "Cause",
+        "causePrep": "due to",
+        "possibleCauses": [
+          "foreign body",
+          "nasal congestion",
+          "polyp"
+        ],
+        "hasBuiltInLaterality": false,
+        "laterality": [
+          "Left",
+          "Right",
+          "Bilateral"
+        ],
+        "duration": [
+          "2h",
+          "1d",
+          "3d",
+          "1w"
+        ],
+        "moreAttributes": {
+          "label": "Severity",
+          "options": [
+            "mild",
+            "moderate",
+            "complete"
+          ]
+        },
+        "promotions": [
+          {
+            "site": "ear",
+            "cause": "foreign body",
+            "pairedConceptId": "75441006"
+          },
+          {
+            "site": "throat",
+            "cause": "foreign body",
+            "pairedConceptId": "25479004"
+          },
+          {
+            "site": null,
+            "cause": "foreign body",
+            "pairedConceptId": "74699008"
+          },
+          {
+            "site": null,
+            "cause": "polyp",
+            "pairedConceptId": "736500007"
+          },
+          {
+            "site": null,
+            "cause": "nasal congestion",
+            "pairedConceptId": "68235000"
+          }
+        ]
+      }
+    },
+    {
+      "conceptId": "74699008",
+      "displayLabel": "Foreign body in nose",
+      "fsn": "Foreign body in nose (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "pin nose",
+        "pin in nose"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "68235000",
+      "displayLabel": "Nasal congestion",
+      "fsn": "Nasal congestion (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "stuffy nose",
+        "rhinorrhea"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "736500007",
+      "displayLabel": "Polyp of nasal cavity",
+      "fsn": "Polyp of nasal cavity (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "nasal polyp"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "75441006",
+      "displayLabel": "Foreign body in ear",
+      "fsn": "Foreign body in ear (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "ear foreign body"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "25479004",
+      "displayLabel": "Foreign body in pharynx",
+      "fsn": "Foreign body in pharynx (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "fish bone in throat",
+        "foreign body in throat"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "49727002",
+      "displayLabel": "Cough",
+      "fsn": "Cough (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "dry cough",
+        "productive cough"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "386661006",
+        "267102003",
+        "267036007",
+        "25064002"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "26604007",
+          "399208008"
+        ],
+        "DIAGNOSIS": [
+          "405737000",
+          "233604007"
+        ]
+      }
+    },
+    {
+      "conceptId": "62315008",
+      "displayLabel": "Diarrhea",
+      "fsn": "Diarrhea (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "loose motion",
+        "watery stool",
+        "diarrhoea"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "422400008",
+        "21522001",
+        "386661006",
+        "422587007"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "26604007",
+          "25197003"
+        ],
+        "DIAGNOSIS": [
+          "409966000"
+        ]
+      }
+    },
+    {
+      "conceptId": "409966000",
+      "displayLabel": "Acute diarrhea",
+      "fsn": "Acute diarrhea (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "acute watery diarrhea"
+      ],
+      "shorthands": [
+        "AWD"
+      ]
+    },
+    {
+      "conceptId": "21522001",
+      "displayLabel": "Abdominal pain",
+      "fsn": "Abdominal pain (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "stomach ache",
+        "pain abdomen"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "62315008",
+        "422587007",
+        "422400008"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "45036003",
+          "26604007",
+          "27171005"
+        ],
+        "DIAGNOSIS": [
+          "4556007"
+        ]
+      }
+    },
+    {
+      "conceptId": "68962001",
+      "displayLabel": "Body ache",
+      "fsn": "Muscle pain (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "body ache",
+        "bodyache",
+        "myalgia"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "386661006",
+        "25064002"
+      ]
+    },
+    {
+      "conceptId": "43724002",
+      "displayLabel": "Chills",
+      "fsn": "Chill (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "chills",
+        "rigors"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "386661006"
+      ]
+    },
+    {
+      "conceptId": "271807003",
+      "displayLabel": "Rash",
+      "fsn": "Eruption of skin (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "rash",
+        "skin rash"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "386661006"
+      ]
+    },
+    {
+      "conceptId": "16331000",
+      "displayLabel": "Heartburn",
+      "fsn": "Heartburn (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "acidity",
+        "gastric",
+        "gas problem"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "162031009",
+        "21522001"
+      ]
+    },
+    {
+      "conceptId": "162031009",
+      "displayLabel": "Indigestion (Dyspepsia)",
+      "fsn": "Indigestion (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "acidity",
+        "gastric",
+        "dyspepsia",
+        "gas problem"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "16331000",
+        "21522001"
+      ]
+    },
+    {
+      "conceptId": "49650001",
+      "displayLabel": "Dysuria",
+      "fsn": "Dysuria (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "burning micturition",
+        "painful urination"
+      ],
+      "shorthands": [],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "27171005",
+          "26604007"
+        ],
+        "DIAGNOSIS": [
+          "68566005"
+        ]
+      }
+    },
+    {
+      "conceptId": "267036007",
+      "displayLabel": "Dyspnea",
+      "fsn": "Dyspnea (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "shortness of breath",
+        "resp distress",
+        "breathlessness"
+      ],
+      "shorthands": [
+        "SOB"
+      ],
+      "coOccursWith": [
+        "49727002",
+        "29857009",
+        "56018004"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "399208008",
+          "29303009",
+          "40701008"
+        ],
+        "DIAGNOSIS": [
+          "195967001",
+          "233604007"
+        ]
+      }
+    },
+    {
+      "conceptId": "29857009",
+      "displayLabel": "Chest pain",
+      "fsn": "Chest pain (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "chest tightness",
+        "precordial pain"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "267036007",
+        "422587007"
+      ],
+      "crossSectionSuggests": {
+        "INVESTIGATION": [
+          "29303009",
+          "40701008",
+          "399208008"
+        ],
+        "DIAGNOSIS": [
+          "414545008"
+        ]
+      }
+    },
+    {
+      "conceptId": "301345002",
+      "displayLabel": "Sleep disturbance",
+      "fsn": "Difficulty sleeping (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "sleep disturbed",
+        "sleep disturbance",
+        "insomnia"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "25064002",
+        "422587007"
+      ]
+    },
+    {
+      "conceptId": "422587007",
+      "displayLabel": "Nausea",
+      "fsn": "Nausea (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "feeling sick"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "422400008",
+        "25064002",
+        "404640003"
+      ]
+    },
+    {
+      "conceptId": "422400008",
+      "displayLabel": "Vomiting",
+      "fsn": "Vomiting (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "emesis"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "422587007",
+        "25064002"
+      ]
+    },
+    {
+      "conceptId": "313387002",
+      "displayLabel": "Phonophobia",
+      "fsn": "Phonophobia (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "sound sensitivity"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "409668002",
+        "422587007",
+        "25064002"
+      ]
+    },
+    {
+      "conceptId": "409668002",
+      "displayLabel": "Photophobia",
+      "fsn": "Photophobia (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "light sensitivity"
+      ],
+      "shorthands": [],
+      "coOccursWith": [
+        "313387002",
+        "422587007",
+        "25064002"
+      ]
+    },
+    {
+      "conceptId": "267102003",
+      "displayLabel": "Sore throat",
+      "fsn": "Sore throat (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "throat pain"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "84229001",
+      "displayLabel": "Fatigue",
+      "fsn": "Fatigue (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "lethargy",
+        "tiredness"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "162339002",
+      "displayLabel": "No hearing loss",
+      "fsn": "Hearing normal (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT",
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "no hearing loss",
+        "normal hearing"
+      ],
+      "shorthands": [],
+      "pertinentNegative": true,
+      "coOccursWith": [
+        "162350004"
+      ]
+    },
+    {
+      "conceptId": "162350004",
+      "displayLabel": "No tinnitus",
+      "fsn": "No tinnitus present (situation)",
+      "semanticTag": "situation",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "no tinnitus",
+        "tinnitus absent"
+      ],
+      "shorthands": [],
+      "pertinentNegative": true,
+      "coOccursWith": [
+        "162339002"
+      ]
+    },
+    {
+      "conceptId": "860636001",
+      "displayLabel": "No convulsion",
+      "fsn": "No seizure seen (situation)",
+      "semanticTag": "situation",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "no convulsion",
+        "no seizure"
+      ],
+      "shorthands": [],
+      "pertinentNegative": true,
+      "coOccursWith": [
+        "45850009"
+      ]
+    },
+    {
+      "conceptId": "45850009",
+      "displayLabel": "No incontinence",
+      "fsn": "Continent of urine (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "no incontinence",
+        "no bowel bladder incontinence"
+      ],
+      "shorthands": [],
+      "pertinentNegative": true,
+      "coOccursWith": [
+        "860636001"
+      ]
+    },
+    {
+      "conceptId": "38341003",
+      "displayLabel": "Hypertension",
+      "fsn": "Hypertensive disorder, systemic arterial (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "hypertension",
+        "htn (known)",
+        "known htn",
+        "known hypertensive",
+        "high BP"
+      ],
+      "shorthands": [
+        "K/C/O HTN",
+        "HTN"
+      ],
+      "historyCategories": [
+        "CHRONIC",
+        "FAMILY"
+      ]
+    },
+    {
+      "conceptId": "73211009",
+      "displayLabel": "Diabetes mellitus",
+      "fsn": "Diabetes mellitus (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "diabetes",
+        "known dm",
+        "dm (known)",
+        "dm (a1c- %)",
+        "T2DM"
+      ],
+      "shorthands": [
+        "K/C/O DM",
+        "DM"
+      ],
+      "historyCategories": [
+        "CHRONIC",
+        "FAMILY"
+      ]
+    },
+    {
+      "conceptId": "414545008",
+      "displayLabel": "Ischemic heart disease",
+      "fsn": "Ischemic heart disease (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "coronary artery disease",
+        "ischemic heart disease"
+      ],
+      "shorthands": [
+        "IHD",
+        "CAD"
+      ],
+      "historyCategories": [
+        "CHRONIC",
+        "FAMILY"
+      ]
+    },
+    {
+      "conceptId": "709044004",
+      "displayLabel": "Chronic kidney disease",
+      "fsn": "Chronic kidney disease (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "chronic kidney disease",
+        "ckd (s.creatinine)"
+      ],
+      "shorthands": [
+        "CKD"
+      ],
+      "historyCategories": [
+        "CHRONIC"
+      ]
+    },
+    {
+      "conceptId": "370992007",
+      "displayLabel": "Dyslipidemia",
+      "fsn": "Dyslipidemia (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "dyslipidaemia",
+        "dyslipidaemia (known)"
+      ],
+      "shorthands": [
+        "DLP"
+      ],
+      "historyCategories": [
+        "CHRONIC"
+      ]
+    },
+    {
+      "conceptId": "40930008",
+      "displayLabel": "Hypothyroidism",
+      "fsn": "Hypothyroidism (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "hypothyroid",
+        "hypothyroid (known)",
+        "known hypothyroid"
+      ],
+      "shorthands": [],
+      "historyCategories": [
+        "CHRONIC"
+      ]
+    },
+    {
+      "conceptId": "275526006",
+      "displayLabel": "History of cerebrovascular accident",
+      "fsn": "History of cerebrovascular accident (situation)",
+      "semanticTag": "situation",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "history of stroke",
+        "stroke (ischaemic) (h/o)"
+      ],
+      "shorthands": [
+        "H/O Stroke",
+        "H/O CVA",
+        "H/O Ischemic Stroke"
+      ],
+      "historyCategories": [
+        "CHRONIC",
+        "FAMILY"
+      ]
+    },
+    {
+      "conceptId": "407153006",
+      "displayLabel": "Injury due to motor vehicle accident",
+      "fsn": "Injury due to motor vehicle accident (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "road traffic accident injury"
+      ],
+      "shorthands": [
+        "H/O RTA"
+      ],
+      "historyCategories": [
+        "CHRONIC"
+      ]
+    },
+    {
+      "conceptId": "1332133006",
+      "displayLabel": "History of traumatic injury",
+      "fsn": "History of traumatic injury (situation)",
+      "semanticTag": "situation",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "history of trauma"
+      ],
+      "shorthands": [
+        "H/O RTA",
+        "H/O Trauma"
+      ],
+      "historyCategories": [
+        "CHRONIC"
+      ]
+    },
+    {
+      "conceptId": "195967001",
+      "displayLabel": "Asthma",
+      "fsn": "Asthma (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "bronchial asthma"
+      ],
+      "shorthands": [
+        "H/O Asthma",
+        "BA"
+      ],
+      "historyCategories": [
+        "CHRONIC",
+        "FAMILY"
+      ]
+    },
+    {
+      "conceptId": "77176002",
+      "displayLabel": "Smoker",
+      "fsn": "Smoker (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "tobacco smoker",
+        "smoking history"
+      ],
+      "shorthands": [],
+      "historyCategories": [
+        "SOCIAL"
+      ]
+    },
+    {
+      "conceptId": "301961009",
+      "displayLabel": "Fundus: Normal",
+      "fsn": "Optic disc normal (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "fundus: normal",
+        "fundus normal",
+        "normal fundus"
+      ],
+      "shorthands": [],
+      "pertinentNegative": true
+    },
+    {
+      "conceptId": "164716009",
+      "displayLabel": "No focal neurological deficit",
+      "fsn": "Neurological diagnostic procedure normal (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "no focal neurological signs",
+        "no definite neurological signs",
+        "no focal neurological deficit"
+      ],
+      "shorthands": [],
+      "pertinentNegative": true
+    },
+    {
+      "conceptId": "49051001",
+      "displayLabel": "Deep tendon reflex: Normal",
+      "fsn": "Normal tendon reflex (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "deep tendon reflex-normal",
+        "dtr normal",
+        "deep tendon reflexes normal"
+      ],
+      "shorthands": [
+        "DTR normal"
+      ],
+      "pertinentNegative": true
+    },
+    {
+      "conceptId": "719640000",
+      "displayLabel": "Pallor (Pale conjunctiva)",
+      "fsn": "Pale conjunctiva (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "pallor",
+        "anemic look",
+        "conjunctival pallor"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "18165001",
+      "displayLabel": "Jaundice",
+      "fsn": "Jaundice (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION",
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "icterus",
+        "yellow sclera"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "267038008",
+      "displayLabel": "Edema",
+      "fsn": "Edema (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION",
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "oedema",
+        "pedal edema",
+        "leg swelling"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "56018004",
+      "displayLabel": "Wheezing",
+      "fsn": "Wheezing (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "wheeze",
+        "rhonchi"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "48409008",
+      "displayLabel": "Respiratory crackles",
+      "fsn": "Respiratory crackles (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "creps",
+        "crepitations",
+        "rales"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "43478001",
+      "displayLabel": "Abdominal tenderness",
+      "fsn": "Abdominal tenderness (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "ON_EXAMINATION"
+      ],
+      "synonyms": [
+        "epigastric tenderness",
+        "tender abdomen"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "26604007",
+      "displayLabel": "CBC with ESR",
+      "fsn": "Complete blood count (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "cbc with esr",
+        "complete blood count",
+        "full blood count"
+      ],
+      "shorthands": [
+        "CBC",
+        "FBC"
+      ],
+      "coOccursWith": [
+        "70901006",
+        "27171005",
+        "33747003"
+      ]
+    },
+    {
+      "conceptId": "70901006",
+      "displayLabel": "Serum creatinine",
+      "fsn": "Creatinine measurement (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "creatinine",
+        "s. creatinine",
+        "serum creatinine"
+      ],
+      "shorthands": [
+        "S. Cr"
+      ],
+      "coOccursWith": [
+        "26604007",
+        "33747003"
+      ]
+    },
+    {
+      "conceptId": "27171005",
+      "displayLabel": "Urine R/M/E",
+      "fsn": "Urinalysis (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "urine routine examination",
+        "urine analysis"
+      ],
+      "shorthands": [
+        "Urine R/M/E",
+        "Urine R/E",
+        "Urine RME"
+      ],
+      "coOccursWith": [
+        "26604007",
+        "70901006"
+      ]
+    },
+    {
+      "conceptId": "33747003",
+      "displayLabel": "Random blood sugar (RBS)",
+      "fsn": "Glucose measurement, blood (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "random blood sugar (rbs)",
+        "blood sugar - random",
+        "random blood sugar"
+      ],
+      "shorthands": [
+        "RBS",
+        "FBS"
+      ],
+      "coOccursWith": [
+        "26604007",
+        "70901006",
+        "43396009"
+      ]
+    },
+    {
+      "conceptId": "29303009",
+      "displayLabel": "ECG (12-lead)",
+      "fsn": "Electrocardiographic procedure (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "ecg (electrocardiogram)",
+        "ecg (12-lead electrocardiogram)",
+        "electrocardiogram (ecg)",
+        "electrocardiogram"
+      ],
+      "shorthands": [
+        "ECG",
+        "EKG"
+      ],
+      "coOccursWith": [
+        "40701008",
+        "399208008"
+      ]
+    },
+    {
+      "conceptId": "241601008",
+      "displayLabel": "MRI of brain",
+      "fsn": "Magnetic resonance imaging of head (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "mri of brain",
+        "mri brain",
+        "mri brain (plain)",
+        "mri of head"
+      ],
+      "shorthands": [
+        "MRI brain"
+      ]
+    },
+    {
+      "conceptId": "241648005",
+      "displayLabel": "MRI of L/S spine",
+      "fsn": "Magnetic resonance imaging of lumbar spine (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "mri of l/s spine",
+        "mri lumbar spine",
+        "mri of l/s spine with screening of whole spine"
+      ],
+      "shorthands": [
+        "MRI L/S spine"
+      ]
+    },
+    {
+      "conceptId": "399208008",
+      "displayLabel": "Chest X-ray (PA view)",
+      "fsn": "Plain X-ray of chest (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "chest x-ray p/a view",
+        "x-ray chest (pa view)",
+        "x-ray chest p/a view",
+        "chest x-ray"
+      ],
+      "shorthands": [
+        "CXR"
+      ],
+      "coOccursWith": [
+        "26604007"
+      ]
+    },
+    {
+      "conceptId": "303653007",
+      "displayLabel": "CT scan of brain",
+      "fsn": "Computed tomography of head (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "ct scan of brain",
+        "ct scan brain",
+        "ct scan brain (plain)",
+        "ct brain"
+      ],
+      "shorthands": [
+        "CT brain"
+      ]
+    },
+    {
+      "conceptId": "45036003",
+      "displayLabel": "USG of whole abdomen",
+      "fsn": "Ultrasonography of abdomen (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "usg of whole abdomen",
+        "usg whole abdomen",
+        "usg abdomen"
+      ],
+      "shorthands": [
+        "USG"
+      ]
+    },
+    {
+      "conceptId": "61167004",
+      "displayLabel": "Serum TSH",
+      "fsn": "Thyroid stimulating hormone measurement (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "serum tsh and ft4",
+        "serum t4,tsh",
+        "thyroid function test"
+      ],
+      "shorthands": [
+        "TSH",
+        "TFT"
+      ]
+    },
+    {
+      "conceptId": "252150008",
+      "displayLabel": "Fasting lipid profile",
+      "fsn": "Fasting lipid profile (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "fasting serum lipid profile",
+        "lipid profile"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "43396009",
+      "displayLabel": "HbA1c",
+      "fsn": "Hemoglobin A1c measurement (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "glycated hemoglobin",
+        "glycated hemoglobin (hba1c)"
+      ],
+      "shorthands": [
+        "HbA1c"
+      ]
+    },
+    {
+      "conceptId": "25197003",
+      "displayLabel": "Serum electrolytes",
+      "fsn": "Sodium measurement (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "serum electrolytes",
+        "electrolytes"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "40701008",
+      "displayLabel": "Echocardiogram (Colour Doppler)",
+      "fsn": "Echocardiography (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "echocardiogram (colour doppler)",
+        "echocardiogram",
+        "echo"
+      ],
+      "shorthands": [
+        "Echo"
+      ]
+    },
+    {
+      "conceptId": "55235003",
+      "displayLabel": "C-reactive protein (CRP)",
+      "fsn": "C-reactive protein measurement (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "c-reactive protein"
+      ],
+      "shorthands": [
+        "CRP"
+      ],
+      "coOccursWith": [
+        "26604007"
+      ]
+    },
+    {
+      "conceptId": "2415007",
+      "displayLabel": "Lumbosacral radiculopathy",
+      "fsn": "Lumbosacral radiculopathy (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "lumbosacralradiculopathy-lt",
+        "lumbosacralradiculopathy-rt",
+        "lumbosacralradiculopathy-bil"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "54404000",
+      "displayLabel": "Cervical radiculopathy",
+      "fsn": "Cervical radiculopathy (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "cervical radiculopathy (rt)",
+        "cervical radiculopathy (lt)"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "52448006",
+      "displayLabel": "Dementia",
+      "fsn": "Dementia (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS",
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "early dementia"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "49049000",
+      "displayLabel": "Parkinson's disease",
+      "fsn": "Parkinson's disease (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS",
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "parkinson disease",
+        "early pd"
+      ],
+      "shorthands": [
+        "PD"
+      ]
+    },
+    {
+      "conceptId": "84757009",
+      "displayLabel": "Seizure disorder",
+      "fsn": "Epilepsy (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS",
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "seizure disorder",
+        "known gtcs"
+      ],
+      "shorthands": [
+        "GTCS"
+      ]
+    },
+    {
+      "conceptId": "21897009",
+      "displayLabel": "Generalized anxiety disorder",
+      "fsn": "Generalized anxiety disorder (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS",
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "anxiety disorder"
+      ],
+      "shorthands": [
+        "GAD"
+      ]
+    },
+    {
+      "conceptId": "230572002",
+      "displayLabel": "Diabetic neuropathy",
+      "fsn": "Neuropathy due to diabetes mellitus (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS",
+        "MEDICAL_HISTORY"
+      ],
+      "synonyms": [
+        "diabetic neuropathy"
+      ],
+      "shorthands": [
+        "DPN"
+      ]
+    },
+    {
+      "conceptId": "38362002",
+      "displayLabel": "Dengue",
+      "fsn": "Dengue (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "dengue fever"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "405737000",
+      "displayLabel": "Pharyngitis",
+      "fsn": "Pharyngitis (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS",
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "acute pharyngitis"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "233604007",
+      "displayLabel": "Pneumonia",
+      "fsn": "Pneumonia (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS",
+        "CHIEF_COMPLAINT"
+      ],
+      "synonyms": [
+        "community acquired pneumonia",
+        "chest infection"
+      ],
+      "shorthands": [
+        "CAP"
+      ]
+    },
+    {
+      "conceptId": "68566005",
+      "displayLabel": "Urinary tract infection",
+      "fsn": "Urinary tract infectious disease (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "urinary tract infection"
+      ],
+      "shorthands": [
+        "UTI"
+      ]
+    },
+    {
+      "conceptId": "37796009",
+      "displayLabel": "Migraine",
+      "fsn": "Migraine (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "migraine headache"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "398057008",
+      "displayLabel": "Tension-type headache",
+      "fsn": "Tension-type headache (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "mixed type of headache",
+        "tension headache"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "4834000",
+      "displayLabel": "Typhoid fever",
+      "fsn": "Typhoid fever (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "enteric fever"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "4556007",
+      "displayLabel": "Gastritis",
+      "fsn": "Gastritis (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "peptic ulcer disease"
+      ],
+      "shorthands": [
+        "PUD"
+      ]
+    },
+    {
+      "conceptId": "10151000132103",
+      "displayLabel": "Viral fever",
+      "fsn": "Fever caused by virus (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "DIAGNOSIS"
+      ],
+      "synonyms": [
+        "viral fever",
+        "viral pyrexia"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "118026001",
+      "displayLabel": "Dengue assay (NS1/RNA)",
+      "fsn": "Dengue virus 1, 2, 3, AND 4 ribonucleic acid assay (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "INVESTIGATION"
+      ],
+      "synonyms": [
+        "dengue ns1",
+        "dengue test",
+        "dengue rna"
+      ],
+      "shorthands": [
+        "NS1"
+      ]
+    },
+    {
+      "conceptId": "80146002",
+      "displayLabel": "Appendectomy",
+      "fsn": "Excision of appendix (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SURGICAL"
+      ],
+      "synonyms": [
+        "appendicectomy",
+        "appendix surgery"
+      ],
+      "shorthands": [
+        "S/P Appendectomy"
+      ]
+    },
+    {
+      "conceptId": "38102005",
+      "displayLabel": "Cholecystectomy",
+      "fsn": "Cholecystectomy (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SURGICAL"
+      ],
+      "synonyms": [
+        "lap choly",
+        "gallbladder removal"
+      ],
+      "shorthands": [
+        "Lap Chole"
+      ]
+    },
+    {
+      "conceptId": "11466000",
+      "displayLabel": "Cesarean section (LSCS)",
+      "fsn": "Cesarean section (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SURGICAL"
+      ],
+      "synonyms": [
+        "lower segment cesarean section",
+        "c-section",
+        "caesarean section"
+      ],
+      "shorthands": [
+        "LSCS",
+        "LUCS"
+      ]
+    },
+    {
+      "conceptId": "236886002",
+      "displayLabel": "Hysterectomy",
+      "fsn": "Hysterectomy (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SURGICAL"
+      ],
+      "synonyms": [
+        "TAH",
+        "uterus removal"
+      ],
+      "shorthands": [
+        "TAH"
+      ]
+    },
+    {
+      "conceptId": "232717009",
+      "displayLabel": "Coronary artery bypass graft (CABG)",
+      "fsn": "Coronary artery bypass grafting (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SURGICAL"
+      ],
+      "synonyms": [
+        "bypass surgery",
+        "heart bypass"
+      ],
+      "shorthands": [
+        "CABG"
+      ]
+    },
+    {
+      "conceptId": "415070008",
+      "displayLabel": "Percutaneous coronary intervention (PCI)",
+      "fsn": "Percutaneous transluminal coronary intervention using imaging guidance with contrast (procedure)",
+      "semanticTag": "procedure",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SURGICAL"
+      ],
+      "synonyms": [
+        "coronary stenting",
+        "angioplasty",
+        "PTCA"
+      ],
+      "shorthands": [
+        "PCI",
+        "PTCA"
+      ]
+    },
+    {
+      "conceptId": "409137002",
+      "displayLabel": "No known drug allergy (NKDA)",
+      "fsn": "No known drug allergy (situation)",
+      "semanticTag": "situation",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "ALLERGY"
+      ],
+      "synonyms": [
+        "no known drug allergy",
+        "no drug allergy"
+      ],
+      "shorthands": [
+        "NKDA",
+        "NKA"
+      ],
+      "pertinentNegative": true
+    },
+    {
+      "conceptId": "764146007",
+      "displayLabel": "Penicillin",
+      "fsn": "Substance with penicillin structure (substance)",
+      "semanticTag": "substance",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "ALLERGY"
+      ],
+      "synonyms": [
+        "penicillin allergy",
+        "amoxicillin",
+        "beta-lactam"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "372665008",
+      "displayLabel": "NSAID",
+      "fsn": "Non-steroidal anti-inflammatory agent (substance)",
+      "semanticTag": "substance",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "ALLERGY"
+      ],
+      "synonyms": [
+        "nsaids",
+        "ibuprofen",
+        "diclofenac",
+        "naproxen",
+        "painkiller"
+      ],
+      "shorthands": [
+        "NSAID"
+      ]
+    },
+    {
+      "conceptId": "387406002",
+      "displayLabel": "Sulfonamide",
+      "fsn": "Sulfonamide (substance)",
+      "semanticTag": "substance",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "ALLERGY"
+      ],
+      "synonyms": [
+        "sulfa",
+        "sulfa drug",
+        "cotrimoxazole"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "33008008",
+      "displayLabel": "Dust",
+      "fsn": "Dust (substance)",
+      "semanticTag": "substance",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "ALLERGY"
+      ],
+      "synonyms": [
+        "house dust",
+        "dust allergy"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "735029006",
+      "displayLabel": "Shellfish / Prawn",
+      "fsn": "Shellfish (substance)",
+      "semanticTag": "substance",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "ALLERGY"
+      ],
+      "synonyms": [
+        "prawn",
+        "shrimp",
+        "seafood"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "363346000",
+      "displayLabel": "Cancer",
+      "fsn": "Malignant neoplastic disease (disorder)",
+      "semanticTag": "disorder",
+      "sections": [
+        "MEDICAL_HISTORY",
+        "DIAGNOSIS"
+      ],
+      "historyCategories": [
+        "FAMILY",
+        "CHRONIC"
+      ],
+      "synonyms": [
+        "malignancy",
+        "carcinoma",
+        "cancer"
+      ],
+      "shorthands": [
+        "CA"
+      ]
+    },
+    {
+      "conceptId": "8517006",
+      "displayLabel": "Ex-smoker",
+      "fsn": "Ex-smoker (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SOCIAL"
+      ],
+      "synonyms": [
+        "former smoker",
+        "past smoker"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "698188003",
+      "displayLabel": "Betel nut / tobacco chewer",
+      "fsn": "Chews betel quid (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SOCIAL"
+      ],
+      "synonyms": [
+        "betel nut",
+        "tobacco chewer",
+        "paan",
+        "jorda",
+        "betel quid"
+      ],
+      "shorthands": []
+    },
+    {
+      "conceptId": "219006",
+      "displayLabel": "Alcohol drinker",
+      "fsn": "Current drinker of alcohol (finding)",
+      "semanticTag": "finding",
+      "sections": [
+        "MEDICAL_HISTORY"
+      ],
+      "historyCategories": [
+        "SOCIAL"
+      ],
+      "synonyms": [
+        "alcohol",
+        "drinks alcohol",
+        "alcohol consumption"
+      ],
+      "shorthands": []
+    }
+  ],
+  "slotSnomedCodes": {
+    "Left": [
+      {
+        "conceptId": "7771000",
+        "label": "Left",
+        "fsn": "Left (qualifier value)"
+      }
+    ],
+    "Right": [
+      {
+        "conceptId": "24028007",
+        "label": "Right",
+        "fsn": "Right (qualifier value)"
+      }
+    ],
+    "Bilateral": [
+      {
+        "conceptId": "51440002",
+        "label": "Right and left",
+        "fsn": "Right and left (qualifier value)"
+      }
+    ],
+    "left lower limb": [
+      {
+        "conceptId": "61685007",
+        "label": "Lower limb structure",
+        "fsn": "Lower limb structure (body structure)"
+      },
+      {
+        "conceptId": "7771000",
+        "label": "Left",
+        "fsn": "Left (qualifier value)"
+      }
+    ],
+    "right lower limb": [
+      {
+        "conceptId": "61685007",
+        "label": "Lower limb structure",
+        "fsn": "Lower limb structure (body structure)"
+      },
+      {
+        "conceptId": "24028007",
+        "label": "Right",
+        "fsn": "Right (qualifier value)"
+      }
+    ],
+    "bilateral lower limbs": [
+      {
+        "conceptId": "61685007",
+        "label": "Lower limb structure",
+        "fsn": "Lower limb structure (body structure)"
+      },
+      {
+        "conceptId": "51440002",
+        "label": "Right and left",
+        "fsn": "Right and left (qualifier value)"
+      }
+    ],
+    "localized lumbar": [
+      {
+        "conceptId": "279039007",
+        "label": "Low back (lumbar)",
+        "fsn": "Low back pain (finding)"
+      }
+    ],
+    "right upper limb": [
+      {
+        "conceptId": "53120007",
+        "label": "Upper limb structure",
+        "fsn": "Upper limb structure (body structure)"
+      },
+      {
+        "conceptId": "24028007",
+        "label": "Right",
+        "fsn": "Right (qualifier value)"
+      }
+    ],
+    "left upper limb": [
+      {
+        "conceptId": "53120007",
+        "label": "Upper limb structure",
+        "fsn": "Upper limb structure (body structure)"
+      },
+      {
+        "conceptId": "7771000",
+        "label": "Left",
+        "fsn": "Left (qualifier value)"
+      }
+    ],
+    "localized neck": [
+      {
+        "conceptId": "45048000",
+        "label": "Neck structure",
+        "fsn": "Neck structure (body structure)"
+      }
+    ],
+    "nose": [
+      {
+        "conceptId": "45206002",
+        "label": "Nasal structure",
+        "fsn": "Nasal structure (body structure)"
+      }
+    ],
+    "ear": [
+      {
+        "conceptId": "117590005",
+        "label": "Ear structure",
+        "fsn": "Ear structure (body structure)"
+      }
+    ],
+    "throat": [
+      {
+        "conceptId": "54066008",
+        "label": "Pharyngeal structure",
+        "fsn": "Pharyngeal structure (body structure)"
+      }
+    ],
+    "unilateral": [
+      {
+        "conceptId": "66459002",
+        "label": "Unilateral",
+        "fsn": "Unilateral (qualifier value)"
+      }
+    ],
+    "intermittent": [
+      {
+        "conceptId": "7087005",
+        "label": "Intermittent",
+        "fsn": "Intermittent (qualifier value)"
+      }
+    ],
+    "sinus": [
+      {
+        "conceptId": "4969004",
+        "label": "Sinus headache",
+        "fsn": "Sinus headache (finding)"
+      }
+    ],
+    "generalized": [
+      {
+        "conceptId": "38266002",
+        "label": "Entire body as a whole",
+        "fsn": "Entire body as a whole (body structure)"
+      }
+    ],
+    "right sided": [
+      {
+        "conceptId": "24028007",
+        "label": "Right",
+        "fsn": "Right (qualifier value)"
+      }
+    ],
+    "left sided": [
+      {
+        "conceptId": "7771000",
+        "label": "Left",
+        "fsn": "Left (qualifier value)"
+      }
+    ],
+    "lower limbs": [
+      {
+        "conceptId": "61685007",
+        "label": "Lower limb structure",
+        "fsn": "Lower limb structure (body structure)"
+      }
+    ],
+    "upper limb": [
+      {
+        "conceptId": "53120007",
+        "label": "Upper limb structure",
+        "fsn": "Upper limb structure (body structure)"
+      }
+    ],
+    "lower limb": [
+      {
+        "conceptId": "61685007",
+        "label": "Lower limb structure",
+        "fsn": "Lower limb structure (body structure)"
+      }
+    ],
+    "knee": [
+      {
+        "conceptId": "72696002",
+        "label": "Knee region structure",
+        "fsn": "Knee region structure (body structure)"
+      }
+    ],
+    "shoulder": [
+      {
+        "conceptId": "16982005",
+        "label": "Shoulder region structure",
+        "fsn": "Shoulder region structure (body structure)"
+      }
+    ],
+    "feet / below knee": [
+      {
+        "conceptId": "56459004",
+        "label": "Foot structure",
+        "fsn": "Foot structure (body structure)"
+      }
+    ],
+    "hands": [
+      {
+        "conceptId": "85562004",
+        "label": "Hand structure",
+        "fsn": "Hand structure (body structure)"
+      }
+    ],
+    "scalp / head": [
+      {
+        "conceptId": "69536005",
+        "label": "Head structure",
+        "fsn": "Head structure (body structure)"
+      }
+    ],
+    "foreign body": [
+      {
+        "conceptId": "19227008",
+        "label": "Foreign body",
+        "fsn": "Foreign body (morphologic abnormality)"
+      }
+    ],
+    "polyp": [
+      {
+        "conceptId": "736500007",
+        "label": "Polyp of nasal cavity",
+        "fsn": "Polyp of nasal cavity (disorder)"
+      }
+    ],
+    "nasal congestion": [
+      {
+        "conceptId": "68235000",
+        "label": "Nasal congestion",
+        "fsn": "Nasal congestion (finding)"
+      }
+    ],
+    "mechanical": [
+      {
+        "conceptId": "279040009",
+        "label": "Mechanical low back pain",
+        "fsn": "Mechanical low back pain (finding)"
+      }
+    ],
+    "gradually progressive": [
+      {
+        "conceptId": "255314001",
+        "label": "Progressive",
+        "fsn": "Progressive (qualifier value)"
+      }
+    ],
+    "sudden": [
+      {
+        "conceptId": "424124008",
+        "label": "Sudden onset",
+        "fsn": "Sudden onset AND/OR short duration (qualifier value)"
+      }
+    ],
+    "mild": [
+      {
+        "conceptId": "255604002",
+        "label": "Mild",
+        "fsn": "Mild (qualifier value)"
+      }
+    ],
+    "moderate": [
+      {
+        "conceptId": "6736007",
+        "label": "Moderate",
+        "fsn": "Moderate (severity modifier) (qualifier value)"
+      }
+    ],
+    "severe": [
+      {
+        "conceptId": "24484000",
+        "label": "Severe",
+        "fsn": "Severe (severity modifier) (qualifier value)"
+      }
+    ],
+    "complete": [
+      {
+        "conceptId": "24484000",
+        "label": "Severe / Complete",
+        "fsn": "Severe (severity modifier) (qualifier value)"
+      }
+    ],
+    "high-grade": [
+      {
+        "conceptId": "75540009",
+        "label": "High",
+        "fsn": "High (qualifier value)"
+      }
+    ],
+    "low-grade": [
+      {
+        "conceptId": "62482003",
+        "label": "Low",
+        "fsn": "Low (qualifier value)"
+      }
+    ],
+    "continuous": [
+      {
+        "conceptId": "255238004",
+        "label": "Continuous",
+        "fsn": "Continuous (qualifier value)"
+      }
+    ],
+    "with chills & rigors": [
+      {
+        "conceptId": "43724002",
+        "label": "Chill",
+        "fsn": "Chill (finding)"
+      },
+      {
+        "conceptId": "38880002",
+        "label": "Rigor",
+        "fsn": "Rigor (finding)"
+      }
+    ],
+    "rash": [
+      {
+        "conceptId": "271807003",
+        "label": "Eruption of skin (Rash)",
+        "fsn": "Eruption of skin (disorder)"
+      }
+    ],
+    "anaphylaxis": [
+      {
+        "conceptId": "39579001",
+        "label": "Anaphylaxis",
+        "fsn": "Anaphylaxis (disorder)"
+      }
+    ],
+    "breathing difficulty": [
+      {
+        "conceptId": "267036007",
+        "label": "Dyspnea",
+        "fsn": "Dyspnea (finding)"
+      }
+    ],
+    "itching": [
+      {
+        "conceptId": "418290006",
+        "label": "Itching",
+        "fsn": "Itching (finding)"
+      }
+    ],
+    "father": [
+      {
+        "conceptId": "66839005",
+        "label": "Father",
+        "fsn": "Father (person)"
+      }
+    ],
+    "mother": [
+      {
+        "conceptId": "72705000",
+        "label": "Mother",
+        "fsn": "Mother (person)"
+      }
+    ],
+    "sibling": [
+      {
+        "conceptId": "375005",
+        "label": "Sibling",
+        "fsn": "Sibling (person)"
+      }
+    ],
+    "grandparent": [
+      {
+        "conceptId": "38312007",
+        "label": "Grandparent",
+        "fsn": "Grandparent (person)"
+      }
+    ]
+  },
+  "historyCategories": {
+    "CHRONIC": {
+      "label": "Chronic",
+      "fhirResource": "Condition",
+      "frequentConceptIds": [
+        "38341003",
+        "73211009",
+        "414545008",
+        "195967001",
+        "709044004",
+        "275526006"
+      ]
+    },
+    "SURGICAL": {
+      "label": "Surgical",
+      "fhirResource": "Procedure",
+      "frequentConceptIds": [
+        "80146002",
+        "38102005",
+        "11466000",
+        "236886002",
+        "415070008",
+        "232717009"
+      ]
+    },
+    "ALLERGY": {
+      "label": "Allergy",
+      "fhirResource": "AllergyIntolerance",
+      "frequentConceptIds": [
+        "409137002",
+        "764146007",
+        "372665008",
+        "387406002",
+        "33008008",
+        "735029006"
+      ]
+    },
+    "FAMILY": {
+      "label": "Family",
+      "fhirResource": "FamilyMemberHistory",
+      "frequentConceptIds": [
+        "73211009",
+        "38341003",
+        "414545008",
+        "275526006",
+        "363346000"
+      ]
+    },
+    "SOCIAL": {
+      "label": "Social",
+      "fhirResource": "Observation",
+      "frequentConceptIds": [
+        "77176002",
+        "8517006",
+        "698188003",
+        "219006"
+      ]
+    }
+  }
+}

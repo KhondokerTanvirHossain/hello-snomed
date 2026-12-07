@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinioo Design System — Apple Botanical Emerald</title>
+  <style>
+    /* =========================================================================
+       CLINIOO DESIGN SYSTEM — HIGH-CONTRAST APPLE BOTANICAL EMERALD + LIME
+       Zero Teal · High-Contrast Apple Crisp Surfaces · Operate Mode
+       ========================================================================= */
+    :root,
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #EBEEF2;
+      --bg-surface: #FFFFFF;
+      --bg-grouped: #F2F4F7;
+      --bg-hover: #E4E7EC;
+      --bg-elevated: rgba(255, 255, 255, 0.92);
+      --bg-scrim: rgba(0, 0, 0, 0.48);
+
+      --ink-primary: #000000;
+      --ink-secondary: #344054;
+      --ink-tertiary: #475467;
+
+      --border-hairline: #D0D5DD;
+      --border-strong: #98A2B3;
+      --border-glass-top: rgba(255, 255, 255, 0.90);
+
+      --accent: #007038;
+      --accent-hover: #005C2E;
+      --accent-ink: #FFFFFF;
+      --accent-tint: rgba(0, 112, 56, 0.10);
+      --accent-ring: rgba(0, 112, 56, 0.28);
+
+      --brand-lime: #84CC16;
+      --brand-gradient: linear-gradient(135deg, #007038 0%, #16A34A 52%, #A3E635 100%);
+
+      --sem-danger: #B42318;
+      --sem-danger-tint: rgba(180, 35, 24, 0.10);
+      --sem-warning: #B54708;
+      --sem-warning-tint: rgba(181, 71, 8, 0.11);
+      --sem-verified: #007038;
+      --sem-verified-tint: rgba(0, 112, 56, 0.10);
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 1px rgba(0, 0, 0, 0.08);
+      --shadow-floating: 0 14px 36px -4px rgba(0, 0, 0, 0.18), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+      --shadow-paper: 0 22px 54px -12px rgba(0, 0, 0, 0.28);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #000000;
+      --bg-surface: #15181E;
+      --bg-grouped: #1E232C;
+      --bg-hover: #282F3B;
+      --bg-elevated: rgba(28, 33, 42, 0.90);
+      --bg-scrim: rgba(0, 0, 0, 0.74);
+
+      --ink-primary: #FFFFFF;
+      --ink-secondary: #D0D5DD;
+      --ink-tertiary: #98A2B3;
+
+      --border-hairline: #2C333F;
+      --border-strong: #475467;
+      --border-glass-top: rgba(255, 255, 255, 0.14);
+
+      --accent: #22C55E;
+      --accent-hover: #4ADE80;
+      --accent-ink: #052E16;
+      --accent-tint: rgba(34, 197, 94, 0.16);
+      --accent-ring: rgba(34, 197, 94, 0.34);
+
+      --brand-lime: #BEF264;
+      --brand-gradient: linear-gradient(135deg, #16A34A 0%, #22C55E 50%, #BEF264 100%);
+
+      --sem-danger: #F97066;
+      --sem-danger-tint: rgba(249, 112, 102, 0.16);
+      --sem-warning: #FDB022;
+      --sem-warning-tint: rgba(253, 176, 34, 0.16);
+      --sem-verified: #4ADE80;
+      --sem-verified-tint: rgba(74, 222, 128, 0.16);
+
+      --shadow-card: none;
+      --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.55);
+      --shadow-floating: 0 18px 44px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.36);
+      --shadow-paper: 0 24px 64px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+      --radius-xl: 16px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-press: 80ms;
+      --dur-fast: 140ms;
+      --dur-base: 210ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    ::selection { background: var(--accent-tint); color: var(--ink-primary); }
+    html {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      transition: background var(--dur-base) ease, color var(--dur-base) ease;
+    }
+    input, button, select { font-family: inherit; caret-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .pressable {
+      transition: transform var(--dur-press) ease-out, background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+    .pressable:active { transform: scale(0.98); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .pressable:active { transform: none; }
+    }
+    html[data-reduced-motion="true"] *,
+    html[data-reduced-motion="true"] *::before,
+    html[data-reduced-motion="true"] *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    html[data-reduced-motion="true"] .pressable:active { transform: none; }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-layer { background: var(--bg-surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    }
+
+    /* =========================================================================
+       TOP TRANSLUCENT NAV BAR
+       ========================================================================= */
+    .glass-layer {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .top-nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.025em; color: var(--ink-primary); }
+    .brand-meta { font-size: 0.75rem; font-weight: 600; color: var(--ink-tertiary); }
+    .nav-links { display: flex; align-items: center; gap: 2px; overflow-x: auto; }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+    .nav-links a:hover { background: var(--bg-grouped); color: var(--ink-primary); }
+
+    /* =========================================================================
+       PAGE SHELL & SECTIONS
+       ========================================================================= */
+    .page-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 36px 24px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 60px;
+    }
+
+    /* Hero Brand Strip (High-Contrast Apple Emerald-Lime Identity) */
+    .hero-banner {
+      border-radius: var(--radius-xl);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 780px) { .hero-banner { grid-template-columns: 1fr; } }
+    .hero-copy h1 {
+      margin: 0 0 10px;
+      font-size: 2.125rem;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+    .hero-copy p {
+      margin: 0;
+      max-width: 66ch;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      border-radius: var(--radius-lg);
+      background: var(--brand-gradient);
+      color: #FFFFFF;
+      min-width: 240px;
+      justify-content: center;
+    }
+
+    .spec-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-margin-top: 76px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.3125rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+    .section-head span { font-size: 0.8125rem; font-weight: 500; color: var(--ink-tertiary); }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* =========================================================================
+       BUTTONS & SLIDING SEGMENTED CONTROL
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-surface); color: var(--ink-primary); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-grouped); }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-icon:hover { background: var(--bg-grouped); border-color: var(--border-strong); }
+
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 2px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      width: 164px;
+      user-select: none;
+    }
+    .segmented-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: calc(50% - 2px);
+      height: calc(100% - 4px);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-thumb);
+      transition: transform 200ms var(--ease-spring);
+      pointer-events: none;
+    }
+    .segmented[data-index="1"] .segmented-thumb { transform: translateX(100%); }
+    .segmented button {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+    .segmented button[aria-pressed="true"] { color: var(--ink-primary); }
+
+    /* =========================================================================
+       LOGO & MASCOT SPECIMEN GRIDS
+       ========================================================================= */
+    .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .four-col-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .four-col-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 780px) { .two-col-grid, .four-col-grid { grid-template-columns: 1fr; } }
+
+    .specimen-box {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .logo-mark {
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    html[data-theme="dark"] .logo-mark-adaptive {
+      filter: brightness(1.65) saturate(1.25);
+    }
+    .logo-mark-dark {
+      filter: brightness(1.65) saturate(1.25);
+    }
+    .logo-mark-mono {
+      filter: brightness(0);
+    }
+    .logo-squircle {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid #D0D5DD;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px;
+    }
+    .logo-stage {
+      height: 92px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid var(--border-hairline);
+    }
+    .rule-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+    .rule-badge {
+      display: inline-flex;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+    .rule-do { background: var(--sem-verified-tint); color: var(--sem-verified); }
+    .rule-dont { background: var(--sem-danger-tint); color: var(--sem-danger); }
+
+    /* =========================================================================
+       COLOR TOKENS & GRADIENT STRIP
+       ========================================================================= */
+    .gradient-bar {
+      border-radius: var(--radius-lg);
+      background: var(--brand-gradient);
+      padding: 20px 24px;
+      color: #FFFFFF;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .token-group-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      margin: 0 0 10px;
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 12px;
+    }
+    .swatch {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .swatch:hover { border-color: var(--border-strong); }
+    .swatch-chip {
+      height: 54px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 6px 8px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+    }
+    .swatch-name { font-size: 0.8125rem; font-weight: 700; color: var(--ink-primary); }
+    .swatch-token { font-size: 0.75rem; color: var(--ink-tertiary); }
+    .swatch-role { font-size: 0.75rem; color: var(--ink-secondary); }
+
+    /* =========================================================================
+       TYPOGRAPHY & GEOMETRY
+       ========================================================================= */
+    .type-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 190px;
+      gap: 20px;
+      align-items: baseline;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .type-row:last-child { border-bottom: none; }
+    .type-role { font-size: 0.8125rem; font-weight: 700; color: var(--ink-primary); }
+    .type-spec { font-size: 0.75rem; color: var(--ink-tertiary); text-align: right; }
+    @media (max-width: 720px) { .type-row { grid-template-columns: 1fr; gap: 6px; } .type-spec { text-align: left; } }
+
+    .geometry-panel { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .concentric-outer {
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--bg-grouped);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .concentric-mid {
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .concentric-inner {
+      border-radius: 8px;
+      padding: 6px 12px;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .motion-demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* =========================================================================
+       LIVE CLINIOO WORKBENCH COMPONENT DEMO
+       ========================================================================= */
+    .erx-shell { display: flex; flex-direction: column; gap: 18px; }
+    .erx-header { display: flex; flex-direction: column; gap: 12px; }
+    .erx-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .erx-header-row.patient-bar {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .erx-wordmark {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+    .patient-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+    .patient-name { font-weight: 700; color: var(--ink-primary); }
+    .patient-id { font-size: 0.75rem; color: var(--ink-tertiary); }
+
+    .erx-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 16px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow-x: auto;
+    }
+    .erx-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 12px 11px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .erx-tab:hover { color: var(--ink-primary); }
+    .erx-tab[aria-selected="true"] { color: var(--ink-primary); font-weight: 700; }
+    .erx-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 2px 2px 0 0;
+      background: var(--accent);
+    }
+    .tab-count {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+    .erx-tab[aria-selected="true"] .tab-count {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .erx-split { display: grid; grid-template-columns: 5fr 7fr; min-height: 410px; }
+    @media (max-width: 820px) { .erx-split { grid-template-columns: 1fr; } }
+    .erx-left {
+      padding: 20px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (max-width: 820px) { .erx-left { border-right: none; border-bottom: 1px solid var(--border-hairline); } }
+    .erx-right {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .sub-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sub-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .sub-pill.active {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .search-well {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+    }
+    .search-well:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .search-well input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+      outline: none;
+    }
+    .search-well input::placeholder { color: var(--ink-tertiary); }
+
+    .results-box {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .results-list { list-style: none; margin: 0; padding: 0; }
+    .result-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border-hairline);
+      background: transparent;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink-primary);
+    }
+    .result-item:hover { background: var(--bg-grouped); }
+    .result-term { font-size: 0.9375rem; font-weight: 600; }
+    .result-syn { font-size: 0.75rem; color: var(--ink-tertiary); margin-left: 6px; }
+    .badge-fuzzy {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--sem-warning-tint);
+      color: var(--sem-warning);
+      white-space: nowrap;
+    }
+    .escape-row {
+      width: 100%;
+      border: none;
+      background: var(--bg-grouped);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      text-align: left;
+    }
+    .escape-row:hover { background: var(--bg-hover); color: var(--ink-primary); }
+
+    .chip-group { display: flex; flex-direction: column; gap: 8px; }
+    .chip-group-title { font-size: 0.75rem; font-weight: 700; color: var(--ink-secondary); }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-grouped);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+    .chip-suggested {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .right-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .right-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+    .clear-btn {
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-tertiary);
+      cursor: pointer;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .clear-btn:hover { color: var(--sem-danger); background: var(--sem-danger-tint); }
+
+    .sentence-row { padding: 12px 0; border-bottom: 1px solid var(--border-hairline); }
+    .sentence-row:last-child { border-bottom: none; }
+    .sentence-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .sentence-main {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--ink-primary);
+    }
+    .sentence-num { min-width: 18px; font-size: 0.8125rem; font-weight: 700; color: var(--ink-tertiary); }
+    .slot-token {
+      border-bottom: 1.5px dashed var(--accent);
+      padding: 0 3px 1px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+    .slot-token:hover,
+    .slot-token.active-tok {
+      background: var(--accent-tint);
+      color: var(--accent);
+    }
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .verb-btn {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-grouped);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .verb-btn:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+    .verb-btn.open { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+    .remove-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--ink-tertiary);
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .remove-btn:hover { background: var(--sem-danger-tint); color: var(--sem-danger); }
+
+    /* Single-Open Accordion */
+    .accordion-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 220ms var(--ease-spring), opacity 180ms ease;
+    }
+    .accordion-wrap.open { grid-template-rows: 1fr; opacity: 1; }
+    .accordion-inner { overflow: hidden; }
+    .accordion-body {
+      margin: 12px 0 2px 26px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .slot-row { display: flex; flex-direction: column; gap: 6px; }
+    .slot-label { font-size: 0.75rem; font-weight: 700; color: var(--ink-secondary); }
+    .slot-chip {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .slot-chip:hover { border-color: var(--border-strong); }
+    .slot-chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .dur-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mini-input {
+      width: 68px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .more-toggle {
+      align-self: flex-start;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+
+    /* Empty state with Clini Mascot */
+    .empty-clini {
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      color: var(--ink-secondary);
+      font-size: 0.875rem;
+    }
+
+    /* Translucent Floating Micro-Popover */
+    .slot-popover {
+      position: fixed;
+      z-index: 60;
+      min-width: 240px;
+      max-width: 340px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      border-top-color: var(--border-glass-top);
+      box-shadow: var(--shadow-floating);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+      transition: opacity 150ms var(--ease-spring), transform 160ms var(--ease-spring);
+    }
+    .slot-popover.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    /* Collapsed PoC Inspector */
+    .inspector-card {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-grouped);
+      overflow: hidden;
+    }
+    .inspector-toggle {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .inspector-toggle:hover { color: var(--ink-primary); }
+    .inspector-body {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 16px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .inspector-body.open { display: flex; }
+    .inspector-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+    .inspector-table th {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-grouped);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .inspector-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+    .inspector-table tr:last-child td { border-bottom: none; }
+    .verified-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--sem-verified-tint);
+      color: var(--sem-verified);
+      font-weight: 700;
+    }
+    .code-block {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-grouped);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.75rem;
+      color: var(--ink-primary);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    /* A4 Print Preview Sheet (Theme-Invariant White Paper, Zero SNOMED Codes) */
+    .a4-paper {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      border: 1px solid #98A2B3;
+      border-radius: 8px;
+      box-shadow: var(--shadow-paper);
+      padding: 36px 40px;
+      max-width: 794px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .a4-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #344054;
+      gap: 16px;
+    }
+    .a4-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; min-height: 300px; }
+    .a4-col-left {
+      padding-right: 20px;
+      border-right: 1px solid #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: #000000;
+    }
+    .a4-sec-title {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #344054;
+      margin-bottom: 4px;
+    }
+
+    .print-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--bg-scrim);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .print-modal.open { display: flex; }
+    .print-modal-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 180ms var(--ease-spring);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #modal-a4-sheet, #modal-a4-sheet * { visibility: visible; }
+      #modal-a4-sheet { position: fixed; inset: 0; border: none !important; box-shadow: none !important; margin: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Translucent Navigation -->
+  <header class="top-nav glass-layer">
+    <div class="top-nav-inner">
+      <div class="brand-lockup">
+        <img src="assets/clinioo-logo-mark.png" alt="Clinioo logo mark" width="28" height="28" class="logo-mark logo-mark-adaptive" />
+        <span class="brand-title">Clinioo</span>
+        <span class="brand-meta">Design System</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Design system sections">
+        <a href="#brand">Logo &amp; Clini</a>
+        <a href="#color">Color</a>
+        <a href="#typography">Typography</a>
+        <a href="#geometry">Geometry &amp; Motion</a>
+        <a href="#components">Components</a>
+        <a href="#print-surface">A4 Print</a>
+      </nav>
+
+      <button id="global-theme-btn" class="btn-icon pressable" aria-label="Toggle Light and Dark mode" title="Toggle Light / Dark Mode">
+        <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+
+    <!-- High-Contrast Brand Thesis -->
+    <section class="hero-banner">
+      <div class="hero-copy">
+        <h1>Clinioo Design System</h1>
+        <p>
+          High-contrast Apple Botanical Emerald &amp; Sunlit Lime identity paired with crisp <code>#000000</code> / <code>#FFFFFF</code> clinical surfaces.
+          Designed for 45–65-year-old practicing OPD doctors seeing 60–100 patients a day: zero teal, zero washed-out haze,
+          zero visible SNOMED telemetry, and Apple concentric precision across every control.
+        </p>
+      </div>
+      <div class="hero-visual">
+        <div class="logo-squircle" style="border-color:rgba(255,255,255,0.6); box-shadow:0 6px 18px rgba(0,0,0,0.18);">
+          <img src="assets/clinioo-logo-mark.png" alt="Clinioo official logo" width="38" height="38" class="logo-mark" />
+        </div>
+        <div>
+          <div style="font-size:1.375rem; font-weight:700; letter-spacing:-0.025em; line-height:1.15;">Clinioo</div>
+          <div style="font-size:0.75rem; font-weight:600; opacity:0.94;">Apple HIG · High-Contrast</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION: LOGO SYSTEM & MASCOT ("CLINI")
+         ===================================================================== -->
+    <section id="brand" class="spec-section">
+      <div class="section-head">
+        <h2>Logo System &amp; Mascot ("Clini")</h2>
+        <span>Interlocking Clinical Cross Loop · Minimal Geometric Owl</span>
+      </div>
+
+      <div class="four-col-grid">
+        <div class="specimen-box">
+          <div class="logo-stage" style="background:#FFFFFF; color:#000000;">
+            <img src="assets/clinioo-logo-mark.png" alt="Clinioo light lockup mark" width="34" height="34" class="logo-mark" />
+            <span style="font-size:1.25rem; font-weight:700; letter-spacing:-0.025em; color:#000000;">Clinioo</span>
+          </div>
+          <div style="font-size:0.8125rem; font-weight:700;">Primary Light Lockup</div>
+          <div style="font-size:0.75rem; color:var(--ink-secondary);">OPD header on crisp white &amp; light canvas.</div>
+        </div>
+
+        <div class="specimen-box">
+          <div class="logo-stage" style="background:#15181E; color:#FFFFFF; border-color:#2C333F;">
+            <img src="assets/clinioo-logo-mark.png" alt="Clinioo dark lockup mark" width="34" height="34" class="logo-mark logo-mark-dark" />
+            <span style="font-size:1.25rem; font-weight:700; letter-spacing:-0.025em; color:#FFFFFF;">Clinioo</span>
+          </div>
+          <div style="font-size:0.8125rem; font-weight:700;">Dark Mode Lockup</div>
+          <div style="font-size:0.75rem; color:var(--ink-secondary);">Luminous emerald lift for dark surfaces.</div>
+        </div>
+
+        <div class="specimen-box">
+          <div class="logo-stage" style="background:var(--bg-grouped);">
+            <div class="logo-squircle">
+              <img src="assets/clinioo-logo-mark.png" alt="Clinioo app squircle icon" width="38" height="38" class="logo-mark" />
+            </div>
+          </div>
+          <div style="font-size:0.8125rem; font-weight:700;">App Squircle Icon</div>
+          <div style="font-size:0.75rem; color:var(--ink-secondary);">Favicon, macOS/iPadOS dock &amp; EHR embed badge.</div>
+        </div>
+
+        <div class="specimen-box">
+          <div class="logo-stage" style="background:#FFFFFF; color:#000000;">
+            <img src="assets/clinioo-logo-mark.png" alt="Clinioo monochrome print mark" width="34" height="34" class="logo-mark logo-mark-mono" />
+            <span style="font-size:1.25rem; font-weight:700; letter-spacing:-0.025em; color:#000000;">Clinioo</span>
+          </div>
+          <div style="font-size:0.8125rem; font-weight:700;">Monochrome Print Mark</div>
+          <div style="font-size:0.75rem; color:var(--ink-secondary);">Laser-safe pure black for paper stationery.</div>
+        </div>
+      </div>
+
+      <!-- Mascot "Clini" Card -->
+      <div class="two-col-grid">
+        <div class="specimen-box" style="flex-direction:row; align-items:center; gap:22px;">
+          <!-- Clini: Minimal Geometric Clinical Owl SVG -->
+          <svg width="96" height="96" viewBox="0 0 96 96" fill="none" style="flex-shrink:0;" aria-label="Clini the geometric clinical owl mascot">
+            <defs>
+              <linearGradient id="clini-grad" x1="12" y1="10" x2="84" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#007A3D"/>
+                <stop offset="60%" stop-color="#16A34A"/>
+                <stop offset="100%" stop-color="#84CC16"/>
+              </linearGradient>
+            </defs>
+            <!-- Geometric ear tufts -->
+            <path d="M22 24L32 14L38 24H22Z" fill="#007A3D"/>
+            <path d="M74 24L64 14L58 24H74Z" fill="#16A34A"/>
+            <!-- Rounded capsule body -->
+            <rect x="16" y="20" width="64" height="66" rx="32" fill="url(#clini-grad)"/>
+            <!-- Crisp white chest shield -->
+            <path d="M32 62C32 54.268 38.268 48 46 48H50C57.732 48 64 54.268 64 62V72C64 79.732 57.732 86 50 86H46C38.268 86 32 79.732 32 72V62Z" fill="#FFFFFF"/>
+            <!-- Subtle geometric clinical cross on chest -->
+            <rect x="46" y="61" width="4" height="12" rx="2" fill="#007A3D"/>
+            <rect x="42" y="65" width="12" height="4" rx="2" fill="#007A3D"/>
+            <!-- Circular clinical spectacles -->
+            <circle cx="35" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+            <circle cx="61" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+            <line x1="46" y1="41" x2="50" y2="41" stroke="#052E16" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Calm alert eyes -->
+            <circle cx="36" cy="41" r="4.2" fill="#000000"/>
+            <circle cx="60" cy="41" r="4.2" fill="#000000"/>
+            <circle cx="37.5" cy="39.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="61.5" cy="39.5" r="1.4" fill="#FFFFFF"/>
+            <!-- Sunlit lime beak -->
+            <path d="M44 48H52L48 55L44 48Z" fill="#BEF264" stroke="#052E16" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div style="font-size:1rem; font-weight:700;">Meet Clini (Minimal Geometric Owl)</div>
+            <div style="font-size:0.8125rem; color:var(--ink-secondary); line-height:1.55;">
+              Built from pure circles, arcs, and capsules in Botanical Emerald and Sunlit Lime. Symbolizes clinical wisdom, calm focus, and fast recall.
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen-box" style="justify-content:center;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <span class="rule-badge rule-do">Do</span>
+              <ul class="rule-list">
+                <li>Use Clini in empty tab states &amp; onboarding.</li>
+                <li>Use in help docs &amp; design system specs.</li>
+                <li>Keep Clini quiet and static (no bouncing loops).</li>
+              </ul>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <span class="rule-badge rule-dont">Don't</span>
+              <ul class="rule-list">
+                <li>Never put Clini in the active OPD header.</li>
+                <li>Never place next to clinical sentences.</li>
+                <li>Never print Clini on the A4 prescription.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION: COLOR SYSTEM (HIGH-CONTRAST BOTANICAL EMERALD + LIME)
+         ===================================================================== -->
+    <section id="color" class="spec-section">
+      <div class="section-head">
+        <h2>Color System</h2>
+        <span>Zero Teal · Click any swatch to copy CSS token · Toggle Dark Mode top-right</span>
+      </div>
+
+      <div class="gradient-bar">
+        <div>
+          <div style="font-size:1rem; font-weight:700;">Signature Brand Gradient (Emerald → Sunlit Lime)</div>
+          <div style="font-size:0.8125rem; opacity:0.94;">Reserved strictly for the Clinioo Logo squircle, Clini Mascot, and brand showcase headers. Never used behind clinical sentences.</div>
+        </div>
+        <span class="mono" style="font-size:0.75rem; font-weight:700; padding:6px 10px; border-radius:8px; background:rgba(0,0,0,0.28);">#007A3D → #16A34A → #A3E635</span>
+      </div>
+
+      <div>
+        <h3 class="token-group-label">High-Contrast Apple Crisp Surfaces &amp; Borders</h3>
+        <div class="swatch-grid">
+          <button class="swatch pressable" data-copy="--bg-canvas">
+            <div class="swatch-chip" style="background:var(--bg-canvas); color:var(--ink-primary);">Canvas</div>
+            <span class="swatch-name">Canvas</span>
+            <span class="swatch-token mono">--bg-canvas</span>
+            <span class="swatch-role">#EBEEF2 Light · #000000 Dark</span>
+          </button>
+          <button class="swatch pressable" data-copy="--bg-surface">
+            <div class="swatch-chip" style="background:var(--bg-surface); color:var(--ink-primary);">Surface</div>
+            <span class="swatch-name">Workspace Surface</span>
+            <span class="swatch-token mono">--bg-surface</span>
+            <span class="swatch-role">#FFFFFF Light · #15181E Dark</span>
+          </button>
+          <button class="swatch pressable" data-copy="--border-hairline">
+            <div class="swatch-chip" style="background:var(--border-hairline); color:var(--ink-primary);">1px Crisp</div>
+            <span class="swatch-name">Crisp Border</span>
+            <span class="swatch-token mono">--border-hairline</span>
+            <span class="swatch-role">#D0D5DD Light · #2C333F Dark</span>
+          </button>
+          <button class="swatch pressable" data-copy="--bg-elevated">
+            <div class="swatch-chip glass-layer" style="background:var(--bg-elevated); color:var(--ink-primary);">Blur 20px</div>
+            <span class="swatch-name">Floating Glass</span>
+            <span class="swatch-token mono">--bg-elevated</span>
+            <span class="swatch-role">Micro-popovers &amp; sticky bar only</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="token-group-label">Stark Ink Hierarchy (WCAG AAA for 50+ yr old Clinicians)</h3>
+        <div class="swatch-grid">
+          <button class="swatch pressable" data-copy="--ink-primary">
+            <div class="swatch-chip tabular" style="background:var(--ink-primary); color:var(--bg-surface);">21.0:1 / 17.9:1</div>
+            <span class="swatch-name">Primary Ink</span>
+            <span class="swatch-token mono">--ink-primary</span>
+            <span class="swatch-role">#000000 Light · #FFFFFF Dark</span>
+          </button>
+          <button class="swatch pressable" data-copy="--ink-secondary">
+            <div class="swatch-chip tabular" style="background:var(--ink-secondary); color:var(--bg-surface);">10.3:1 / 12.2:1</div>
+            <span class="swatch-name">Secondary Ink</span>
+            <span class="swatch-token mono">--ink-secondary</span>
+            <span class="swatch-role">#344054 Light · #D0D5DD Dark</span>
+          </button>
+          <button class="swatch pressable" data-copy="--ink-tertiary">
+            <div class="swatch-chip tabular" style="background:var(--ink-tertiary); color:var(--bg-surface);">7.3:1 / 6.8:1</div>
+            <span class="swatch-name">Tertiary Ink</span>
+            <span class="swatch-token mono">--ink-tertiary</span>
+            <span class="swatch-role">#475467 Light · #98A2B3 Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="token-group-label">Botanical Emerald Accent &amp; Strictly Reserved Clinical Semantics</h3>
+        <div class="swatch-grid">
+          <button class="swatch pressable" data-copy="--accent">
+            <div class="swatch-chip tabular" style="background:var(--accent); color:var(--accent-ink);">5.3:1 / 8.7:1</div>
+            <span class="swatch-name">Botanical Emerald</span>
+            <span class="swatch-token mono">--accent</span>
+            <span class="swatch-role">Primary CTA, active tab, selected slot</span>
+          </button>
+          <button class="swatch pressable" data-copy="--sem-danger">
+            <div class="swatch-chip" style="background:var(--sem-danger); color:#FFFFFF;">Severe / Error</div>
+            <span class="swatch-name">Clinical Danger</span>
+            <span class="swatch-token mono">--sem-danger</span>
+            <span class="swatch-role">Severe alerts, Clear / remove hover</span>
+          </button>
+          <button class="swatch pressable" data-copy="--sem-warning">
+            <div class="swatch-chip" style="background:var(--sem-warning); color:#FFFFFF;">Did you mean?</div>
+            <span class="swatch-name">Fuzzy Warning</span>
+            <span class="swatch-token mono">--sem-warning</span>
+            <span class="swatch-role">Fuzzy search guard, unmapped caution</span>
+          </button>
+          <button class="swatch pressable" data-copy="--sem-verified">
+            <div class="swatch-chip" style="background:var(--sem-verified); color:var(--accent-ink);">Verified</div>
+            <span class="swatch-name">Verified / Coded</span>
+            <span class="swatch-token mono">--sem-verified</span>
+            <span class="swatch-role">Confirmed match (PoC Inspector only)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION: TYPOGRAPHY SCALE
+         ===================================================================== -->
+    <section id="typography" class="spec-section">
+      <div class="section-head">
+        <h2>Typography Scale</h2>
+        <span>Apple SF Pro / Inter · 15px Clinical Sentences · Tabular Numerals</span>
+      </div>
+
+      <div class="surface-card" style="padding:4px 0;">
+        <div class="type-row">
+          <div class="type-role">Wordmark</div>
+          <div style="font-size:1.25rem; font-weight:700; line-height:1.2; letter-spacing:-0.025em;">Clinioo</div>
+          <div class="type-spec mono tabular">20px / 700 / -0.025em</div>
+        </div>
+        <div class="type-row">
+          <div class="type-role">Section Heading</div>
+          <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-secondary);">Chief Complaints</div>
+          <div class="type-spec mono tabular">12px / 700 / +0.05em</div>
+        </div>
+        <div class="type-row">
+          <div class="type-role">Clinical Sentence</div>
+          <div style="font-size:0.9375rem; font-weight:400; line-height:1.55;">
+            Low back pain radiating to <span class="slot-token">left lower limb</span> · <span class="slot-token">radiating / radicular</span> for <span class="slot-token tabular">3 days</span>
+          </div>
+          <div class="type-spec mono tabular">15px / 400–600 / 1.55</div>
+        </div>
+        <div class="type-row">
+          <div class="type-role">UI Control &amp; Chips</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="chip" style="pointer-events:none;">Low back pain</span>
+            <span class="chip chip-suggested" style="pointer-events:none;">+ MRI of lumbar spine</span>
+            <span class="verb-btn" style="pointer-events:none;">Elaborate</span>
+          </div>
+          <div class="type-spec mono tabular">13px / 600–700 / 1.3</div>
+        </div>
+        <div class="type-row">
+          <div class="type-role">Tabular Data &amp; IDs</div>
+          <div class="tabular" style="display:flex; gap:18px; flex-wrap:wrap; font-size:0.875rem; font-weight:500; color:var(--ink-secondary);">
+            <span>BP 120/80 mmHg</span>
+            <span>Pulse 78 /min</span>
+            <span>Temp 101.4 °F</span>
+            <span class="mono" style="font-size:0.75rem; color:var(--ink-tertiary);">PT-20260728-4907</span>
+          </div>
+          <div class="type-spec mono tabular">tabular-nums · SF Mono</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION: GEOMETRY & MOTION LAB
+         ===================================================================== -->
+    <section id="geometry" class="spec-section">
+      <div class="section-head">
+        <h2>Apple Concentric Geometry &amp; Motion</h2>
+        <span>16px Card · 10px Controls · 8px Chips · Instant :active Tactility</span>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="surface-card geometry-panel">
+          <div style="font-size:0.875rem; font-weight:700;">Concentric Radius Math</div>
+          <div class="concentric-outer">
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600; color:var(--ink-secondary);">
+              <span>Workspace Card</span>
+              <span class="mono tabular">radius: 16px · pad: 14px</span>
+            </div>
+            <div class="concentric-mid">
+              <span style="font-size:0.8125rem; font-weight:600; color:var(--ink-secondary);">Input / Segmented Track <span class="mono tabular">(10px)</span></span>
+              <span class="concentric-inner mono tabular">Thumb / Chip 8px</span>
+            </div>
+          </div>
+          <div style="font-size:0.8125rem; color:var(--ink-secondary);">
+            Every nested control obeys <code>R_outer = R_inner + padding</code> so corners stay visually parallel without pinching.
+          </div>
+        </div>
+
+        <div class="surface-card geometry-panel">
+          <div style="font-size:0.875rem; font-weight:700;">Tactile Press &amp; Spring Sandbox</div>
+          <div class="motion-demo-row">
+            <div>
+              <div style="font-size:0.8125rem; font-weight:700;">Pointer-Down Press</div>
+              <div style="font-size:0.75rem; color:var(--ink-tertiary);"><code>scale(0.98)</code> in 80ms on <code>:active</code></div>
+            </div>
+            <button class="btn btn-primary pressable">Press &amp; Hold</button>
+          </div>
+          <div class="motion-demo-row">
+            <div>
+              <div style="font-size:0.8125rem; font-weight:700;">Sliding Segmented Control</div>
+              <div style="font-size:0.75rem; color:var(--ink-tertiary);">200ms critically damped spring</div>
+            </div>
+            <div class="segmented" id="lab-segmented" data-index="1" role="group" aria-label="Motion lab mode">
+              <div class="segmented-thumb"></div>
+              <button type="button" data-seg="0" aria-pressed="false">PLAIN</button>
+              <button type="button" data-seg="1" aria-pressed="true">GUIDED</button>
+            </div>
+          </div>
+          <div class="motion-demo-row">
+            <div>
+              <div style="font-size:0.8125rem; font-weight:700;">Simulate Reduced Motion</div>
+              <div style="font-size:0.75rem; color:var(--ink-tertiary);">Honors <code>prefers-reduced-motion</code></div>
+            </div>
+            <button class="btn btn-secondary pressable" id="reduce-motion-btn" aria-pressed="false">Off</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION: FULL INTERACTIVE CLINIOO WORKBENCH DEMO
+         ===================================================================== -->
+    <section id="components" class="spec-section">
+      <div class="section-head">
+        <h2>Interactive Clinioo Workbench</h2>
+        <span>Try typing "low", "loose", or "nemonia" · Click underlined words for zero-shift popovers</span>
+      </div>
+
+      <div class="erx-shell">
+        <!-- 2-Row Header -->
+        <div class="erx-header">
+          <div class="erx-header-row">
+            <div class="brand-lockup">
+              <img src="assets/clinioo-logo-mark.png" alt="Clinioo logo" width="28" height="28" class="logo-mark logo-mark-adaptive" />
+              <h3 class="erx-wordmark">Clinioo</h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button id="demo-theme-btn" class="btn-icon pressable" aria-label="Toggle Light and Dark mode" title="Toggle Light / Dark Mode">
+                <svg class="demo-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg class="demo-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </button>
+              <div class="segmented" id="demo-mode-seg" data-index="1" role="group" aria-label="Documentation mode">
+                <div class="segmented-thumb"></div>
+                <button type="button" data-mode="PLAIN" aria-pressed="false">PLAIN</button>
+                <button type="button" data-mode="GUIDED" aria-pressed="true">GUIDED</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="erx-header-row patient-bar">
+            <div class="patient-meta tabular">
+              <span class="patient-name">Tan</span>
+              <span>·</span>
+              <span>35 yrs, Male</span>
+              <span>·</span>
+              <span class="patient-id mono">PT-20260728-4907</span>
+            </div>
+            <button id="open-print-modal" class="btn btn-primary pressable" style="width:164px;">Print &amp; Preview</button>
+          </div>
+        </div>
+
+        <!-- Main Clinical Workspace Card -->
+        <div class="surface-card" style="padding:4px 0 8px;">
+          <nav id="demo-tabs" class="erx-tabs" role="tablist" aria-label="Clinical encounter sections"></nav>
+
+          <div class="erx-split">
+            <!-- LEFT PANE: 100% Uninterrupted Search + Quick Chips -->
+            <div class="erx-left">
+              <div id="demo-subfilters" class="sub-filters" style="display:none;"></div>
+
+              <div class="search-well">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <input id="demo-search" type="text" autocomplete="off" spellcheck="false" placeholder="Search chief complaint..." />
+                <button id="demo-search-clear" class="remove-btn" style="display:none;" aria-label="Clear search">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+
+              <div id="demo-results-box" class="results-box" style="display:none;">
+                <ul id="demo-results-list" class="results-list" role="listbox"></ul>
+                <button id="demo-escape-btn" class="escape-row pressable">
+                  <span>Add <strong id="demo-escape-label" style="color:var(--ink-primary);"></strong> as free text</span>
+                  <span class="mono">↵</span>
+                </button>
+              </div>
+
+              <div id="demo-chips-area" style="display:flex; flex-direction:column; gap:14px;">
+                <div id="demo-suggested-group" class="chip-group" style="display:none;">
+                  <div class="chip-group-title">Suggested</div>
+                  <div id="demo-suggested-chips" class="chip-wrap"></div>
+                </div>
+                <div class="chip-group">
+                  <div class="chip-group-title">Frequent</div>
+                  <div id="demo-frequent-chips" class="chip-wrap"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT PANE: Numbered Clinical Sentences + Single-Open Accordion -->
+            <div class="erx-right">
+              <div>
+                <div class="right-header">
+                  <span id="demo-right-title" class="right-title">Chief Complaints</span>
+                  <button id="demo-clear-tab" class="clear-btn pressable">Clear</button>
+                </div>
+                <div id="demo-added-list"></div>
+              </div>
+
+              <div style="padding-top:12px; border-top:1px solid var(--border-hairline); display:flex; justify-content:flex-end;">
+                <button id="demo-next-tab" class="btn btn-secondary pressable">Next: Medical History →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsed PoC Inspector Drawer -->
+        <div class="inspector-card">
+          <button id="inspector-toggle" class="inspector-toggle" aria-expanded="false">
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+              <svg id="inspector-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 180ms var(--ease-spring);"><path d="m9 18 6-6-6-6"/></svg>
+              <span>PoC Inspector &amp; SNOMED CT Graph (hidden from clinician)</span>
+            </span>
+            <span id="inspector-pill" class="mono">Collapsed</span>
+          </button>
+          <div id="inspector-body" class="inspector-body">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:0.75rem;" class="tabular">
+              <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;" class="mono">
+                <span>Server: <strong style="color:var(--ink-primary);">1.5 ms</strong></span>
+                <span>·</span>
+                <span class="verified-pill">Coded: 100%</span>
+              </div>
+              <div class="segmented" id="inspector-view-seg" data-index="0" style="width:136px;">
+                <div class="segmented-thumb"></div>
+                <button type="button" data-view="TABLE" aria-pressed="true">Table</button>
+                <button type="button" data-view="JSON" aria-pressed="false">JSON</button>
+              </div>
+            </div>
+            <div id="inspector-table-wrap" style="overflow-x:auto;">
+              <table class="inspector-table">
+                <thead>
+                  <tr>
+                    <th>Section</th>
+                    <th>Prescription Line</th>
+                    <th>Primary SCTID</th>
+                    <th>FHIR Resource</th>
+                  </tr>
+                </thead>
+                <tbody id="inspector-tbody"></tbody>
+              </table>
+            </div>
+            <pre id="inspector-json" class="code-block mono" style="display:none;"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION: A4 PRINT PREVIEW SURFACE
+         ===================================================================== -->
+    <section id="print-surface" class="spec-section">
+      <div class="section-head">
+        <h2>A4 Print Preview Surface</h2>
+        <span>Always crisp white paper · Zero SNOMED CT codes · Zero Mascot</span>
+      </div>
+
+      <article class="a4-paper" id="inline-a4-preview">
+        <div class="a4-head">
+          <div style="display:flex; flex-direction:column; gap:3px;">
+            <div style="display:flex; gap:12px; font-size:0.875rem; align-items:baseline;" class="tabular">
+              <strong style="font-weight:700;">Tan</strong>
+              <span>35 Y, MALE</span>
+              <span style="color:#344054;">Date: 06 Dec 2026</span>
+            </div>
+            <div class="mono tabular" style="font-size:0.75rem; color:#475467;">ID: PT-20260728-4907</div>
+          </div>
+          <svg width="112" height="26" viewBox="0 0 112 26" aria-hidden="true">
+            <g fill="#000000">
+              <rect x="0" y="2" width="3" height="22"/><rect x="5" y="2" width="1.5" height="22"/><rect x="9" y="2" width="2.5" height="22"/>
+              <rect x="15" y="2" width="3" height="22"/><rect x="21" y="2" width="1.5" height="22"/><rect x="26" y="2" width="2" height="22"/>
+              <rect x="31" y="2" width="3" height="22"/><rect x="37" y="2" width="1.5" height="22"/><rect x="42" y="2" width="2.5" height="22"/>
+              <rect x="48" y="2" width="3" height="22"/><rect x="54" y="2" width="1" height="22"/><rect x="59" y="2" width="2.5" height="22"/>
+              <rect x="65" y="2" width="3" height="22"/><rect x="71" y="2" width="1.5" height="22"/><rect x="76" y="2" width="2" height="22"/>
+              <rect x="81" y="2" width="3" height="22"/><rect x="87" y="2" width="1.5" height="22"/><rect x="92" y="2" width="2.5" height="22"/>
+              <rect x="98" y="2" width="3" height="22"/><rect x="104" y="2" width="1.5" height="22"/><rect x="108" y="2" width="2.5" height="22"/>
+            </g>
+          </svg>
+        </div>
+        <div class="a4-grid">
+          <div class="a4-col-left" id="inline-a4-left"></div>
+          <div style="font-family:Georgia, serif; font-size:1.25rem; font-weight:700; color:#000000;">Rx</div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Floating Translucent Anchored Micro-Popover -->
+  <div id="slot-popover" class="slot-popover glass-layer" role="dialog" aria-label="Edit clinical attribute"></div>
+
+  <!-- Full-Screen Print Preview Modal -->
+  <div id="print-modal" class="print-modal" role="dialog" aria-modal="true" aria-label="A4 Print Preview">
+    <div class="print-modal-bar glass-layer">
+      <button id="close-print-modal" class="btn btn-secondary pressable">← Continue Editing</button>
+      <button id="trigger-print" class="btn btn-primary pressable">Print / Save PDF</button>
+    </div>
+    <div style="padding:28px 16px;">
+      <article class="a4-paper" id="modal-a4-sheet"></article>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const htmlEl = document.documentElement;
+    function setTheme(next) {
+      htmlEl.setAttribute("data-theme", next);
+      const isDark = next === "dark";
+      document.getElementById("icon-moon").style.display = isDark ? "none" : "block";
+      document.getElementById("icon-sun").style.display = isDark ? "block" : "none";
+      document.querySelectorAll(".demo-moon").forEach(el => el.style.display = isDark ? "none" : "block");
+      document.querySelectorAll(".demo-sun").forEach(el => el.style.display = isDark ? "block" : "none");
+    }
+    function toggleTheme() { setTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
+    document.getElementById("global-theme-btn").addEventListener("click", toggleTheme);
+    document.getElementById("demo-theme-btn").addEventListener("click", toggleTheme);
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    document.querySelectorAll(".swatch[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const token = btn.getAttribute("data-copy");
+        const val = getComputedStyle(htmlEl).getPropertyValue(token).trim();
+        if (navigator.clipboard) navigator.clipboard.writeText(`var(${token})`).catch(() => {});
+        showToast(`Copied var(${token}) · ${val}`);
+      });
+    });
+
+    const labSeg = document.getElementById("lab-segmented");
+    labSeg.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        labSeg.setAttribute("data-index", btn.getAttribute("data-seg"));
+        labSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      });
+    });
+    const rmBtn = document.getElementById("reduce-motion-btn");
+    rmBtn.addEventListener("click", () => {
+      const active = htmlEl.getAttribute("data-reduced-motion") === "true";
+      htmlEl.setAttribute("data-reduced-motion", active ? "false" : "true");
+      rmBtn.setAttribute("aria-pressed", active ? "false" : "true");
+      rmBtn.textContent = active ? "Off" : "Reduced";
+    });
+
+    const SECTIONS = [
+      { key: "CHIEF_COMPLAINT", label: "C/C List", title: "Chief Complaints", placeholder: "Search chief complaint...", verb: "Elaborate", fhir: "Condition", frequent: ["386661006", "279039007", "25064002", "232209000", "62315008"] },
+      { key: "MEDICAL_HISTORY", label: "Medical History", title: "Medical History", placeholder: "Search history, allergy, surgery...", verb: "Specify", fhir: "Condition / Procedure", subFilters: ["All", "Chronic", "Surgical", "Allergy", "Family", "Social"], frequent: ["38341003", "73211009", "407153006"] },
+      { key: "ON_EXAMINATION", label: "On Examination", title: "On Examination", placeholder: "Search clinical sign...", verb: "Specify", fhir: "Observation", subFilters: ["All O/E", "General", "CVS", "Respiratory", "Abdominal", "Neuro"], frequent: ["18165001", "267029006", "56018004"] },
+      { key: "INVESTIGATION", label: "Investigation", title: "Investigations", placeholder: "Search investigation...", verb: "Notes", fhir: "ServiceRequest", frequent: ["26604007", "241648005", "241601008"] },
+      { key: "DIAGNOSIS", label: "Diagnosis", title: "Diagnosis", placeholder: "Search diagnosis...", verb: "Specify", fhir: "Condition", frequent: ["2415007", "37796009", "233604007"] }
+    ];
+
+    const CONCEPTS = [
+      { id: "279039007", pt: "Low back pain", syns: ["LBP", "backache"], guided: true },
+      { id: "25064002", pt: "Headache", syns: ["head pain"], guided: true },
+      { id: "386661006", pt: "Fever", syns: ["pyrexia"], guided: true },
+      { id: "232209000", pt: "Nasal obstruction", syns: ["blocked nose", "obstruction"], guided: true },
+      { id: "62315008", pt: "Diarrhea", syns: ["loose motion", "watery stool"] },
+      { id: "38341003", pt: "Hypertension", syns: ["HTN", "K/C/O HTN"] },
+      { id: "73211009", pt: "Diabetes mellitus", syns: ["DM", "K/C/O DM"] },
+      { id: "407153006", pt: "Injury due to motor vehicle accident", syns: ["H/O RTA", "RTA"] },
+      { id: "18165001", pt: "Jaundice", syns: ["icterus"], guided: true },
+      { id: "267029006", pt: "Pallor", syns: ["anemic"] },
+      { id: "56018004", pt: "Wheezing", syns: ["wheeze", "rhonchi"] },
+      { id: "26604007", pt: "CBC with ESR", syns: ["CBC"] },
+      { id: "241648005", pt: "MRI of lumbar spine", syns: ["MRI L-spine", "MRI L/S spine"] },
+      { id: "241601008", pt: "MRI of brain", syns: ["MRI head"] },
+      { id: "2415007", pt: "Lumbosacral radiculopathy", syns: ["sciatica"] },
+      { id: "37796009", pt: "Migraine", syns: [] },
+      { id: "233604007", pt: "Pneumonia", syns: [], fuzzy: ["nemonia", "pnumonia"] }
+    ];
+
+    const TEMPLATES = {
+      "279039007": {
+        siteLabel: "Radiation", sitePrep: "radiating to",
+        sites: ["left lower limb", "right lower limb", "bilateral lower limbs", "localized lumbar"],
+        causeLabel: "Course", causes: ["radiating / radicular", "mechanical", "claudication"],
+        dxSuggestions: ["2415007"], invSuggestions: ["241648005"]
+      },
+      "25064002": {
+        siteLabel: "Pattern", sitePrep: "",
+        sites: ["unilateral", "intermittent", "sinus", "generalized"],
+        causeLabel: "Quality", causes: ["throbbing", "band-like tension", "mixed type"],
+        dxSuggestions: ["37796009"], invSuggestions: ["241601008"]
+      },
+      "386661006": {
+        siteLabel: "Pattern", sitePrep: "",
+        sites: ["high-grade", "low-grade", "intermittent", "continuous"],
+        causeLabel: "Associated", causes: ["with chills & rigors", "evening rise"],
+        dxSuggestions: [], invSuggestions: ["26604007"]
+      },
+      "232209000": {
+        siteLabel: "Body Site", sitePrep: "in",
+        sites: ["nose", "right nostril", "left nostril"],
+        causeLabel: "Cause", causes: ["foreign body", "nasal congestion", "polyp"],
+        dxSuggestions: [], invSuggestions: []
+      },
+      "18165001": {
+        siteLabel: "Grade", sitePrep: "",
+        sites: ["absent (0)", "mild (+)", "moderate (++)", "severe (+++)"],
+        causeLabel: null, causes: [],
+        dxSuggestions: [], invSuggestions: []
+      }
+    };
+
+    const ONSETS = ["Acute", "Sub-acute", "Insidious"];
+    const SEVERITIES = ["Mild", "Moderate", "Severe"];
+    const DUR_UNITS = ["Hours", "Days", "Weeks", "Months", "Year"];
+
+    const state = {
+      activeKey: "CHIEF_COMPLAINT",
+      activeSubFilter: "All",
+      mode: "GUIDED",
+      query: "",
+      expandedIdx: -1,
+      showMore: false,
+      popover: null,
+      inspectorOpen: false,
+      inspectorView: "TABLE",
+      committed: {
+        CHIEF_COMPLAINT: [
+          { id: "25064002", pt: "Headache", site: null, cause: null, durVal: "", durUnit: "Days", onset: null, severity: null, remarks: "", freeText: false },
+          { id: "279039007", pt: "Low back pain", site: "left lower limb", cause: "radiating / radicular", durVal: "3", durUnit: "Days", onset: null, severity: null, remarks: "", freeText: false }
+        ],
+        MEDICAL_HISTORY: [
+          { id: "38341003", pt: "Hypertension", site: null, cause: null, durVal: "4", durUnit: "Months", onset: null, severity: null, remarks: "", freeText: false }
+        ],
+        ON_EXAMINATION: [],
+        INVESTIGATION: [],
+        DIAGNOSIS: []
+      }
+    };
+
+    const getSec = () => SECTIONS.find(s => s.key === state.activeKey);
+    const getConcept = id => CONCEPTS.find(c => c.id === id);
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+
+    function formatDur(val, unit) {
+      const n = String(val || "").trim();
+      if (!n || n === "0") return "";
+      const u = n === "1" && unit.endsWith("s") ? unit.slice(0, -1).toLowerCase() : unit.toLowerCase();
+      return `${n} ${u}`;
+    }
+
+    function plainSentence(item) {
+      if (item.freeText) return item.pt;
+      const tpl = TEMPLATES[item.id];
+      const parts = [item.pt];
+      if (tpl && item.site) {
+        if (tpl.sitePrep && item.site !== "localized lumbar") parts.push(tpl.sitePrep);
+        parts.push(item.site);
+      }
+      if (tpl && item.cause) parts.push(`· ${item.cause}`);
+      if (item.onset) parts.push(`(${item.onset.toLowerCase()})`);
+      if (item.severity) parts.push(`· ${item.severity.toLowerCase()}`);
+      const d = formatDur(item.durVal, item.durUnit);
+      if (d) parts.push(`for ${d}`);
+      if (item.remarks && item.remarks.trim()) parts.push(`— ${item.remarks.trim()}`);
+      return parts.join(" ");
+    }
+
+    function sentenceHtml(item, idx, isOpen) {
+      if (item.freeText) return `<span>${escapeHtml(item.pt)}</span>`;
+      const tpl = TEMPLATES[item.id];
+      const tok = (field, text) => {
+        if (isOpen) return `<span style="font-weight:600; color:var(--accent);">${escapeHtml(text)}</span>`;
+        const isActive = state.popover && state.popover.idx === idx && state.popover.field === field;
+        return `<span class="slot-token ${isActive ? "active-tok" : ""}" data-tok-idx="${idx}" data-tok-field="${field}" tabindex="0" role="button">${escapeHtml(text)}</span>`;
+      };
+      const parts = [`<span style="font-weight:500;">${escapeHtml(item.pt)}</span>`];
+      if (tpl && item.site) {
+        if (tpl.sitePrep && item.site !== "localized lumbar") parts.push(`<span style="color:var(--ink-secondary);">${escapeHtml(tpl.sitePrep)}</span>`);
+        parts.push(tok("site", item.site));
+      }
+      if (tpl && item.cause) parts.push(`<span style="color:var(--ink-tertiary);">·</span> ${tok("cause", item.cause)}`);
+      if (item.onset) parts.push(`(${tok("onset", item.onset.toLowerCase())})`);
+      if (item.severity) parts.push(`<span style="color:var(--ink-tertiary);">·</span> ${tok("severity", item.severity.toLowerCase())}`);
+      const d = formatDur(item.durVal, item.durUnit);
+      if (d) parts.push(`<span style="color:var(--ink-secondary);">for</span> ${tok("duration", d)}`);
+      if (item.remarks && item.remarks.trim()) parts.push(`<span style="color:var(--ink-tertiary);">—</span> ${tok("remarks", item.remarks.trim())}`);
+      return parts.join(" ");
+    }
+
+    function closePopover() {
+      state.popover = null;
+      document.getElementById("slot-popover").classList.remove("visible");
+      document.querySelectorAll(".slot-token.active-tok").forEach(el => el.classList.remove("active-tok"));
+    }
+
+    function openPopover(idx, field, anchorEl) {
+      const items = state.committed[state.activeKey];
+      const item = items[idx];
+      if (!item) return;
+      state.popover = { idx, field };
+      const pop = document.getElementById("slot-popover");
+      const tpl = TEMPLATES[item.id];
+
+      let label = "", bodyHtml = "";
+      if (field === "site" && tpl) {
+        label = tpl.siteLabel;
+        bodyHtml = `<div class="chip-wrap">${tpl.sites.map(s => `<button type="button" class="slot-chip pressable ${item.site === s ? "selected" : ""}" data-pop-val="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}</div>`;
+      } else if (field === "cause" && tpl) {
+        label = tpl.causeLabel;
+        bodyHtml = `<div class="chip-wrap">${tpl.causes.map(c => `<button type="button" class="slot-chip pressable ${item.cause === c ? "selected" : ""}" data-pop-val="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}</div>`;
+      } else if (field === "onset") {
+        label = "Onset";
+        bodyHtml = `<div class="chip-wrap">${ONSETS.map(o => `<button type="button" class="slot-chip pressable ${item.onset === o ? "selected" : ""}" data-pop-val="${o}">${o}</button>`).join("")}</div>`;
+      } else if (field === "severity") {
+        label = "Severity";
+        bodyHtml = `<div class="chip-wrap">${SEVERITIES.map(s => `<button type="button" class="slot-chip pressable ${item.severity === s ? "selected" : ""}" data-pop-val="${s}">${s}</button>`).join("")}</div>`;
+      } else if (field === "duration") {
+        label = "Duration";
+        bodyHtml = `<div class="dur-row">
+          <input id="pop-dur-num" type="number" min="1" max="99" class="mini-input" value="${escapeHtml(item.durVal)}" placeholder="3" />
+          <div class="chip-wrap">${DUR_UNITS.map(u => `<button type="button" class="slot-chip pressable ${item.durUnit === u ? "selected" : ""}" data-pop-unit="${u}">${u}</button>`).join("")}</div>
+        </div>`;
+      } else if (field === "remarks") {
+        label = "Remarks";
+        bodyHtml = `<input id="pop-remarks-inp" type="text" class="mini-input" style="width:100%;" value="${escapeHtml(item.remarks || "")}" placeholder="Add any remarks..." />`;
+      }
+
+      pop.innerHTML = `<div class="popover-head"><span>${escapeHtml(label)}</span><span class="mono" style="font-size:0.6875rem; color:var(--ink-tertiary);">Esc</span></div>${bodyHtml}`;
+      const rect = anchorEl.getBoundingClientRect();
+      const left = Math.min(Math.max(12, rect.left), window.innerWidth - 312);
+      const top = rect.bottom + 8 + 140 > window.innerHeight ? Math.max(12, rect.top - 124) : rect.bottom + 8;
+      pop.style.transformOrigin = top < rect.top ? "bottom left" : "top left";
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+      pop.classList.add("visible");
+
+      pop.querySelectorAll("[data-pop-val]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-pop-val");
+          item[field] = item[field] === val ? null : val;
+          closePopover();
+          renderAll();
+        });
+      });
+      const numEl = pop.querySelector("#pop-dur-num");
+      if (numEl) {
+        numEl.focus();
+        numEl.addEventListener("input", () => { item.durVal = numEl.value; renderRight(); renderPrintAndInspector(); });
+      }
+      const remEl = pop.querySelector("#pop-remarks-inp");
+      if (remEl) {
+        remEl.focus();
+        remEl.addEventListener("input", () => { item.remarks = remEl.value; renderRight(); renderPrintAndInspector(); });
+        remEl.addEventListener("keydown", e => { if (e.key === "Enter") closePopover(); });
+      }
+      pop.querySelectorAll("[data-pop-unit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          item.durUnit = btn.getAttribute("data-pop-unit");
+          if (!item.durVal) item.durVal = "3";
+          closePopover();
+          renderAll();
+        });
+      });
+      renderRight();
+    }
+
+    function addConcept(concept, freeText = false) {
+      const list = state.committed[state.activeKey];
+      if (!freeText && list.some(i => i.id === concept.id)) return;
+      list.push({ id: freeText ? "FREE_TEXT" : concept.id, pt: concept.pt, site: null, cause: null, durVal: "", durUnit: "Days", onset: null, severity: null, remarks: "", freeText });
+      state.query = "";
+      document.getElementById("demo-search").value = "";
+      state.expandedIdx = (state.mode === "GUIDED" && !freeText && (concept.guided || TEMPLATES[concept.id])) ? list.length - 1 : -1;
+      state.showMore = false;
+      closePopover();
+      renderAll();
+    }
+
+    function getSuggestions() {
+      const cc = state.committed.CHIEF_COMPLAINT;
+      const ids = new Set();
+      if (state.activeKey === "DIAGNOSIS") cc.forEach(it => (TEMPLATES[it.id]?.dxSuggestions || []).forEach(id => ids.add(id)));
+      else if (state.activeKey === "INVESTIGATION") cc.forEach(it => (TEMPLATES[it.id]?.invSuggestions || []).forEach(id => ids.add(id)));
+      const existing = new Set(state.committed[state.activeKey].map(i => i.id));
+      return [...ids].filter(id => !existing.has(id)).map(getConcept).filter(Boolean);
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById("demo-tabs");
+      nav.innerHTML = SECTIONS.map(s => {
+        const count = state.committed[s.key].length;
+        return `<button class="erx-tab" role="tab" aria-selected="${s.key === state.activeKey}" data-tab="${s.key}">
+          <span>${s.label}</span>
+          ${count > 0 ? `<span class="tab-count tabular">${count}</span>` : ""}
+        </button>`;
+      }).join("");
+      nav.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeKey = btn.getAttribute("data-tab");
+          const sec = getSec();
+          state.activeSubFilter = sec.subFilters ? sec.subFilters[0] : "All";
+          state.expandedIdx = -1;
+          state.showMore = false;
+          closePopover();
+          renderAll();
+        });
+      });
+    }
+
+    function renderLeft() {
+      const sec = getSec();
+      document.getElementById("demo-search").placeholder = sec.placeholder;
+      document.getElementById("demo-search-clear").style.display = state.query ? "inline-flex" : "none";
+
+      const subWrap = document.getElementById("demo-subfilters");
+      if (sec.subFilters) {
+        subWrap.style.display = "flex";
+        subWrap.innerHTML = sec.subFilters.map(f => `<button type="button" class="sub-pill pressable ${state.activeSubFilter === f ? "active" : ""}" data-sf="${f}">${f}</button>`).join("");
+        subWrap.querySelectorAll("[data-sf]").forEach(b => b.addEventListener("click", () => { state.activeSubFilter = b.getAttribute("data-sf"); renderLeft(); }));
+      } else {
+        subWrap.style.display = "none";
+      }
+
+      const q = state.query.trim().toLowerCase();
+      const resultsBox = document.getElementById("demo-results-box");
+      const chipsArea = document.getElementById("demo-chips-area");
+
+      if (q) {
+        resultsBox.style.display = "block";
+        chipsArea.style.display = "none";
+        const matches = [];
+        CONCEPTS.forEach(c => {
+          if (c.pt.toLowerCase().includes(q)) matches.push({ c, syn: null, fuzzy: false });
+          else {
+            const syn = (c.syns || []).find(s => s.toLowerCase().includes(q));
+            if (syn) matches.push({ c, syn, fuzzy: false });
+            else if ((c.fuzzy || []).some(f => f.includes(q) || q.includes(f))) matches.push({ c, syn: null, fuzzy: true });
+          }
+        });
+        const listEl = document.getElementById("demo-results-list");
+        listEl.innerHTML = matches.slice(0, 6).map(m => `
+          <li>
+            <button type="button" class="result-item pressable" data-add-id="${m.c.id}">
+              <div><span class="result-term">${escapeHtml(m.c.pt)}</span>${m.syn ? `<span class="result-syn">via "${escapeHtml(m.syn)}"</span>` : ""}</div>
+              ${m.fuzzy ? `<span class="badge-fuzzy">Did you mean?</span>` : ""}
+            </button>
+          </li>`).join("");
+        listEl.querySelectorAll("[data-add-id]").forEach(b => b.addEventListener("click", () => addConcept(getConcept(b.getAttribute("data-add-id")))));
+        document.getElementById("demo-escape-label").textContent = `"${state.query.trim()}"`;
+      } else {
+        resultsBox.style.display = "none";
+        chipsArea.style.display = "flex";
+        const sug = getSuggestions();
+        const sugGroup = document.getElementById("demo-suggested-group");
+        if (sug.length) {
+          sugGroup.style.display = "flex";
+          const sugWrap = document.getElementById("demo-suggested-chips");
+          sugWrap.innerHTML = sug.map(c => `<button type="button" class="chip chip-suggested pressable" data-chip-id="${c.id}">+ ${escapeHtml(c.pt)}</button>`).join("");
+          sugWrap.querySelectorAll("[data-chip-id]").forEach(b => b.addEventListener("click", () => addConcept(getConcept(b.getAttribute("data-chip-id")))));
+        } else sugGroup.style.display = "none";
+
+        const existing = new Set(state.committed[state.activeKey].map(i => i.id));
+        const freqWrap = document.getElementById("demo-frequent-chips");
+        freqWrap.innerHTML = sec.frequent.map(getConcept).filter(Boolean).filter(c => !existing.has(c.id)).map(c =>
+          `<button type="button" class="chip pressable" data-chip-id="${c.id}">${escapeHtml(c.pt)}</button>`
+        ).join("") || `<span style="font-size:0.75rem; color:var(--ink-tertiary);">All frequent items added</span>`;
+        freqWrap.querySelectorAll("[data-chip-id]").forEach(b => b.addEventListener("click", () => addConcept(getConcept(b.getAttribute("data-chip-id")))));
+      }
+    }
+
+    function renderRight() {
+      const sec = getSec();
+      const items = state.committed[state.activeKey];
+      document.getElementById("demo-right-title").textContent = sec.title;
+      document.getElementById("demo-clear-tab").style.display = items.length ? "inline-flex" : "none";
+      const nextSec = SECTIONS[(SECTIONS.findIndex(s => s.key === state.activeKey) + 1) % SECTIONS.length];
+      document.getElementById("demo-next-tab").textContent = `Next: ${nextSec.label} →`;
+
+      const listEl = document.getElementById("demo-added-list");
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-clini">
+          <svg width="48" height="48" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <path d="M22 24L32 14L38 24H22Z" fill="#007A3D"/><path d="M74 24L64 14L58 24H74Z" fill="#16A34A"/>
+            <rect x="16" y="20" width="64" height="66" rx="32" fill="#007A3D"/>
+            <path d="M32 62C32 54.268 38.268 48 46 48H50C57.732 48 64 54.268 64 62V72C64 79.732 57.732 86 50 86H46C38.268 86 32 79.732 32 72V62Z" fill="#FFFFFF"/>
+            <circle cx="35" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+            <circle cx="61" cy="41" r="11" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+            <line x1="46" y1="41" x2="50" y2="41" stroke="#052E16" stroke-width="2.5"/>
+            <circle cx="36" cy="41" r="4" fill="#000000"/><circle cx="60" cy="41" r="4" fill="#000000"/>
+            <path d="M44 48H52L48 55L44 48Z" fill="#BEF264"/>
+          </svg>
+          <div>No ${escapeHtml(sec.title.toLowerCase())} recorded yet. Search on the left or pick a Suggested chip.</div>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item, idx) => {
+        const isOpen = state.expandedIdx === idx;
+        const tpl = TEMPLATES[item.id];
+        const canElaborate = !item.freeText;
+        let accHtml = "";
+        if (canElaborate) {
+          accHtml = `<div class="accordion-wrap ${isOpen ? "open" : ""}"><div class="accordion-inner"><div class="accordion-body">
+            ${tpl && tpl.sites.length ? `<div class="slot-row"><span class="slot-label">${escapeHtml(tpl.siteLabel)}</span><div class="chip-wrap">${tpl.sites.map(s => `<button type="button" class="slot-chip pressable ${item.site === s ? "selected" : ""}" data-acc-idx="${idx}" data-acc-field="site" data-acc-val="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}</div></div>` : ""}
+            ${tpl && tpl.causes.length ? `<div class="slot-row"><span class="slot-label">${escapeHtml(tpl.causeLabel)}</span><div class="chip-wrap">${tpl.causes.map(c => `<button type="button" class="slot-chip pressable ${item.cause === c ? "selected" : ""}" data-acc-idx="${idx}" data-acc-field="cause" data-acc-val="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}</div></div>` : ""}
+            <div class="slot-row"><span class="slot-label">Duration</span><div class="dur-row">
+              <input type="number" min="1" max="99" class="mini-input" data-dur-idx="${idx}" value="${escapeHtml(item.durVal)}" placeholder="3" />
+              <div class="chip-wrap">${DUR_UNITS.map(u => `<button type="button" class="slot-chip pressable ${item.durUnit === u ? "selected" : ""}" data-acc-idx="${idx}" data-acc-field="durUnit" data-acc-val="${u}">${u}</button>`).join("")}</div>
+            </div></div>
+            <button type="button" class="more-toggle" data-more-toggle="${idx}">${state.showMore ? "− Fewer attributes" : "+ More (Onset, Severity, Remarks)"}</button>
+            ${state.showMore ? `
+              <div class="slot-row"><span class="slot-label">Onset</span><div class="chip-wrap">${ONSETS.map(o => `<button type="button" class="slot-chip pressable ${item.onset === o ? "selected" : ""}" data-acc-idx="${idx}" data-acc-field="onset" data-acc-val="${o}">${o}</button>`).join("")}</div></div>
+              <div class="slot-row"><span class="slot-label">Severity</span><div class="chip-wrap">${SEVERITIES.map(s => `<button type="button" class="slot-chip pressable ${item.severity === s ? "selected" : ""}" data-acc-idx="${idx}" data-acc-field="severity" data-acc-val="${s}">${s}</button>`).join("")}</div></div>
+              <div class="slot-row"><span class="slot-label">Remarks</span><input type="text" class="mini-input" style="width:100%;" data-rem-idx="${idx}" value="${escapeHtml(item.remarks || "")}" placeholder="Add any remarks..." /></div>` : ""}
+          </div></div></div>`;
+        }
+        return `<div class="sentence-row">
+          <div class="sentence-top">
+            <div class="sentence-main"><span class="sentence-num tabular">${idx + 1}.</span><div>${sentenceHtml(item, idx, isOpen)}</div></div>
+            <div class="row-actions">
+              ${canElaborate ? `<button type="button" class="verb-btn pressable ${isOpen ? "open" : ""}" data-toggle-acc="${idx}">${isOpen ? "Hide" : sec.verb}</button>` : ""}
+              <button type="button" class="remove-btn pressable" data-remove-idx="${idx}" aria-label="Remove item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+          ${accHtml}
+        </div>`;
+      }).join("");
+
+      listEl.querySelectorAll("[data-toggle-acc]").forEach(btn => btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const i = Number(btn.getAttribute("data-toggle-acc"));
+        state.expandedIdx = state.expandedIdx === i ? -1 : i;
+        state.showMore = false;
+        closePopover();
+        renderRight();
+      }));
+      listEl.querySelectorAll("[data-remove-idx]").forEach(btn => btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-remove-idx"));
+        items.splice(i, 1);
+        if (state.expandedIdx === i) state.expandedIdx = -1;
+        closePopover();
+        renderAll();
+      }));
+      listEl.querySelectorAll("[data-tok-idx]").forEach(tok => tok.addEventListener("click", e => {
+        e.stopPropagation();
+        openPopover(Number(tok.getAttribute("data-tok-idx")), tok.getAttribute("data-tok-field"), tok);
+      }));
+      listEl.querySelectorAll("[data-acc-idx]").forEach(btn => btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-acc-idx"));
+        const field = btn.getAttribute("data-acc-field");
+        const val = btn.getAttribute("data-acc-val");
+        const item = items[idx];
+        if (field === "durUnit") { item.durUnit = val; if (!item.durVal) item.durVal = "3"; }
+        else item[field] = item[field] === val ? null : val;
+        renderRight();
+        renderPrintAndInspector();
+      }));
+      listEl.querySelectorAll("[data-dur-idx]").forEach(inp => inp.addEventListener("input", () => {
+        items[Number(inp.getAttribute("data-dur-idx"))].durVal = inp.value;
+        renderRight();
+        renderPrintAndInspector();
+      }));
+      listEl.querySelectorAll("[data-rem-idx]").forEach(inp => inp.addEventListener("input", () => {
+        const i = Number(inp.getAttribute("data-rem-idx"));
+        items[i].remarks = inp.value;
+        const mainDiv = inp.closest(".sentence-row")?.querySelector(".sentence-main > div");
+        if (mainDiv) mainDiv.innerHTML = sentenceHtml(items[i], i, true);
+        renderPrintAndInspector();
+      }));
+      listEl.querySelectorAll("[data-more-toggle]").forEach(btn => btn.addEventListener("click", e => {
+        e.stopPropagation();
+        state.showMore = !state.showMore;
+        renderRight();
+      }));
+    }
+
+    function renderPrintAndInspector() {
+      const leftHtml = SECTIONS.map(sec => {
+        const items = state.committed[sec.key];
+        if (!items.length) return "";
+        return `<div><div class="a4-sec-title">${escapeHtml(sec.title)}</div>${items.map((it, i) => `<div class="tabular">${i + 1}. ${escapeHtml(plainSentence(it))}</div>`).join("")}</div>`;
+      }).filter(Boolean).join("") || `<div style="color:#475467;">Add clinical items above to preview live A4 print output.</div>`;
+
+      document.getElementById("inline-a4-left").innerHTML = leftHtml;
+      document.getElementById("modal-a4-sheet").innerHTML = document.getElementById("inline-a4-preview").innerHTML;
+
+      const rows = [], fhirBundle = [];
+      SECTIONS.forEach(sec => {
+        state.committed[sec.key].forEach(it => {
+          rows.push(`<tr><td style="font-weight:700; color:var(--ink-primary);">${escapeHtml(sec.label)}</td><td>${escapeHtml(plainSentence(it))}</td><td class="mono">${it.freeText ? "UNMAPPED (coding: [])" : escapeHtml(it.id)}</td><td class="mono">${escapeHtml(sec.fhir)}</td></tr>`);
+          fhirBundle.push({
+            resourceType: sec.fhir.split(" ")[0],
+            code: it.freeText ? { coding: [], text: it.pt } : { coding: [{ system: "http://snomed.info/sct", code: it.id, display: it.pt }], text: plainSentence(it) }
+          });
+        });
+      });
+      document.getElementById("inspector-tbody").innerHTML = rows.join("");
+      document.getElementById("inspector-json").textContent = JSON.stringify({ resourceType: "Bundle", type: "collection", entry: fhirBundle }, null, 2);
+    }
+
+    function renderAll() { renderTabs(); renderLeft(); renderRight(); renderPrintAndInspector(); }
+
+    const searchInput = document.getElementById("demo-search");
+    searchInput.addEventListener("focus", () => { if (state.expandedIdx !== -1) { state.expandedIdx = -1; renderRight(); } closePopover(); });
+    searchInput.addEventListener("input", () => { state.query = searchInput.value; renderLeft(); });
+    searchInput.addEventListener("keydown", e => { if (e.key === "Enter" && state.query.trim()) addConcept({ id: "FREE_TEXT", pt: state.query.trim() }, true); });
+    document.getElementById("demo-search-clear").addEventListener("click", () => { state.query = ""; searchInput.value = ""; searchInput.focus(); renderLeft(); });
+    document.getElementById("demo-escape-btn").addEventListener("click", () => { if (state.query.trim()) addConcept({ id: "FREE_TEXT", pt: state.query.trim() }, true); });
+    document.getElementById("demo-clear-tab").addEventListener("click", () => { state.committed[state.activeKey] = []; state.expandedIdx = -1; closePopover(); renderAll(); });
+    document.getElementById("demo-next-tab").addEventListener("click", () => {
+      state.activeKey = SECTIONS[(SECTIONS.findIndex(s => s.key === state.activeKey) + 1) % SECTIONS.length].key;
+      state.expandedIdx = -1; closePopover(); renderAll();
+    });
+
+    const modeSeg = document.getElementById("demo-mode-seg");
+    modeSeg.querySelectorAll("button").forEach((btn, idx) => btn.addEventListener("click", () => {
+      state.mode = btn.getAttribute("data-mode");
+      modeSeg.setAttribute("data-index", String(idx));
+      modeSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      state.expandedIdx = -1; closePopover(); renderRight();
+    }));
+
+    document.getElementById("inspector-toggle").addEventListener("click", () => {
+      state.inspectorOpen = !state.inspectorOpen;
+      document.getElementById("inspector-body").classList.toggle("open", state.inspectorOpen);
+      document.getElementById("inspector-toggle").setAttribute("aria-expanded", String(state.inspectorOpen));
+      document.getElementById("inspector-pill").textContent = state.inspectorOpen ? "Expanded" : "Collapsed";
+      document.getElementById("inspector-chevron").style.transform = state.inspectorOpen ? "rotate(90deg)" : "rotate(0deg)";
+    });
+    const inspSeg = document.getElementById("inspector-view-seg");
+    inspSeg.querySelectorAll("button").forEach((btn, idx) => btn.addEventListener("click", () => {
+      state.inspectorView = btn.getAttribute("data-view");
+      inspSeg.setAttribute("data-index", String(idx));
+      inspSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      document.getElementById("inspector-table-wrap").style.display = state.inspectorView === "TABLE" ? "block" : "none";
+      document.getElementById("inspector-json").style.display = state.inspectorView === "JSON" ? "block" : "none";
+    }));
+
+    document.getElementById("open-print-modal").addEventListener("click", () => { renderPrintAndInspector(); document.getElementById("print-modal").classList.add("open"); });
+    document.getElementById("close-print-modal").addEventListener("click", () => document.getElementById("print-modal").classList.remove("open"));
+    document.getElementById("trigger-print").addEventListener("click", () => window.print());
+
+    document.addEventListener("click", e => {
+      const pop = document.getElementById("slot-popover");
+      if (state.popover && !pop.contains(e.target) && !e.target.closest("[data-tok-idx]")) closePopover();
+      if (state.expandedIdx !== -1 && !e.target.closest("#demo-added-list")) { state.expandedIdx = -1; renderRight(); }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closePopover();
+        document.getElementById("print-modal").classList.remove("open");
+        if (state.expandedIdx !== -1) { state.expandedIdx = -1; renderRight(); }
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

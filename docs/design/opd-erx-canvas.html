@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinioo — Right-Pane Accordion Elaboration Canvas (v12)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html[data-theme="light"] {
+      color-scheme: light;
+      --background: #f8fafc !important;
+      --foreground: #0f172a !important;
+      --card: #ffffff !important;
+      --content: #f1f5f9 !important;
+      --border: #e2e8f0 !important;
+      --primary: #0f766e !important;
+      --primary-foreground: #ffffff !important;
+      --muted-foreground: #64748b !important;
+      --accent: #f1f5f9 !important;
+      --placeholder: #94a3b8 !important;
+      --success: #059669 !important;
+      --warning: #d97706 !important;
+      --error: #dc2626 !important;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #0b0f14 !important;
+      --foreground: #f1f5f9 !important;
+      --card: #111822 !important;
+      --content: #1a2330 !important;
+      --border: #263244 !important;
+      --primary: #14b8a6 !important;
+      --primary-foreground: #042f2e !important;
+      --muted-foreground: #94a3b8 !important;
+      --accent: #1e293b !important;
+      --placeholder: #64748b !important;
+      --success: #34d399 !important;
+      --warning: #fbbf24 !important;
+      --error: #f87171 !important;
+    }
+    .slot-token {
+      border-bottom: 1px dashed var(--border);
+      padding: 0 2px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .slot-token:hover {
+      border-bottom-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-sheet, #print-sheet * { visibility: visible; }
+      #print-sheet {
+        position: fixed; inset: 0; margin: 0; padding: 28px 36px;
+        width: 100%; max-width: none; box-shadow: none !important;
+        border: none !important; background: #ffffff !important; color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- CLEAN 2-ROW HEADER (Zero engineering telemetry/timer clutter) -->
+    <header class="space-y-3">
+      <div class="flex items-center justify-between gap-4">
+        <h1 class="text-xl font-semibold tracking-tight text-[var(--foreground)]">Clinioo</h1>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-btn" title="Switch to Dark Mode" aria-label="Toggle Light/Dark Mode" class="w-8 h-8 flex items-center justify-center rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+            <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          </button>
+          <div class="grid grid-cols-2 w-40 p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+            <button data-mode="PLAIN" class="mode-btn py-1 rounded-md font-medium text-center transition-colors">PLAIN</button>
+            <button data-mode="GUIDED" class="mode-btn py-1 rounded-md font-medium text-center transition-colors">GUIDED</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+          <span class="font-medium text-[var(--foreground)]">Tan</span>
+          <span class="text-[var(--muted-foreground)]">·</span>
+          <span class="text-[var(--muted-foreground)]">35 yrs, Male</span>
+          <span class="text-[var(--muted-foreground)]">·</span>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">PT-20260728-4907</span>
+        </div>
+        <button id="open-preview-btn" class="w-40 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium text-center hover:opacity-90 transition-opacity">
+          Print &amp; Preview
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CLINICAL WORKSPACE -->
+    <main class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-visible shadow-xs">
+
+      <!-- 5 Section Tabs -->
+      <nav id="section-tabs" class="px-4 pt-2 flex items-center gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--border)]" role="tablist"></nav>
+
+      <!-- Split Pane: Left = Pure Search (Never Blocked) | Right = Numbered List + Single-Open Elaborate Accordion -->
+      <div class="grid grid-cols-1 md:grid-cols-12 min-h-[440px]">
+
+        <!-- LEFT PANE: 100% Pure, Uninterrupted Search & Quick-Add -->
+        <div class="md:col-span-5 p-5 md:border-r border-[var(--border)] flex flex-col gap-2.5">
+
+          <!-- Sub-filters (Medical History & On Examination only) -->
+          <div id="sub-filters" class="hidden flex flex-wrap gap-1"></div>
+
+          <!-- Search Input -->
+          <div class="flex items-center gap-2">
+            <div class="flex-1 flex items-center rounded-lg border border-[var(--border)] focus-within:border-[var(--primary)] bg-[var(--background)] px-3 py-2.5 transition-colors">
+              <svg class="w-4 h-4 text-[var(--muted-foreground)] shrink-0 mr-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+              <input
+                id="search-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Search complaint..."
+                class="w-full bg-transparent text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none"
+              />
+              <button id="clear-btn" class="hidden text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] ml-1.5">×</button>
+            </div>
+          </div>
+
+          <!-- Dropdown Results (No Finding/Disorder jargon) -->
+          <div id="results-box" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+            <ul id="results-list" class="divide-y divide-[var(--border)]" role="listbox"></ul>
+            <button id="escape-btn" class="w-full text-left px-3.5 py-2.5 bg-[var(--content)]/60 border-t border-[var(--border)] hover:bg-[var(--accent)] text-xs text-[var(--muted-foreground)] flex items-center justify-between">
+              <span>Add <strong id="escape-text" class="text-[var(--foreground)]"></strong> as free text</span>
+              <span>↵</span>
+            </button>
+          </div>
+
+          <!-- Empty State: ONLY Suggested + Frequent -->
+          <div id="empty-chips-box" class="flex flex-col gap-3">
+            <div id="cooccur-section" class="hidden space-y-2">
+              <div id="cooccur-title" class="text-xs font-medium text-[var(--muted-foreground)]">Suggested</div>
+              <div id="cooccur-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">Frequent</div>
+              <div id="frequent-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANE: Numbered Sentences + Single-Open [Elaborate] / [Hide] Accordion -->
+        <div class="md:col-span-7 p-5 flex flex-col justify-between gap-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="right-list-title" class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Chief Complaints</span>
+              <button id="clear-tab-btn" class="hidden text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">Clear</button>
+            </div>
+
+            <!-- Numbered List with Right-Side Accordion -->
+            <div id="added-list" class="divide-y divide-[var(--border)]"></div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border)] flex items-center justify-end">
+            <button id="next-section-btn" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium text-[var(--foreground)] transition-colors">
+              Next: Medical History →
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- HIDDEN SECTION: PoC Inspector, Telemetry & SNOMED CT Graph (Collapsed by default) -->
+    <section class="rounded-xl border border-[var(--border)] bg-[var(--card)]/60 overflow-hidden">
+      <button id="hidden-drawer-toggle" class="w-full px-4 py-2.5 flex items-center justify-between text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+        <span id="hidden-drawer-label">▸ PoC Inspector &amp; SNOMED CT Graph (hidden from clinician)</span>
+        <span class="font-mono text-[var(--muted-foreground)]" id="hidden-drawer-pill">Collapsed</span>
+      </button>
+
+      <div id="hidden-drawer-body" class="hidden border-t border-[var(--border)] p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)] text-xs">
+          <div class="flex flex-wrap items-center gap-3 font-mono text-[var(--muted-foreground)]">
+            <span>Server: <strong class="text-[var(--foreground)]">1.5 ms</strong></span>
+            <span>·</span>
+            <span>Session: <strong class="text-[var(--foreground)]" id="dev-timer">00:00</strong></span>
+            <span>·</span>
+            <span id="dev-coding-rate">Coded: 100%</span>
+          </div>
+          <div class="flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <button data-code-view="TABLE" class="code-view-btn px-2.5 py-1 rounded-md font-medium">Table</button>
+            <button data-code-view="JSON" class="code-view-btn px-2.5 py-1 rounded-md font-medium">JSON</button>
+          </div>
+        </div>
+        <div id="dev-table-wrap" class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <tr>
+                <th class="py-2 pr-4 font-medium">Section</th>
+                <th class="py-2 pr-4 font-medium">Prescription Line</th>
+                <th class="py-2 pr-4 font-medium">Primary SCTID</th>
+                <th class="py-2 font-medium">Root &amp; Slots</th>
+              </tr>
+            </thead>
+            <tbody id="settled-codes-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+        <div id="dev-json-wrap" class="hidden">
+          <pre id="inspector-content" class="p-3 rounded-lg bg-[var(--content)] text-xs font-mono overflow-x-auto"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- A4 Print & Preview Modal -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div class="sticky top-0 z-10 bg-[var(--card)] border-b border-[var(--border)] px-6 py-2.5 flex items-center justify-between text-xs">
+      <button id="close-preview-btn" class="px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--content)] font-medium">← Continue Editing</button>
+      <button id="print-now-btn" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Print / Save PDF</button>
+    </div>
+    <div class="py-6 px-3 flex justify-center">
+      <article id="print-sheet" class="w-full max-w-[794px] min-h-[880px] bg-white text-slate-900 rounded-md shadow-xl border border-slate-200 p-10 space-y-5">
+        <div class="pb-3 border-b border-slate-300 flex items-center justify-between gap-4">
+          <div class="text-xs sm:text-sm space-y-0.5">
+            <div class="flex flex-wrap items-center gap-x-3">
+              <strong class="font-bold">Tan</strong><span>35 Y, MALE</span><span>Date: 06 Dec 2026</span>
+            </div>
+            <div class="text-xs text-slate-500 font-mono">ID: PT-20260728-4907</div>
+          </div>
+          <svg width="120" height="28" viewBox="0 0 120 28"><g fill="#0f172a">
+            <rect x="2" y="2" width="3" height="20"/><rect x="7" y="2" width="1.5" height="20"/><rect x="11" y="2" width="2.5" height="20"/>
+            <rect x="17" y="2" width="3" height="20"/><rect x="23" y="2" width="1.5" height="20"/><rect x="28" y="2" width="2" height="20"/>
+            <rect x="33" y="2" width="3" height="20"/><rect x="39" y="2" width="1.5" height="20"/><rect x="44" y="2" width="2.5" height="20"/>
+            <rect x="50" y="2" width="3" height="20"/><rect x="56" y="2" width="1" height="20"/><rect x="61" y="2" width="2.5" height="20"/>
+            <rect x="67" y="2" width="3" height="20"/><rect x="73" y="2" width="1.5" height="20"/><rect x="78" y="2" width="2" height="20"/>
+            <rect x="83" y="2" width="3" height="20"/><rect x="89" y="2" width="1.5" height="20"/><rect x="94" y="2" width="2.5" height="20"/>
+            <rect x="100" y="2" width="3" height="20"/><rect x="106" y="2" width="1.5" height="20"/><rect x="111" y="2" width="2.5" height="20"/>
+          </g></svg>
+        </div>
+        <div class="grid grid-cols-12 gap-6 min-h-[680px]">
+          <div id="print-left-col" class="col-span-5 pr-5 border-r border-slate-300 space-y-4 text-xs leading-relaxed"></div>
+          <div class="col-span-7 space-y-4 text-xs"><div class="text-lg font-serif font-bold">Rx</div></div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Anchored Single-Slot Micro-Popover (Zero Layout Shift) -->
+  <div id="slot-popover" class="hidden fixed z-50 min-w-[230px] max-w-[340px] p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl space-y-2.5"></div>
+
+  <script>
+    const DURATION_UNITS = ["Hours", "Days", "Weeks", "Months", "Year"];
+    const ONSET_OPTS = ["Acute", "Sub-acute", "Insidious"];
+    const SEVERITY_OPTS = ["Mild", "Moderate", "Severe"];
+
+    const GUIDED_TEMPLATES = {
+      "279039007": {
+        rootLabel: "Low back pain", siteLabel: "Radiation", sitePrep: "radiating to",
+        sites: ["left lower limb", "right lower limb", "bilateral lower limbs", "localized lumbar"],
+        causeLabel: "Course", causes: ["radiating / radicular", "mechanical", "claudication"],
+        hasBuiltInLaterality: true,
+        promotions: [{ site: "localized lumbar", cause: "mechanical", id: "279040009", label: "Mechanical low back pain" }],
+        dxSuggestions: ["2415007"], invSuggestions: ["241648005"]
+      },
+      "232209000": {
+        rootLabel: "Nasal obstruction", siteLabel: "Body Site", sitePrep: "in",
+        sites: ["nose", "right nostril", "left nostril"],
+        causeLabel: "Cause", causePrep: "due to", causes: ["foreign body", "nasal congestion", "polyp"],
+        hasBuiltInLaterality: false, lateralities: ["Left", "Right", "Bilateral"],
+        promotions: [
+          { site: null, cause: "foreign body", id: "74699008", label: "Foreign body in nose" },
+          { site: null, cause: "polyp", id: "736500007", label: "Polyp of nasal cavity" }
+        ]
+      },
+      "25064002": {
+        rootLabel: "Headache", siteLabel: "Pattern", sitePrep: "—",
+        sites: ["unilateral", "intermittent", "sinus", "generalized"],
+        causeLabel: "Quality", causePrep: "", causes: ["throbbing", "band-like tension", "mixed type"],
+        hasBuiltInLaterality: false, lateralities: ["Left", "Right", "Bilateral"],
+        promotions: [], dxSuggestions: ["37796009", "398057008"], invSuggestions: ["241601008"]
+      },
+      "386661006": {
+        rootLabel: "Fever", siteLabel: "Pattern", sitePrep: "—",
+        sites: ["high-grade", "low-grade", "intermittent", "continuous"],
+        causeLabel: "Associated", causePrep: "", causes: ["with chills & rigors", "evening rise"],
+        hasBuiltInLaterality: true,
+        promotions: [], dxSuggestions: ["38362002"], invSuggestions: ["26604007"]
+      },
+      "18165001": {
+        rootLabel: "Jaundice", siteLabel: "Grade", sitePrep: "—",
+        sites: ["absent (0)", "doubtful (+/-)", "mild (+)", "moderate (++)", "severe (+++)"],
+        causeLabel: null, causes: [], hasBuiltInLaterality: true, promotions: []
+      }
+    };
+
+    const SECTIONS = [
+      { key: "CHIEF_COMPLAINT", label: "C/C List", title: "Chief Complaints", placeholder: "Search chief complaint...", actionWord: "Elaborate", frequentIds: ["386661006", "279039007", "25064002", "232209000", "62315008"] },
+      { key: "MEDICAL_HISTORY", label: "Medical History", title: "Medical History", placeholder: "Search history, allergy, surgery...", actionWord: "Specify", subFilters: ["All", "Chronic", "Surgical", "Allergy", "Family", "Social"], frequentIds: ["38341003", "73211009", "275526006"] },
+      { key: "ON_EXAMINATION", label: "On Examination", title: "On Examination", placeholder: "Search clinical sign...", actionWord: "Specify", subFilters: ["All O/E", "General", "CVS", "Respiratory", "Abdominal", "Neuro", "Locomotor", "Urogenital"], frequentIds: ["18165001", "267029006", "56018004"] },
+      { key: "INVESTIGATION", label: "Investigation", title: "Investigations", placeholder: "Search investigation...", actionWord: "Notes", frequentIds: ["26604007", "241648005", "399208008"] },
+      { key: "DIAGNOSIS", label: "Diagnosis", title: "Diagnosis", placeholder: "Search diagnosis...", actionWord: "Specify", frequentIds: ["2415007", "37796009", "233604007"] }
+    ];
+
+    const CONCEPTS = [
+      { id: "279039007", pt: "Low back pain", syns: ["LBP", "backache"], guided: true },
+      { id: "232209000", pt: "Nasal obstruction", syns: ["obstruction", "blocked nose"], guided: true },
+      { id: "25064002", pt: "Headache", syns: ["head pain"], guided: true },
+      { id: "386661006", pt: "Fever", syns: ["pyrexia"], fuzzy: ["fevr"], guided: true },
+      { id: "62315008", pt: "Diarrhea", syns: ["loose motion"] },
+      { id: "38341003", pt: "Hypertension", syns: ["HTN", "K/C/O HTN"] },
+      { id: "73211009", pt: "Diabetes mellitus", syns: ["DM", "K/C/O DM"] },
+      { id: "275526006", pt: "History of stroke", syns: ["H/O Stroke"] },
+      { id: "18165001", pt: "Jaundice", syns: ["icterus"], guided: true },
+      { id: "267029006", pt: "Pallor", syns: ["anemic"] },
+      { id: "56018004", pt: "Wheezing", syns: ["wheeze", "rhonchi"] },
+      { id: "26604007", pt: "CBC with ESR", syns: ["CBC"] },
+      { id: "241648005", pt: "MRI of lumbar spine", syns: ["MRI L/S spine"] },
+      { id: "241601008", pt: "MRI of head", syns: ["MRI brain"] },
+      { id: "399208008", pt: "Chest X-ray PA view", syns: ["CXR"] },
+      { id: "2415007", pt: "Lumbosacral radiculopathy", syns: ["sciatica"] },
+      { id: "37796009", pt: "Migraine", syns: [] },
+      { id: "398057008", pt: "Tension-type headache", syns: [] },
+      { id: "38362002", pt: "Dengue", syns: [] },
+      { id: "233604007", pt: "Pneumonia", syns: [], phonetic: ["neumonia"], fuzzy: ["nemonia"] }
+    ];
+
+    const state = {
+      activeKey: "CHIEF_COMPLAINT",
+      activeSubFilter: "All",
+      mode: "GUIDED",
+      query: "",
+      results: [],
+      activeIndex: -1,
+      expandedIdx: -1, // Single-open accordion index on active tab (click Elaborate to open full drawer; click underlined word for micro-popover)
+      showMoreInExpanded: false,
+      popover: null, // { idx, field, rect } for zero-layout-shift inline token editing
+      hiddenOpen: false,
+      codeView: "TABLE",
+      seconds: 0,
+      committed: {
+        CHIEF_COMPLAINT: [
+          { rootId: "25064002", rootLabel: "Headache", site: null, cause: null, laterality: null, durVal: "", durUnit: "Days", onset: null, severity: null, remarks: "", codeId: "25064002", codeLabel: "Headache", freeText: false },
+          { rootId: "279039007", rootLabel: "Low back pain", site: "left lower limb", cause: "radiating / radicular", laterality: null, durVal: "3", durUnit: "Days", onset: null, severity: null, remarks: "", codeId: "279039007", codeLabel: "Low back pain", freeText: false }
+        ],
+        MEDICAL_HISTORY: [], ON_EXAMINATION: [], INVESTIGATION: [], DIAGNOSIS: []
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const getSec = () => SECTIONS.find(s => s.key === state.activeKey);
+
+    setInterval(() => {
+      state.seconds++;
+      const m = String(Math.floor(state.seconds / 60)).padStart(2, "0");
+      const s = String(state.seconds % 60).padStart(2, "0");
+      $("dev-timer").textContent = `${m}:${s}`;
+    }, 1000);
+
+    function resolvePromotion(rootId, site, cause) {
+      const tpl = GUIDED_TEMPLATES[rootId];
+      if (!tpl) return null;
+      for (const p of tpl.promotions) if (p.site && p.cause && p.site === site && p.cause === cause) return p;
+      for (const p of tpl.promotions) if ((p.site && !p.cause && p.site === site) || (!p.site && p.cause && p.cause === cause)) return p;
+      return null;
+    }
+
+    function formatDuration(val, unit) {
+      const n = String(val || "").trim();
+      if (!n || n === "0") return "";
+      const u = (n === "1" && unit.endsWith("s")) ? unit.slice(0, -1).toLowerCase() : unit.toLowerCase();
+      return `${n} ${u}`;
+    }
+
+    function buildPlainSentence(item) {
+      if (item.freeText) return item.rootLabel;
+      const tpl = GUIDED_TEMPLATES[item.rootId];
+      const parts = [];
+      if (tpl && !tpl.hasBuiltInLaterality && item.laterality) parts.push(item.laterality);
+      parts.push(parts.length ? item.rootLabel.charAt(0).toLowerCase() + item.rootLabel.slice(1) : item.rootLabel);
+      if (tpl && item.site) {
+        const prep = item.site === "localized lumbar" ? "—" : (tpl.sitePrep || "");
+        if (prep) parts.push(prep);
+        parts.push(item.site);
+      }
+      if (tpl && item.cause) {
+        const prep = tpl.causePrep !== undefined ? tpl.causePrep : "";
+        parts.push(prep ? `${prep} ${item.cause}` : `· ${item.cause}`);
+      }
+      if (item.onset) parts.push(`(${item.onset.toLowerCase()})`);
+      if (item.severity) parts.push(`· ${item.severity.toLowerCase()}`);
+      const dur = formatDuration(item.durVal, item.durUnit);
+      if (dur) parts.push(`for ${dur}`);
+      if (item.remarks && item.remarks.trim()) parts.push(`— ${item.remarks.trim()}`);
+      return parts.join(" ");
+    }
+
+    function renderSentenceHtml(item, idx, isExpanded) {
+      if (item.freeText) return `<span class="text-sm text-[var(--foreground)]">${item.rootLabel}</span>`;
+      const tpl = GUIDED_TEMPLATES[item.rootId];
+      const tok = (field, text) => {
+        if (isExpanded) return `<span class="font-medium text-[var(--primary)]">${text}</span>`;
+        const isPop = state.popover && state.popover.idx === idx && state.popover.field === field;
+        const cls = isPop
+          ? "slot-token border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)] font-medium"
+          : "slot-token";
+        return `<span data-edit-slot="${idx}:${field}" class="${cls}" title="Click to edit ${field}">${text}</span>`;
+      };
+      const parts = [];
+      if (tpl && !tpl.hasBuiltInLaterality && item.laterality) parts.push(tok("laterality", item.laterality));
+      const rootText = parts.length ? item.rootLabel.charAt(0).toLowerCase() + item.rootLabel.slice(1) : item.rootLabel;
+      parts.push(`<span class="font-medium text-[var(--foreground)]">${rootText}</span>`);
+      if (tpl && item.site) {
+        const prep = item.site === "localized lumbar" ? "—" : (tpl.sitePrep || "");
+        if (prep) parts.push(`<span class="text-[var(--muted-foreground)]">${prep}</span>`);
+        parts.push(tok("site", item.site));
+      }
+      if (tpl && item.cause) {
+        const prep = tpl.causePrep !== undefined ? tpl.causePrep : "";
+        parts.push(`<span class="text-[var(--muted-foreground)]">${prep || "·"}</span>`);
+        parts.push(tok("cause", item.cause));
+      }
+      if (item.onset) parts.push(tok("onset", `(${item.onset.toLowerCase()})`));
+      if (item.severity) {
+        parts.push(`<span class="text-[var(--muted-foreground)]">·</span>`);
+        parts.push(tok("severity", item.severity.toLowerCase()));
+      }
+      const dur = formatDuration(item.durVal, item.durUnit);
+      if (dur) {
+        parts.push(`<span class="text-[var(--muted-foreground)]">for</span>`);
+        parts.push(tok("duration", dur));
+      }
+      if (item.remarks && item.remarks.trim()) {
+        parts.push(`<span class="text-[var(--muted-foreground)]">—</span>`);
+        parts.push(tok("remarks", item.remarks.trim()));
+      }
+      return `<span class="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-0.5">${parts.join("")}</span>`;
+    }
+
+    function closeSlotPopover() {
+      if (!state.popover) return;
+      state.popover = null;
+      $("slot-popover").classList.add("hidden");
+      renderAll();
+    }
+
+    function openSlotPopover(idx, field, anchorEl) {
+      const rect = anchorEl.getBoundingClientRect();
+      state.popover = { idx, field, rect };
+      renderAll();
+      renderSlotPopover();
+    }
+
+    function renderSlotPopover() {
+      const pop = $("slot-popover");
+      if (!state.popover) { pop.classList.add("hidden"); return; }
+      const { idx, field, rect } = state.popover;
+      const item = state.committed[state.activeKey][idx];
+      if (!item) { closeSlotPopover(); return; }
+      const tpl = GUIDED_TEMPLATES[item.rootId];
+
+      let label = field;
+      let body = "";
+      if (field === "site" && tpl?.sites?.length) {
+        label = tpl.siteLabel || "Site";
+        body = `<div class="flex flex-wrap gap-1.5">${tpl.sites.map(o => `<button data-pop-pick="${idx}:site:${o}" class="text-xs px-2.5 py-1 rounded-md border transition-colors ${item.site === o ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--content)]/40 text-[var(--foreground)] hover:border-[var(--primary)]/60"}">${o}</button>`).join("")}</div>`;
+      } else if (field === "cause" && tpl?.causes?.length) {
+        label = tpl.causeLabel || "Character";
+        body = `<div class="flex flex-wrap gap-1.5">${tpl.causes.map(o => `<button data-pop-pick="${idx}:cause:${o}" class="text-xs px-2.5 py-1 rounded-md border transition-colors ${item.cause === o ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--content)]/40 text-[var(--foreground)] hover:border-[var(--primary)]/60"}">${o}</button>`).join("")}</div>`;
+      } else if (field === "laterality" && tpl?.lateralities?.length) {
+        label = "Side";
+        body = `<div class="flex flex-wrap gap-1.5">${tpl.lateralities.map(o => `<button data-pop-pick="${idx}:laterality:${o}" class="text-xs px-2.5 py-1 rounded-md border transition-colors ${item.laterality === o ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--content)]/40 text-[var(--foreground)] hover:border-[var(--primary)]/60"}">${o}</button>`).join("")}</div>`;
+      } else if (field === "onset") {
+        label = "Onset";
+        body = `<div class="flex flex-wrap gap-1.5">${ONSET_OPTS.map(o => `<button data-pop-pick="${idx}:onset:${o}" class="text-xs px-2.5 py-1 rounded-md border transition-colors ${item.onset === o ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--content)]/40 text-[var(--foreground)] hover:border-[var(--primary)]/60"}">${o}</button>`).join("")}</div>`;
+      } else if (field === "severity") {
+        label = "Severity";
+        body = `<div class="flex flex-wrap gap-1.5">${SEVERITY_OPTS.map(o => `<button data-pop-pick="${idx}:severity:${o}" class="text-xs px-2.5 py-1 rounded-md border transition-colors ${item.severity === o ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--content)]/40 text-[var(--foreground)] hover:border-[var(--primary)]/60"}">${o}</button>`).join("")}</div>`;
+      } else if (field === "duration") {
+        label = "Duration";
+        body = `
+          <div class="space-y-2">
+            <div class="flex items-center gap-1.5">
+              <input id="pop-dur-input" type="number" min="0" placeholder="0" value="${item.durVal || ""}" class="w-16 px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-center focus:outline-none focus:border-[var(--primary)]" />
+              <div class="flex flex-wrap gap-1">
+                ${DURATION_UNITS.map(u => `<button data-pop-dur-unit="${idx}:${u}" class="text-xs px-2 py-1 rounded-md border transition-colors ${item.durUnit === u ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--content)]/40 text-[var(--foreground)] hover:border-[var(--primary)]/60"}">${u}</button>`).join("")}
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button id="pop-done-btn" class="text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Done</button>
+            </div>
+          </div>
+        `;
+      } else if (field === "remarks") {
+        label = "Remarks";
+        body = `
+          <div class="flex items-center gap-1.5">
+            <input id="pop-remarks-input" type="text" placeholder="Add any remarks..." value="${(item.remarks || "").replace(/"/g, '&quot;')}" class="flex-1 px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="pop-done-btn" class="text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Done</button>
+          </div>
+        `;
+      } else {
+        closeSlotPopover();
+        return;
+      }
+
+      pop.innerHTML = `
+        <div class="flex items-center justify-between gap-4 pb-1.5 border-b border-[var(--border)]">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">${label}</span>
+          <button data-pop-clear="${idx}:${field}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">Clear</button>
+        </div>
+        ${body}
+      `;
+      pop.classList.remove("hidden");
+
+      // Position directly under clicked word, clamped inside viewport
+      const popRect = pop.getBoundingClientRect();
+      let left = rect.left;
+      let top = rect.bottom + 6;
+      if (left + popRect.width > window.innerWidth - 12) left = Math.max(12, window.innerWidth - popRect.width - 12);
+      if (top + popRect.height > window.innerHeight - 12) top = Math.max(12, rect.top - popRect.height - 6);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+
+      const focusEl = $("pop-dur-input") || $("pop-remarks-input");
+      if (focusEl) { focusEl.focus(); focusEl.select(); }
+    }
+
+    function renderAccordionHtml(item, idx) {
+      const tpl = GUIDED_TEMPLATES[item.rootId];
+      const chipRow = (label, field, opts) => `
+        <div class="grid grid-cols-12 items-start gap-2 py-1.5">
+          <span class="col-span-3 text-xs text-[var(--muted-foreground)] pt-1">${label}</span>
+          <div class="col-span-9 flex flex-wrap gap-1.5">
+            ${opts.map(o => {
+              const active = item[field] === o;
+              return `<button data-slot="${idx}:${field}:${o}" class="text-xs px-2.5 py-1 rounded-md border transition-colors ${
+                active ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]/60"
+              }">${o}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      let rows = "";
+      if (tpl) {
+        if (tpl.sites?.length) rows += chipRow(tpl.siteLabel, "site", tpl.sites);
+        if (tpl.causes?.length) rows += chipRow(tpl.causeLabel, "cause", tpl.causes);
+        if (!tpl.hasBuiltInLaterality && tpl.lateralities) rows += chipRow("Side", "laterality", tpl.lateralities);
+      }
+
+      // BetterHealth-style Duration row: [ number ] [ Hours | Days | Weeks | Months | Year ]
+      if (state.activeKey === "CHIEF_COMPLAINT" || state.activeKey === "MEDICAL_HISTORY") {
+        rows += `
+          <div class="grid grid-cols-12 items-center gap-2 py-1.5">
+            <span class="col-span-3 text-xs text-[var(--muted-foreground)]">Duration</span>
+            <div class="col-span-9 flex flex-wrap items-center gap-1.5">
+              <input data-dur-input="${idx}" type="number" min="0" placeholder="0" value="${item.durVal || ""}" class="w-14 px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] text-center focus:outline-none focus:border-[var(--primary)]" />
+              ${DURATION_UNITS.map(u => `<button data-dur-unit="${idx}:${u}" class="text-xs px-2.5 py-1 rounded-md border transition-colors ${
+                item.durUnit === u ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)] font-medium" : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]/60"
+              }">${u}</button>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // 2-Tier Progressive Disclosure (+ More -> Onset, Severity, Remarks)
+      if (state.showMoreInExpanded) {
+        rows += chipRow("Onset", "onset", ONSET_OPTS);
+        rows += chipRow("Severity", "severity", SEVERITY_OPTS);
+        rows += `
+          <div class="grid grid-cols-12 items-center gap-2 py-1.5">
+            <span class="col-span-3 text-xs text-[var(--muted-foreground)]">Remarks</span>
+            <div class="col-span-9">
+              <input data-remarks="${idx}" type="text" placeholder="Add any remarks..." value="${(item.remarks || "").replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] focus:outline-none focus:border-[var(--primary)]" />
+            </div>
+          </div>
+        `;
+      } else {
+        rows += `
+          <div class="pt-1">
+            <button id="toggle-more-btn" class="text-xs text-[var(--primary)] hover:underline">+ More (Onset, Severity, Remarks)</button>
+          </div>
+        `;
+      }
+
+      const promoted = item.codeId && item.codeId !== item.rootId;
+      const promoLine = promoted
+        ? `<div class="pt-2 mt-1 border-t border-[var(--border)] text-xs text-[var(--success)] font-medium">✓ Matched: ${item.codeLabel}</div>`
+        : "";
+
+      return `
+        <div class="mt-2.5 p-3 rounded-lg bg-[var(--content)]/60 border border-[var(--border)] divide-y divide-[var(--border)]/50">
+          ${rows}
+          ${promoLine}
+        </div>
+      `;
+    }
+
+    function renderHiddenInspector() {
+      const all = [];
+      for (const s of SECTIONS) for (const item of state.committed[s.key]) all.push({ s, item });
+      const coded = all.filter(x => !x.item.freeText).length;
+      $("dev-coding-rate").textContent = all.length ? `Coded: ${Math.round(coded * 100 / all.length)}% (${coded}/${all.length})` : "0 items";
+      $("hidden-drawer-pill").textContent = state.hiddenOpen ? "Expanded" : `${coded} coded · Collapsed`;
+
+      document.querySelectorAll(".code-view-btn").forEach(b => {
+        const active = b.dataset.codeView === state.codeView;
+        b.className = `code-view-btn px-2.5 py-1 rounded-md font-medium ${active ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      });
+      $("dev-table-wrap").classList.toggle("hidden", state.codeView !== "TABLE");
+      $("dev-json-wrap").classList.toggle("hidden", state.codeView !== "JSON");
+
+      $("settled-codes-body").innerHTML = all.map(({ s, item }) => `
+        <tr>
+          <td class="py-2 pr-4 text-[var(--muted-foreground)]">${s.label}</td>
+          <td class="py-2 pr-4">${buildPlainSentence(item)}</td>
+          <td class="py-2 pr-4 font-mono font-semibold">${item.codeId || "free text"}</td>
+          <td class="py-2 font-mono text-[var(--muted-foreground)]">${[item.rootId, item.site, item.cause, formatDuration(item.durVal, item.durUnit)].filter(Boolean).join(" · ")}</td>
+        </tr>
+      `).join("");
+      $("inspector-content").textContent = JSON.stringify(state.committed, null, 2);
+    }
+
+    function renderAll() {
+      const sec = getSec();
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        const active = b.dataset.mode === state.mode;
+        b.className = `mode-btn py-1 rounded-md font-medium text-center transition-colors ${active ? "bg-[var(--card)] text-[var(--foreground)] shadow-xs" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
+      });
+
+      $("section-tabs").innerHTML = SECTIONS.map(s => {
+        const active = s.key === state.activeKey;
+        const cnt = state.committed[s.key].length;
+        return `<button data-tab="${s.key}" class="px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${active ? "border-[var(--primary)] text-[var(--foreground)]" : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+          <span>${s.label}</span>${cnt ? `<span class="text-xs px-1.5 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] font-mono">${cnt}</span>` : ""}
+        </button>`;
+      }).join("");
+
+      if (sec.subFilters) {
+        $("sub-filters").classList.remove("hidden");
+        $("sub-filters").innerHTML = sec.subFilters.map(f => `<button data-sub="${f}" class="text-xs px-2.5 py-1 rounded-full border transition-colors ${state.activeSubFilter === f ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)] font-medium" : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">${f}</button>`).join("");
+      } else {
+        $("sub-filters").classList.add("hidden");
+      }
+
+      $("search-input").placeholder = sec.placeholder;
+      $("clear-btn").classList.toggle("hidden", !state.query);
+      $("right-list-title").textContent = sec.title;
+
+      const curIdx = SECTIONS.findIndex(s => s.key === state.activeKey);
+      const nextSec = SECTIONS[(curIdx + 1) % SECTIONS.length];
+      $("next-section-btn").textContent = curIdx === SECTIONS.length - 1 ? "Done" : `Next: ${nextSec.label} →`;
+
+      // Left pane: NEVER blocked by guided slots!
+      const hasQ = state.query.trim().length > 0;
+      $("results-box").classList.toggle("hidden", !hasQ);
+      $("empty-chips-box").classList.toggle("hidden", hasQ);
+
+      if (hasQ) {
+        $("escape-text").textContent = `"${state.query.trim()}"`;
+        $("results-list").innerHTML = state.results.length
+          ? state.results.map((r, i) => `<li data-res="${i}" class="cursor-pointer px-3.5 py-2.5 flex items-center justify-between gap-2 ${i === state.activeIndex ? "bg-[var(--accent)]" : "hover:bg-[var(--content)]"}">
+              <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-medium">${r.pt}</span>${r.didYouMean ? `<span class="text-xs px-1.5 py-0.5 rounded border border-[var(--warning)]/50 text-[var(--warning)]">Did you mean?</span>` : ""}</div>
+              ${state.mode === "GUIDED" && r.guided ? `<span class="text-xs text-[var(--primary)] font-medium">${sec.actionWord} ›</span>` : ""}
+            </li>`).join("")
+          : `<li class="px-3.5 py-2.5 text-xs text-[var(--muted-foreground)]">No matches — press Enter for free text</li>`;
+      } else {
+        const ccItems = state.committed.CHIEF_COMPLAINT || [];
+        const suggIds = new Set();
+        if (state.activeKey === "DIAGNOSIS") ccItems.forEach(c => (GUIDED_TEMPLATES[c.rootId]?.dxSuggestions || []).forEach(id => suggIds.add(id)));
+        if (state.activeKey === "INVESTIGATION") ccItems.forEach(c => (GUIDED_TEMPLATES[c.rootId]?.invSuggestions || []).forEach(id => suggIds.add(id)));
+        const existing = new Set(state.committed[state.activeKey].map(i => i.rootId || i.codeId));
+        const suggs = [...suggIds].filter(id => !existing.has(id)).map(id => CONCEPTS.find(c => c.id === id)).filter(Boolean);
+        $("cooccur-section").classList.toggle("hidden", suggs.length === 0);
+        if (suggs.length) {
+          $("cooccur-title").textContent = "Suggested from C/C";
+          $("cooccur-chips").innerHTML = suggs.map(c => `<button data-quick="${c.id}" class="text-xs px-2.5 py-1 rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/8 hover:border-[var(--primary)] font-medium">+ ${c.pt}</button>`).join("");
+        }
+        $("frequent-chips").innerHTML = sec.frequentIds.filter(id => !existing.has(id)).map(id => {
+          const c = CONCEPTS.find(x => x.id === id);
+          return c ? `<button data-quick="${c.id}" class="text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]/60 hover:border-[var(--primary)] transition-colors">${c.pt}</button>` : "";
+        }).join("");
+      }
+
+      // Right pane: Numbered rows + Single-Open [Elaborate] / [Hide] Accordion
+      const items = state.committed[state.activeKey];
+      $("clear-tab-btn").classList.toggle("hidden", items.length === 0);
+      $("added-list").innerHTML = items.length
+        ? items.map((item, idx) => {
+            const isExp = state.expandedIdx === idx;
+            return `
+              <div data-row-idx="${idx}" class="py-3 first:pt-1">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                    <span class="mt-0.5 w-5 h-5 rounded text-xs font-mono font-semibold flex items-center justify-center shrink-0 bg-[var(--primary)]/12 text-[var(--primary)]">${idx + 1}</span>
+                    <div class="min-w-0 flex-1">${renderSentenceHtml(item, idx, isExp)}</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${!item.freeText ? `<button data-toggle-exp="${idx}" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium transition-colors">${isExp ? "Hide" : sec.actionWord}</button>` : ""}
+                    <button data-rm="${idx}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1" aria-label="Remove">×</button>
+                  </div>
+                </div>
+                ${isExp ? renderAccordionHtml(item, idx) : ""}
+              </div>
+            `;
+          }).join("")
+        : `<div class="py-12 text-center text-xs text-[var(--muted-foreground)]">No items added yet</div>`;
+
+      renderHiddenInspector();
+    }
+
+    function addConcept(c) {
+      const list = state.committed[state.activeKey];
+      const newIdx = list.length;
+      list.push({
+        rootId: c.id, rootLabel: c.pt, site: null, cause: null, laterality: null,
+        durVal: "", durUnit: "Days", onset: null, severity: null, remarks: "",
+        codeId: c.id, codeLabel: c.pt, freeText: false
+      });
+      // GUIDED mode auto-expands on the RIGHT pane while keeping left search 100% free!
+      state.expandedIdx = (state.mode === "GUIDED" && c.guided) ? newIdx : -1;
+      state.showMoreInExpanded = false;
+      state.query = ""; $("search-input").value = ""; state.results = [];
+      renderAll();
+      $("search-input").focus();
+    }
+
+    $("search-input").addEventListener("input", e => {
+      state.query = e.target.value;
+      if (state.query.trim().length > 0 && state.expandedIdx !== -1) {
+        state.expandedIdx = -1;
+        state.showMoreInExpanded = false;
+      }
+      const q = state.query.trim().toLowerCase();
+      state.results = q ? CONCEPTS.filter(c => c.pt.toLowerCase().includes(q) || (c.syns || []).some(s => s.toLowerCase().includes(q)) || (c.phonetic || []).some(p => p.startsWith(q)) || (c.fuzzy || []).some(f => f === q)).map(c => ({ ...c, didYouMean: (c.fuzzy || []).includes(q) })).slice(0, 6) : [];
+      state.activeIndex = (state.results.length && !state.results[0].didYouMean) ? 0 : -1;
+      renderAll();
+    });
+
+    $("search-input").addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" && state.results.length) { e.preventDefault(); state.activeIndex = (state.activeIndex + 1) % state.results.length; renderAll(); }
+      else if (e.key === "ArrowUp" && state.results.length) { e.preventDefault(); state.activeIndex = state.activeIndex <= 0 ? state.results.length - 1 : state.activeIndex - 1; renderAll(); }
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        if (state.activeIndex >= 0 && state.results[state.activeIndex]) addConcept(state.results[state.activeIndex]);
+        else if (state.query.trim()) {
+          state.committed[state.activeKey].push({ rootId: null, rootLabel: state.query.trim(), codeId: null, freeText: true });
+          state.expandedIdx = -1; state.query = ""; $("search-input").value = ""; state.results = []; renderAll();
+        }
+      } else if (e.key === "Escape") { state.query = ""; $("search-input").value = ""; state.results = []; renderAll(); }
+    });
+
+    // Live inputs inside right-pane accordion (Duration number & Remarks)
+    $("added-list").addEventListener("input", e => {
+      const dur = e.target.closest("[data-dur-input]");
+      if (dur) {
+        const item = state.committed[state.activeKey][Number(dur.dataset.durInput)];
+        item.durVal = dur.value;
+        // Update sentence & inspector without losing focus on the number input
+        renderHiddenInspector();
+        const row = dur.closest(".py-3");
+        if (row) row.querySelector(".min-w-0.flex-1").innerHTML = renderSentenceHtml(item, Number(dur.dataset.durInput), true);
+        return;
+      }
+      const rem = e.target.closest("[data-remarks]");
+      if (rem) {
+        const item = state.committed[state.activeKey][Number(rem.dataset.remarks)];
+        item.remarks = rem.value;
+        renderHiddenInspector();
+        const row = rem.closest(".py-3");
+        if (row) row.querySelector(".min-w-0.flex-1").innerHTML = renderSentenceHtml(item, Number(rem.dataset.remarks), true);
+      }
+    });
+
+    // Live inputs inside anchored single-slot micro-popover
+    $("slot-popover").addEventListener("input", e => {
+      if (!state.popover) return;
+      const item = state.committed[state.activeKey][state.popover.idx];
+      if (!item) return;
+      if (e.target.id === "pop-dur-input") {
+        item.durVal = e.target.value;
+        renderAll();
+      } else if (e.target.id === "pop-remarks-input") {
+        item.remarks = e.target.value;
+        renderAll();
+      }
+    });
+    $("slot-popover").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); closeSlotPopover(); }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (state.popover) { closeSlotPopover(); return; }
+        if (state.expandedIdx !== -1) { state.expandedIdx = -1; state.showMoreInExpanded = false; renderAll(); }
+      }
+    });
+
+    document.addEventListener("click", e => {
+      // Micro-popover actions
+      const pp = e.target.closest("[data-pop-pick]");
+      if (pp) {
+        const [i, field, ...rest] = pp.dataset.popPick.split(":");
+        const val = rest.join(":");
+        const item = state.committed[state.activeKey][Number(i)];
+        item[field] = item[field] === val ? null : val;
+        const p = resolvePromotion(item.rootId, item.site, item.cause);
+        item.codeId = p ? p.id : item.rootId; item.codeLabel = p ? p.label : item.rootLabel;
+        closeSlotPopover(); return;
+      }
+      const pdu = e.target.closest("[data-pop-dur-unit]");
+      if (pdu) {
+        const [i, unit] = pdu.dataset.popDurUnit.split(":");
+        const item = state.committed[state.activeKey][Number(i)];
+        item.durUnit = unit;
+        if (!item.durVal) item.durVal = "1";
+        renderAll(); renderSlotPopover(); return;
+      }
+      const pc = e.target.closest("[data-pop-clear]");
+      if (pc) {
+        const [i, field] = pc.dataset.popClear.split(":");
+        const item = state.committed[state.activeKey][Number(i)];
+        if (field === "duration") { item.durVal = ""; }
+        else if (field === "remarks") { item.remarks = ""; }
+        else { item[field] = null; }
+        const p = resolvePromotion(item.rootId, item.site, item.cause);
+        item.codeId = p ? p.id : item.rootId; item.codeLabel = p ? p.label : item.rootLabel;
+        closeSlotPopover(); return;
+      }
+      if (e.target.id === "pop-done-btn") { closeSlotPopover(); return; }
+
+      // Click underlined part-of-speech word -> close any open accordion and open ONLY that slot's micro-popover
+      const es = e.target.closest("[data-edit-slot]");
+      if (es) {
+        state.expandedIdx = -1;
+        state.showMoreInExpanded = false;
+        const [iStr, field] = es.dataset.editSlot.split(":");
+        const idx = Number(iStr);
+        if (state.popover && state.popover.idx === idx && state.popover.field === field) {
+          closeSlotPopover();
+        } else {
+          openSlotPopover(idx, field, es);
+        }
+        return;
+      }
+
+      // Close popover if clicking outside it
+      if (state.popover && !e.target.closest("#slot-popover")) {
+        state.popover = null;
+        $("slot-popover").classList.add("hidden");
+        renderAll();
+      }
+
+      // Any defocus (click outside the currently expanded row) collapses the Elaborate accordion
+      const clickedRow = e.target.closest("[data-row-idx]");
+      const isInsideExpandedRow = clickedRow && Number(clickedRow.dataset.rowIdx) === state.expandedIdx;
+      const isAddingNew = e.target.closest("[data-res]") || e.target.closest("[data-quick]");
+      const isToggleBtn = e.target.closest("[data-toggle-exp]");
+      if (state.expandedIdx !== -1 && !isInsideExpandedRow && !isAddingNew && !isToggleBtn) {
+        state.expandedIdx = -1;
+        state.showMoreInExpanded = false;
+        renderAll();
+      }
+
+      const m = e.target.closest(".mode-btn"); if (m) { state.mode = m.dataset.mode; renderAll(); return; }
+      const t = e.target.closest("[data-tab]"); if (t) { state.activeKey = t.dataset.tab; state.activeSubFilter = SECTIONS.find(s => s.key === state.activeKey).subFilters?.[0] || "All"; state.expandedIdx = -1; state.showMoreInExpanded = false; renderAll(); return; }
+      const sf = e.target.closest("[data-sub]"); if (sf) { state.activeSubFilter = sf.dataset.sub; renderAll(); return; }
+      const r = e.target.closest("[data-res]"); if (r) { addConcept(state.results[Number(r.dataset.res)]); return; }
+      const q = e.target.closest("[data-quick]"); if (q) { const c = CONCEPTS.find(x => x.id === q.dataset.quick); if (c) addConcept(c); return; }
+      const rm = e.target.closest("[data-rm]"); if (rm) {
+        const i = Number(rm.dataset.rm);
+        state.committed[state.activeKey].splice(i, 1);
+        if (state.expandedIdx === i) state.expandedIdx = -1;
+        else if (state.expandedIdx > i) state.expandedIdx--;
+        renderAll(); return;
+      }
+      const te = e.target.closest("[data-toggle-exp]"); if (te) {
+        const i = Number(te.dataset.toggleExp);
+        state.expandedIdx = state.expandedIdx === i ? -1 : i;
+        state.showMoreInExpanded = false;
+        renderAll(); return;
+      }
+      const sl = e.target.closest("[data-slot]"); if (sl) {
+        const [i, field, ...rest] = sl.dataset.slot.split(":");
+        const val = rest.join(":");
+        const item = state.committed[state.activeKey][Number(i)];
+        item[field] = item[field] === val ? null : val;
+        const p = resolvePromotion(item.rootId, item.site, item.cause);
+        item.codeId = p ? p.id : item.rootId; item.codeLabel = p ? p.label : item.rootLabel;
+        renderAll(); return;
+      }
+      const du = e.target.closest("[data-dur-unit]"); if (du) {
+        const [i, unit] = du.dataset.durUnit.split(":");
+        const item = state.committed[state.activeKey][Number(i)];
+        item.durUnit = unit;
+        if (!item.durVal) item.durVal = "1";
+        renderAll(); return;
+      }
+      if (e.target.id === "toggle-more-btn") { state.showMoreInExpanded = true; renderAll(); return; }
+      const cv = e.target.closest("[data-code-view]"); if (cv) { state.codeView = cv.dataset.codeView; renderHiddenInspector(); return; }
+    });
+
+    $("clear-tab-btn").addEventListener("click", () => { state.committed[state.activeKey] = []; state.expandedIdx = -1; renderAll(); });
+    $("clear-btn").addEventListener("click", () => { state.query = ""; $("search-input").value = ""; state.results = []; renderAll(); });
+    $("escape-btn").addEventListener("click", () => { if (state.query.trim()) { state.committed[state.activeKey].push({ rootId: null, rootLabel: state.query.trim(), codeId: null, freeText: true }); state.query = ""; $("search-input").value = ""; state.results = []; renderAll(); } });
+    $("next-section-btn").addEventListener("click", () => { const i = SECTIONS.findIndex(s => s.key === state.activeKey); state.activeKey = SECTIONS[(i + 1) % SECTIONS.length].key; state.expandedIdx = -1; renderAll(); });
+    $("hidden-drawer-toggle").addEventListener("click", () => {
+      state.hiddenOpen = !state.hiddenOpen;
+      $("hidden-drawer-body").classList.toggle("hidden", !state.hiddenOpen);
+      $("hidden-drawer-label").textContent = `${state.hiddenOpen ? "▾" : "▸"} PoC Inspector & SNOMED CT Graph (hidden from clinician)`;
+      renderHiddenInspector();
+    });
+    $("open-preview-btn").addEventListener("click", () => {
+      const blocks = SECTIONS.map(s => {
+        const items = state.committed[s.key];
+        return items.length ? `<div><h3 class="font-bold text-slate-900 mb-1">${s.title}</h3><ul class="list-disc pl-4 space-y-1">${items.map(i => `<li>${buildPlainSentence(i)}</li>`).join("")}</ul></div>` : "";
+      }).filter(Boolean);
+      $("print-left-col").innerHTML = blocks.join("") || `<p class="text-slate-400 italic">No entries yet.</p>`;
+      $("preview-modal").classList.remove("hidden");
+    });
+    $("close-preview-btn").addEventListener("click", () => $("preview-modal").classList.add("hidden"));
+    $("print-now-btn").addEventListener("click", () => window.print());
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      $("theme-icon-moon").classList.toggle("hidden", isDark);
+      $("theme-icon-sun").classList.toggle("hidden", !isDark);
+      $("theme-toggle-btn").title = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+      try { localStorage.setItem("clinioo_theme", theme); } catch (_) {}
+    }
+    $("theme-toggle-btn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+    try {
+      const saved = localStorage.getItem("clinioo_theme");
+      applyTheme(saved === "dark" ? "dark" : "light");
+    } catch (_) {
+      applyTheme("light");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

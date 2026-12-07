@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinioo — GPU GLSL 3D Optical Fiber Landing</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface: rgba(10, 14, 16, 0.72);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-hi: rgba(74, 222, 128, 0.50);
+      --ink-1: #FFFFFF;
+      --ink-2: rgba(255, 255, 255, 0.74);
+      --ink-3: rgba(255, 255, 255, 0.48);
+      --pill-bg: #FFFFFF;
+      --pill-ink: #040709;
+      --accent: #22C55E;
+      --lime: #BEF264;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #F6F8F7;
+      --surface: rgba(255, 255, 255, 0.80);
+      --border: rgba(15, 23, 42, 0.12);
+      --border-hi: rgba(0, 112, 56, 0.45);
+      --ink-1: #090D10;
+      --ink-2: #334155;
+      --ink-3: #64748B;
+      --pill-bg: #007038;
+      --pill-ink: #FFFFFF;
+      --accent: #007038;
+      --lime: #84CC16;
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink-1);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink-1);
+      overflow-x: hidden;
+      transition: background 240ms ease, color 240ms ease;
+    }
+    button { font-family: inherit; }
+    .mono { font-family: var(--font-mono); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .pressable { transition: transform 80ms ease-out, background 150ms ease, border-color 150ms ease, color 150ms ease; }
+    .pressable:active { transform: scale(0.97); }
+
+    /* Fixed Full-Viewport GPU WebGL Canvas */
+    #gpu-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #gpu-stage canvas { width: 100%; height: 100%; display: block; }
+
+    /* Fluted Glass Refraction Curtain (Activates smoothly in Act 2 Prism Split) */
+    #fluted-curtain {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 50vw;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.045) 0px,
+        rgba(255, 255, 255, 0.0) 6px,
+        rgba(0, 0, 0, 0.18) 12px
+      );
+      backdrop-filter: blur(7px) saturate(145%);
+      -webkit-backdrop-filter: blur(7px) saturate(145%);
+      transition: opacity 220ms ease;
+    }
+
+    /* Ultra-Minimal Sticky Top Nav */
+    .top-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 30;
+      padding: 20px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-1);
+      text-decoration: none;
+    }
+    .brand img { display: block; }
+    html[data-theme="dark"] .brand img { filter: brightness(1.65) saturate(1.25); }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink-1); }
+    @media (max-width: 780px) { .nav-links { display: none; } }
+
+    .nav-pill {
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      color: var(--ink-1);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Scroll Chapters */
+    main { position: relative; z-index: 5; }
+    .act {
+      min-height: 100vh;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 110px 40px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (max-width: 780px) { .act { padding: 96px 22px 64px; } }
+
+    .act-hero { align-items: flex-end; }
+    .hero-block {
+      width: min(540px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 4.5vw, 4rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      color: var(--ink-1);
+    }
+    .hero-p {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--ink-2);
+      max-width: 46ch;
+    }
+    .cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+    .cta-pill-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      border-radius: 99px;
+      border: none;
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cta-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      color: var(--ink-1);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .act-problem {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+    @media (max-width: 860px) { .act-problem { grid-template-columns: 1fr; } }
+    .editorial-h2 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .editorial-p {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--ink-2);
+      max-width: 46ch;
+    }
+    .compare-glass {
+      padding: 24px;
+      border-radius: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .cmp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .cmp-row:first-child { border-top: none; padding-top: 0; }
+    .cmp-bad { color: var(--ink-3); }
+    .cmp-good { color: var(--ink-1); font-weight: 600; }
+
+    .act-beam { align-items: flex-end; }
+    .act-finale { align-items: center; text-align: center; gap: 18px; }
+
+    .live-strip {
+      width: min(740px, 100%);
+      padding: 20px 22px;
+      border-radius: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #041E0E; font-weight: 700; }
+    .tok { border-bottom: 1.5px dashed var(--accent); padding: 0 3px; font-weight: 600; }
+    .node-pills { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); }
+    .node-pill {
+      padding: 5px 10px; border-radius: 8px;
+      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.34);
+      font-size: 0.75rem; color: var(--ink-1);
+    }
+
+    /* Scroll Act Jumper (Bottom-Right) */
+    .act-nav {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 25;
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 99px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+    .act-dot {
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-dot.active { background: var(--pill-bg); color: var(--pill-ink); }
+  </style>
+</head>
+<body>
+
+  <div id="gpu-stage"></div>
+  <div id="fluted-curtain"></div>
+
+  <header class="top-nav">
+    <a href="#act-1" class="brand">
+      <img src="assets/clinioo-logo-mark.png" alt="Clinioo logo" width="24" height="24" />
+      <span>Clinioo</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#act-1" class="active">Overview</a>
+      <a href="#act-2">Workbench</a>
+      <a href="#act-3">Graph Explorer</a>
+      <a href="#act-4">Developers</a>
+    </nav>
+
+    <button type="button" id="theme-btn" class="nav-pill pressable">Light Mode</button>
+  </header>
+
+  <main>
+    <section id="act-1" class="act act-hero">
+      <div class="hero-block">
+        <h1 class="hero-h1" data-decode="The Doctor-Native SNOMED CT Server.">The Doctor-Native SNOMED CT Server.</h1>
+        <p class="hero-p">
+          Built for engineers to ship EHRs clinicians actually love — guided SNOMED attribute slots, South Asian clinical English, and 3-layer per-doctor ranking in under 10 ms.
+        </p>
+        <div class="cta-row">
+          <button type="button" class="cta-pill-primary pressable" onclick="document.getElementById('act-3').scrollIntoView()">
+            <span>Launch Live Workbench</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="cta-pill-secondary pressable" onclick="document.getElementById('act-4').scrollIntoView()">
+            Explore SNOMED Graph
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-2" class="act act-problem">
+      <div>
+        <h2 class="editorial-h2" data-decode="Raw SNOMED CT Is Complex. We Make It Instant.">Raw SNOMED CT Is Complex. We Make It Instant.</h2>
+        <p class="editorial-p">
+          Standard terminology servers dump 193,232 static strings on a doctor in a 3-minute OPD visit. Clinioo resolves natural clinical phrasing into verified SNOMED CT + HL7 FHIR R4 silently.
+        </p>
+      </div>
+
+      <div class="compare-glass">
+        <div class="cmp-row">
+          <div class="cmp-bad"><strong>Raw Snowstorm</strong><br/>Flat FSN dropdowns, zero clinical context</div>
+          <div class="cmp-good"><strong>Clinioo Engine</strong><br/>5-section eRx context + guided SNOMED slots</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-bad">Fails on <code>loose motion</code>, <code>LBP</code>, <code>HTN + DM</code></div>
+          <div class="cmp-good">South Asian clinical English + 1-click macro expansion</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-bad">Static BM25 buries everyday OPD findings</div>
+          <div class="cmp-good">3-layer personalization: Global → Specialty → Doctor</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-3" class="act act-beam">
+      <div class="hero-block" style="width:min(620px, 100%);">
+        <h2 class="editorial-h2" data-decode="One Engine. Endless Clinical Depth.">One Engine. Endless Clinical Depth.</h2>
+        <div class="live-strip">
+          <div class="chip-row">
+            <button type="button" class="chip active pressable" data-sample="lbp">Low back pain</button>
+            <button type="button" class="chip pressable" data-sample="mech">Mechanical LBP (279040009)</button>
+            <button type="button" class="chip pressable" data-sample="loose">loose motion</button>
+            <button type="button" class="chip pressable" data-sample="nasal">Nasal obstruction + pin</button>
+          </div>
+          <div style="font-size:1.0625rem; line-height:1.5;" id="preview-sent">
+            1. Low back pain radiating to <span class="tok">left lower limb</span> · <span class="tok">radiating / radicular</span> for <span class="tok tabular">3 weeks</span>
+          </div>
+          <div class="node-pills mono" id="preview-nodes">
+            <span class="node-pill">Root · 279039007</span>
+            <span class="node-pill">Laterality · 272741003</span>
+            <span class="node-pill">[Dx] 2415007 Radiculopathy</span>
+            <span class="node-pill">[Inv] 241648005 MRI L/S</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-4" class="act act-finale">
+      <h2 class="editorial-h2" style="max-width:18ch;" data-decode="The Future of Clinical Terminology Starts Here.">The Future of Clinical Terminology Starts Here.</h2>
+      <p class="editorial-p" style="max-width:52ch;">
+        Start free and stateless with zero PHI stored, or deploy a dedicated HIPAA-ready OPD terminology server inside your EHR.
+      </p>
+      <div class="cta-row" style="justify-content:center;">
+        <button type="button" class="cta-pill-primary pressable">Launch Live Workbench →</button>
+        <button type="button" class="cta-pill-secondary pressable">Read Developer API</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="act-nav" role="group" aria-label="Jump to motion chapter">
+    <button type="button" class="act-dot active" data-jump="act-1">1 · Fan</button>
+    <button type="button" class="act-dot" data-jump="act-2">2 · Prism</button>
+    <button type="button" class="act-dot" data-jump="act-3">3 · Beam</button>
+    <button type="button" class="act-dot" data-jump="act-4">4 · Twist</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // SINGLE-DRAW-CALL GPU GLSL 3D OPTICAL FIBER ENGINE (120fps ProMotion)
+    // 320 high-res 3D strands × 100 segments = 64,000 line segments in ONE GPU call!
+    // Morphs smoothly in real 3D space across all 4 scroll choreography acts.
+    // =========================================================================
+    const container = document.getElementById('gpu-stage');
+    const curtain = document.getElementById('fluted-curtain');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 11.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+
+    const STRANDS = 320;
+    const SEGS = 96;
+    const vertsPerStrand = SEGS * 2;
+    const totalVerts = STRANDS * vertsPerStrand;
+
+    // Attributes passed once to GPU VRAM (zero per-frame CPU work!)
+    const positions = new Float32Array(totalVerts * 3); // dummy (computed in vertex shader)
+    const aT = new Float32Array(totalVerts);            // 0..1 along strand
+    const aU = new Float32Array(totalVerts);            // -1..+1 strand index
+    const aSeed = new Float32Array(totalVerts * 3);     // (curl, phase, speed)
+
+    let s = 1337;
+    const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+
+    let idx = 0;
+    for (let i = 0; i < STRANDS; i++) {
+      const u = (i / (STRANDS - 1)) * 2.0 - 1.0;
+      const curl = (rnd() - 0.5) * 2.0;
+      const phase = rnd() * Math.PI * 2.0;
+      const speed = 0.35 + rnd() * 0.75;
+
+      for (let j = 0; j < SEGS; j++) {
+        const t0 = j / SEGS;
+        const t1 = (j + 1) / SEGS;
+
+        // Segment start
+        aT[idx] = t0;
+        aU[idx] = u;
+        aSeed[idx * 3 + 0] = curl;
+        aSeed[idx * 3 + 1] = phase;
+        aSeed[idx * 3 + 2] = speed;
+        idx++;
+
+        // Segment end
+        aT[idx] = t1;
+        aU[idx] = u;
+        aSeed[idx * 3 + 0] = curl;
+        aSeed[idx * 3 + 1] = phase;
+        aSeed[idx * 3 + 2] = speed;
+        idx++;
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aT', new THREE.BufferAttribute(aT, 1));
+    geo.setAttribute('aU', new THREE.BufferAttribute(aU, 1));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 3));
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uScroll: { value: 0 },
+      uAspect: { value: window.innerWidth / window.innerHeight },
+      uDark: { value: 1.0 }
+    };
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute float aT;
+        attribute float aU;
+        attribute vec3 aSeed;
+
+        uniform float uTime;
+        uniform float uScroll;
+        uniform float uAspect;
+
+        varying float vT;
+        varying float vU;
+        varying float vSpeed;
+        varying float vPhase;
+        varying float vDepth;
+
+        vec3 cubicBezier(vec3 p0, vec3 p1, vec3 p2, vec3 p3, float t) {
+          float mt = 1.0 - t;
+          return mt*mt*mt*p0 + 3.0*mt*mt*t*p1 + 3.0*mt*t*t*p2 + t*t*t*p3;
+        }
+
+        void main() {
+          float t = aT;
+          float u = aU;
+          float sp = sign(u) * pow(abs(u), 0.76);
+          float curl = aSeed.x;
+          float phase = aSeed.y;
+          float speed = aSeed.z;
+
+          float halfW = 5.4 * uAspect;
+          float halfH = 5.2;
+
+          // Smooth organic GPU wave motion
+          float w1 = sin(uTime * speed * 0.9 + phase + t * 3.8) * 0.34;
+          float w2 = cos(uTime * speed * 0.7 + phase * 1.3 + t * 2.6) * 0.28;
+
+          // ACT 1 (s=0.0): Blazing left optical pinch fanning into 3D space
+          vec3 a0 = vec3(-halfW * 1.05, u * 0.08, u * 0.15);
+          vec3 a1 = vec3(-halfW * 0.45 + curl * 0.4, sp * 1.1 + w1 * 0.5, curl * 1.2);
+          vec3 a2 = vec3( halfW * 0.02 + curl * 0.8, sp * halfH * 1.15 + w2, sin(u * 3.14 + uTime * 0.4) * 1.8);
+          vec3 a3 = vec3( halfW * (0.28 + abs(curl) * 0.35), sp * halfH * 1.55 + w1, curl * 2.4);
+          vec3 pos0 = cubicBezier(a0, a1, a2, a3, t);
+
+          // ACT 2 (s=0.33): Sweeping into vertical fluted prism seam at x = 0
+          vec3 b0 = vec3(-halfW * 1.08, sp * halfH * 0.85, curl * 1.4);
+          vec3 b1 = vec3(-halfW * 0.52, sp * halfH * 0.52 + w1 * 0.6, curl * 0.9);
+          vec3 b2 = vec3(-halfW * 0.08, sp * halfH * 0.68 - w2 * 0.5, u * 0.8);
+          vec3 b3 = vec3( 0.02 + u * 0.14, sp * halfH * 1.25, u * 0.4);
+          vec3 pos1 = cubicBezier(b0, b1, b2, b3, t);
+
+          // ACT 3 (s=0.66): Razor-sharp diagonal laser beam convergence
+          vec3 c0 = vec3(-halfW * 1.12, -halfH * 0.42 + u * 0.05, u * 0.05);
+          vec3 c1 = vec3(-halfW * 0.35, -halfH * 0.12 + u * 0.06, u * 0.08);
+          vec3 c2 = vec3( halfW * 0.35,  halfH * 0.18 + u * 0.06, u * 0.08);
+          vec3 c3 = vec3( halfW * 1.12,  halfH * 0.46 + u * 0.05, u * 0.05);
+          vec3 pos2 = cubicBezier(c0, c1, c2, c3, t);
+
+          // ACT 4 (s=1.0): True 3D rotating hyperbolic ruled-surface twist lattice
+          float twistAng = u * 1.65 + uTime * 0.28;
+          float rx0 = -halfW * 1.08;
+          float rx1 =  halfW * 1.08;
+          vec3 d0 = vec3(rx0, u * halfH * 0.88, sin(twistAng) * 2.2);
+          vec3 d1 = vec3(rx0 * 0.35, u * halfH * 0.22 + w1 * 0.25, cos(twistAng) * 1.6);
+          vec3 d2 = vec3(rx1 * 0.35, -u * halfH * 0.22 - w1 * 0.25, -cos(twistAng) * 1.6);
+          vec3 d3 = vec3(rx1, -u * halfH * 0.88, -sin(twistAng) * 2.2);
+          vec3 pos3 = cubicBezier(d0, d1, d2, d3, t);
+
+          // Smooth GPU interpolation between all 4 acts
+          float segF = uScroll * 3.0;
+          vec3 finalPos;
+          if (segF < 1.0) {
+            finalPos = mix(pos0, pos1, smoothstep(0.0, 1.0, segF));
+          } else if (segF < 2.0) {
+            finalPos = mix(pos1, pos2, smoothstep(0.0, 1.0, segF - 1.0));
+          } else {
+            finalPos = mix(pos2, pos3, smoothstep(0.0, 1.0, segF - 2.0));
+          }
+
+          vec4 mvPosition = modelViewMatrix * vec4(finalPos, 1.0);
+          vT = t;
+          vU = u;
+          vSpeed = speed;
+          vPhase = phase;
+          vDepth = clamp((-mvPosition.z - 6.0) / 14.0, 0.0, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uDark;
+
+        varying float vT;
+        varying float vU;
+        varying float vSpeed;
+        varying float vPhase;
+        varying float vDepth;
+
+        void main() {
+          // Travelling Gaussian optical data pulse along every fiber
+          float pulsePos = fract(uTime * vSpeed * 0.32 + vPhase * 0.15915);
+          float d = abs(vT - pulsePos);
+          float pulse = exp(-d * d * 240.0);
+
+          // Smooth fade at outer ends and outer strands
+          float endFade = smoothstep(0.0, 0.06, vT) * (1.0 - smoothstep(0.72, 1.0, vT) * 0.85);
+          float edgeFade = 1.0 - abs(vU) * 0.45;
+
+          // Palette: White-hot core -> Luminous Botanical Emerald -> Sunlit Lime tip
+          vec3 cCore = vec3(0.95, 1.00, 0.97);
+          vec3 cEm   = vec3(0.16, 0.85, 0.44);
+          vec3 cLime = vec3(0.74, 0.95, 0.39);
+          vec3 col = mix(cCore, cEm, smoothstep(0.0, 0.42, vT));
+          col = mix(col, cLime, smoothstep(0.55, 1.0, vT));
+          col = mix(col, vec3(1.0), pulse * 0.85);
+
+          float alpha = (0.11 + pulse * 0.42) * endFade * edgeFade * (1.0 - vDepth * 0.45);
+          if (uDark < 0.5) {
+            col = mix(vec3(0.0, 0.44, 0.22), vec3(0.10, 0.64, 0.30), vT);
+            alpha *= 1.45;
+          }
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    const mesh = new THREE.LineSegments(geo, material);
+    scene.add(mesh);
+
+    // Smooth Scroll + Pointer Parallax
+    let scrollProg = 0;
+    let smoothScroll = 0;
+    let ptrX = 0, ptrY = 0;
+
+    function updateScroll() {
+      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProg = Math.min(1, Math.max(0, window.scrollY / maxS));
+      const actIdx = Math.min(3, Math.round(scrollProg * 3));
+      document.querySelectorAll('.act-dot').forEach((d, idx) => d.classList.toggle('active', idx === actIdx));
+      const prismWeight = Math.max(0, 1 - Math.abs(scrollProg - 0.33) * 4.2);
+      curtain.style.opacity = (prismWeight * 0.92).toFixed(2);
+    }
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    updateScroll();
+
+    window.addEventListener('pointermove', (e) => {
+      ptrX = (e.clientX / window.innerWidth - 0.5) * 1.1;
+      ptrY = (e.clientY / window.innerHeight - 0.5) * 0.7;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.uAspect.value = window.innerWidth / window.innerHeight;
+    });
+
+    // Act jumper
+    document.querySelectorAll('.act-dot').forEach(btn => {
+      btn.addEventListener('click', () => document.getElementById(btn.dataset.jump).scrollIntoView({ behavior: 'smooth' }));
+    });
+
+    // Kinetic Scramble-Decode Headline Reveal
+    const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    function decodeElement(el) {
+      const target = el.dataset.decode;
+      if (!target || el.dataset.decoding === '1') return;
+      el.dataset.decoding = '1';
+      let frame = 0;
+      const total = 20;
+      const id = setInterval(() => {
+        frame++;
+        const reveal = Math.floor((frame / total) * target.length);
+        let out = '';
+        for (let i = 0; i < target.length; i++) {
+          out += (target[i] === ' ' || i < reveal) ? target[i] : CHARS[Math.floor(Math.random() * CHARS.length)];
+        }
+        el.textContent = out;
+        if (frame >= total) { el.textContent = target; el.dataset.decoding = '0'; clearInterval(id); }
+      }, 22);
+    }
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) decodeElement(e.target); });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('[data-decode]').forEach(el => obs.observe(el));
+
+    // Sample preview chips
+    const SAMPLES = {
+      lbp: { sent: '1. Low back pain radiating to <span class="tok">left lower limb</span> · <span class="tok">radiating / radicular</span> for <span class="tok tabular">3 weeks</span>', nodes: ['Root · 279039007', 'Laterality · 272741003', '[Dx] 2415007 Radiculopathy', '[Inv] 241648005 MRI L/S'] },
+      mech: { sent: '1. Low back pain · <span class="tok">localized lumbar</span> · <span class="tok">mechanical</span> → <strong>Mechanical low back pain</strong>', nodes: ['Root · 279039007', '✓ Strict Promotion · 279040009', 'ICD-10 · M54.59'] },
+      loose: { sent: '1. Diarrhea <span style="opacity:0.65">(via "loose motion")</span> for <span class="tok tabular">2 days</span>', nodes: ['Root · 62315008', 'South Asian Clinical English', 'FHIR · Condition'] },
+      nasal: { sent: '1. Nasal obstruction · <span class="tok">nose</span> · <span class="tok">foreign body (pin)</span> → <strong>Foreign body in nose</strong>', nodes: ['Root · 232209000', 'Site · 45206002', '✓ Strict Promotion · 74699008'] }
+    };
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === btn));
+        const sp = SAMPLES[btn.dataset.sample];
+        document.getElementById('preview-sent').innerHTML = sp.sent;
+        document.getElementById('preview-nodes').innerHTML = sp.nodes.map(n => `<span class="node-pill">${n}</span>`).join('');
+      });
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById('theme-btn');
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+      uniforms.uDark.value = next === 'dark' ? 1.0 : 0.0;
+      material.blending = next === 'dark' ? THREE.AdditiveBlending : THREE.NormalBlending;
+      material.needsUpdate = true;
+    });
+
+    // 120fps GPU Render Loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      smoothScroll += (scrollProg - smoothScroll) * 0.075;
+      uniforms.uTime.value = clock.getElapsedTime();
+      uniforms.uScroll.value = smoothScroll;
+
+      camera.position.x += (ptrX - camera.position.x) * 0.05;
+      camera.position.y += (-ptrY - camera.position.y) * 0.05;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

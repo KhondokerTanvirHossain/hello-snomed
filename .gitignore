@@ -1,0 +1,22 @@
+# Large external SNOMED CT datasets (extract locally from GPS zip)
+seed/*.tsv
+seed/*.zip
+
+# Raw / holdout prescription data (never commit)
+seed/raw_*.json
+seed/holdout_*.jsonl
+docs/data/raw_*
+
+# Build outputs
+backend/build/
+backend/.gradle/
+frontend/.next/
+frontend/node_modules/
+
+# Local runtime state & OS files
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+.idea/
+*.iml
