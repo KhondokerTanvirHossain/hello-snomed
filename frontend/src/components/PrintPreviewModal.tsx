@@ -1,295 +1,289 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import type {
   CommittedEncounterItem,
   GuidedTemplate,
   UiContext,
   VitalsState,
 } from "../types/search";
-import { OE_SYSTEM_LABELS, buildPlainSentence } from "../lib/clinicalSentence";
-
-const OE_PRINT_ORDER = [
-  "GENERAL",
-  "CARDIOVASCULAR",
-  "RESPIRATORY",
-  "ABDOMINAL",
-  "NEUROLOGICAL",
-  "LOCOMOTOR",
-  "UROGENITAL",
-] as const;
+import { buildPlainSentence } from "../lib/clinicalSentence";
 
 interface PrintPreviewModalProps {
   open: boolean;
   onClose: () => void;
-  committedBySection: Record<UiContext, CommittedEncounterItem[]>;
-  templates: Record<string, GuidedTemplate>;
+  encounter: Record<UiContext, CommittedEncounterItem[]>;
   vitals: VitalsState;
+  catalog: Record<string, GuidedTemplate>;
+  patient?: {
+    name: string;
+    ageSex: string;
+    mrn: string;
+    visitDate: string;
+  };
 }
 
-const PRINT_SECTIONS: { key: UiContext; heading: string }[] = [
-  { key: "CHIEF_COMPLAINT", heading: "Chief Complaints" },
-  { key: "MEDICAL_HISTORY", heading: "History" },
-  { key: "ON_EXAMINATION", heading: "On Examination" },
-  { key: "DIAGNOSIS", heading: "Diagnosis" },
-  { key: "INVESTIGATION", heading: "Investigations" },
+const SECTIONS: { key: UiContext; label: string }[] = [
+  { key: "CHIEF_COMPLAINT", label: "Chief Complaints (C/C)" },
+  { key: "MEDICAL_HISTORY", label: "Medical History" },
+  { key: "ON_EXAMINATION", label: "On Examination (O/E)" },
+  { key: "INVESTIGATION", label: "Investigations Advised" },
+  { key: "DIAGNOSIS", label: "Diagnosis" },
 ];
 
 export function PrintPreviewModal({
   open,
   onClose,
-  committedBySection,
-  templates,
+  encounter,
   vitals,
+  catalog,
+  patient = {
+    name: "A. Rahman",
+    ageSex: "42Y · M",
+    mrn: "CLN-2026-0418",
+    visitDate: "OPD Consultation",
+  },
 }: PrintPreviewModalProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
-  const vitalsLine = [
-    vitals.pulse && `P: ${vitals.pulse} bpm`,
-    vitals.bp && `BP: ${vitals.bp} mmHg`,
-    vitals.temp && `T: ${vitals.temp} °F`,
-    vitals.rr && `RR: ${vitals.rr}/min`,
-    vitals.wt && `Wt: ${vitals.wt} kg`,
-    vitals.ht && `Ht: ${vitals.ht} ft`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const hasVitals = Object.values(vitals).some((v) => v.trim().length > 0);
 
-  const nonEmptyBlocks = PRINT_SECTIONS.filter(
-    (s) =>
-      committedBySection[s.key].length > 0 ||
-      (s.key === "ON_EXAMINATION" && vitalsLine.length > 0)
-  );
+  const buildPlainClinicalText = () => {
+    const lines: string[] = [
+      `PATIENT: ${patient.name} (${patient.ageSex}) | MRN: ${patient.mrn}`,
+      `VISIT: ${patient.visitDate}`,
+      "",
+    ];
+    if (hasVitals) {
+      const vp: string[] = [];
+      if (vitals.pulse) vp.push(`Pulse: ${vitals.pulse} /min`);
+      if (vitals.bp) vp.push(`BP: ${vitals.bp} mmHg`);
+      if (vitals.temp) vp.push(`Temp: ${vitals.temp} °F`);
+      if (vitals.rr) vp.push(`RR: ${vitals.rr} /min`);
+      if (vitals.wt) vp.push(`Wt: ${vitals.wt} kg`);
+      if (vitals.ht) vp.push(`Ht: ${vitals.ht} cm`);
+      lines.push(`VITALS: ${vp.join(" | ")}`, "");
+    }
+    for (const sec of SECTIONS) {
+      const items = encounter[sec.key] || [];
+      if (items.length === 0) continue;
+      lines.push(`${sec.label.toUpperCase()}:`);
+      items.forEach((it, idx) => {
+        const tpl = catalog[it.rootConceptId || it.conceptId || ""];
+        lines.push(`  ${idx + 1}. ${buildPlainSentence(it, tpl)}`);
+      });
+      lines.push("");
+    }
+    return lines.join("\n").trim();
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(buildPlainClinicalText());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard fallback ignored silently
+    }
+  };
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="A4 Prescription Preview"
+      aria-label="Clinical Note Print Preview"
+      onClick={onClose}
     >
-      {/* Sticky Preview Toolbar */}
-      <div className="sticky top-0 z-10 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--content)] font-medium cursor-pointer"
+      <div
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[16px] border"
+        style={{
+          background: "var(--bg-surface)",
+          borderColor: "var(--border-subtle)",
+          boxShadow: "var(--shadow-modal)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Action bar (non-printable) */}
+        <div
+          className="no-print flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3"
+          style={{
+            borderColor: "var(--border-subtle)",
+            background: "var(--bg-subtle)",
+          }}
         >
-          ← Continue Editing
-        </button>
-        <span className="text-[var(--muted-foreground)] font-medium">
-          A4 Prescription Preview (Zero SNOMED codes printed on patient sheet)
-        </span>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer"
-        >
-          Print / Save PDF
-        </button>
-      </div>
+          <div className="flex items-center gap-2">
+            <span
+              className="text-sm font-semibold"
+              style={{ color: "var(--text-primary)" }}
+            >
+              A4 Clinical Note Preview
+            </span>
+            <span
+              className="text-xs"
+              style={{ color: "var(--text-tertiary)" }}
+            >
+              Clean clinical prose · Zero codes
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="clinioo-pressable clinioo-focus rounded-[8px] border px-3 py-1.5 text-xs font-medium"
+              style={{
+                background: "var(--bg-surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-primary)",
+              }}
+            >
+              {copied ? "Copied Clinical Text" : "Copy Clinical Text"}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="clinioo-pressable clinioo-focus rounded-[8px] px-3.5 py-1.5 text-xs font-semibold text-white"
+              style={{ background: "var(--accent-primary)" }}
+            >
+              Print / Save PDF
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close print preview"
+              className="clinioo-pressable clinioo-focus rounded-[8px] border px-2.5 py-1.5 text-xs font-medium"
+              style={{
+                background: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              Close
+            </button>
+          </div>
+        </div>
 
-      {/* Crisp White A4 Sheet */}
-      <div className="py-6 px-3 flex justify-center">
-        <article
-          id="print-sheet"
-          className="w-full max-w-[794px] min-h-[900px] bg-white text-slate-900 rounded-md shadow-xl border border-slate-200 p-8 sm:p-10 space-y-5"
-        >
-          {/* Patient Header + Barcode (BetterHealth layout) */}
-          <div className="pb-3 border-b border-slate-300 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-xs sm:text-sm">
-              <div className="w-9 h-9 rounded bg-slate-200 flex items-center justify-center font-semibold text-slate-600 text-xs">
-                PT
-              </div>
+        {/* Theme-Invariant #FFFFFF A4 Paper Sheet */}
+        <div className="overflow-y-auto bg-[#E5E7EB] p-4 sm:p-8">
+          <article
+            id="clinioo-print-sheet"
+            className="mx-auto w-full max-w-[720px] rounded-[4px] bg-white px-8 py-9 text-black shadow-md"
+            style={{ backgroundColor: "#FFFFFF", color: "#000000" }}
+          >
+            {/* Header */}
+            <header className="flex items-start justify-between border-b-2 border-black pb-4">
               <div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  <strong className="font-bold text-slate-900">Tan</strong>
-                  <span>35 Y, MALE</span>
-                  <span>Visit: 1</span>
-                  <span>Date: 05 Dec 2026</span>
-                </div>
-                <div className="text-xs text-slate-500 font-mono">
-                  ID: PT-20260728-4907
-                </div>
-              </div>
-            </div>
-
-            {/* Clean SVG Barcode */}
-            <div className="text-right">
-              <svg
-                width="130"
-                height="32"
-                viewBox="0 0 130 32"
-                className="inline-block"
-                aria-label="Patient barcode PT-20260728-4907"
-              >
-                <g fill="#0f172a">
-                  <rect x="2" y="2" width="3" height="22" />
-                  <rect x="7" y="2" width="1.5" height="22" />
-                  <rect x="11" y="2" width="2.5" height="22" />
-                  <rect x="16" y="2" width="1" height="22" />
-                  <rect x="20" y="2" width="3.5" height="22" />
-                  <rect x="26" y="2" width="1.5" height="22" />
-                  <rect x="30" y="2" width="2" height="22" />
-                  <rect x="35" y="2" width="3" height="22" />
-                  <rect x="41" y="2" width="1" height="22" />
-                  <rect x="45" y="2" width="2.5" height="22" />
-                  <rect x="50" y="2" width="1.5" height="22" />
-                  <rect x="54" y="2" width="3" height="22" />
-                  <rect x="60" y="2" width="1" height="22" />
-                  <rect x="64" y="2" width="2.5" height="22" />
-                  <rect x="69" y="2" width="3" height="22" />
-                  <rect x="75" y="2" width="1.5" height="22" />
-                  <rect x="79" y="2" width="2" height="22" />
-                  <rect x="84" y="2" width="3" height="22" />
-                  <rect x="90" y="2" width="1.5" height="22" />
-                  <rect x="94" y="2" width="2.5" height="22" />
-                  <rect x="99" y="2" width="1" height="22" />
-                  <rect x="103" y="2" width="3.5" height="22" />
-                  <rect x="109" y="2" width="1.5" height="22" />
-                  <rect x="114" y="2" width="2.5" height="22" />
-                  <rect x="119" y="2" width="3" height="22" />
-                  <rect x="124" y="2" width="2" height="22" />
-                </g>
-                <text
-                  x="65"
-                  y="31"
-                  textAnchor="middle"
-                  fontSize="8"
-                  fontFamily="ui-monospace, monospace"
-                  fill="#475569"
-                >
-                  PT-20260728-4907
-                </text>
-              </svg>
-            </div>
-          </div>
-
-          {/* Two-Column A4 Prescription Body */}
-          <div className="grid grid-cols-12 gap-6 min-h-[700px]">
-            {/* Left Clinical Column (Natural English sentences, ZERO SNOMED codes) */}
-            <div className="col-span-5 pr-5 border-r border-slate-300 space-y-4 text-xs leading-relaxed">
-              {nonEmptyBlocks.length === 0 ? (
-                <p className="text-slate-400 italic">
-                  No clinical entries added yet.
+                <h1 className="text-lg font-bold tracking-tight text-black">
+                  Outpatient Clinical Summary
+                </h1>
+                <p className="mt-0.5 text-xs text-[#374151]">
+                  {patient.visitDate}
                 </p>
-              ) : (
-                nonEmptyBlocks.map((sec) => {
-                  const items = committedBySection[sec.key];
-                  if (sec.key === "MEDICAL_HISTORY") {
-                    const chronic = items.filter(
-                      (i) => !i.historyCategory || i.historyCategory === "CHRONIC"
-                    );
-                    const surgical = items.filter((i) => i.historyCategory === "SURGICAL");
-                    const allergy = items.filter((i) => i.historyCategory === "ALLERGY");
-                    const family = items.filter((i) => i.historyCategory === "FAMILY");
-                    const social = items.filter((i) => i.historyCategory === "SOCIAL");
-                    const groups = [
-                      { label: null, list: chronic },
-                      { label: "Allergies:", list: allergy },
-                      { label: "Surgical:", list: surgical },
-                      { label: "Family:", list: family },
-                      { label: "Social:", list: social },
-                    ].filter((g) => g.list.length > 0);
-                    return (
-                      <div key={sec.key} className="space-y-1.5">
-                        <h3 className="font-bold text-slate-900 mb-1">
-                          {sec.heading}
-                        </h3>
-                        {groups.map((g, gi) => (
-                          <div key={gi}>
-                            {g.label && (
-                              <div className="font-semibold text-slate-700 text-[11px] mt-1">
-                                {g.label}
-                              </div>
-                            )}
-                            <ul className="list-disc pl-4 space-y-0.5 text-slate-800">
-                              {g.list.map((it) => (
-                                <li key={it.id}>{buildPlainSentence(it)}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  }
-                  if (sec.key === "ON_EXAMINATION") {
-                    const bySys = new Map<string, CommittedEncounterItem[]>();
-                    for (const it of items) {
-                      const sysKey = it.oeSystem || "GENERAL";
-                      const arr = bySys.get(sysKey) || [];
-                      arr.push(it);
-                      bySys.set(sysKey, arr);
-                    }
-                    const oeGroups = OE_PRINT_ORDER.filter((sys) => bySys.has(sys)).map(
-                      (sys) => ({
-                        label: `${OE_SYSTEM_LABELS[sys] || sys}:`,
-                        list: bySys.get(sys)!,
-                      })
-                    );
-                    return (
-                      <div key={sec.key} className="space-y-1.5">
-                        <h3 className="font-bold text-slate-900 mb-1">
-                          {sec.heading}
-                        </h3>
-                        {vitalsLine && (
-                          <p className="text-slate-700 mb-1">{vitalsLine}</p>
-                        )}
-                        {oeGroups.map((g, gi) => (
-                          <div key={gi}>
-                            <div className="font-semibold text-slate-700 text-[11px] mt-1">
-                              {g.label}
-                            </div>
-                            <ul className="list-disc pl-4 space-y-0.5 text-slate-800">
-                              {g.list.map((it) => {
-                                const tpl = it.rootConceptId
-                                  ? templates[it.rootConceptId]
-                                  : undefined;
-                                return (
-                                  <li key={it.id}>{buildPlainSentence(it, tpl)}</li>
-                                );
-                              })}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  }
-                  return (
-                    <div key={sec.key}>
-                      <h3 className="font-bold text-slate-900 mb-1">
-                        {sec.heading}
-                      </h3>
-                      {items.length > 0 && (
-                        <ul className="list-disc pl-4 space-y-1 text-slate-800">
-                          {items.map((it) => {
-                            const tpl = it.rootConceptId
-                              ? templates[it.rootConceptId]
-                              : undefined;
-                            return (
-                              <li key={it.id}>{buildPlainSentence(it, tpl)}</li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
-                  );
-                })
-              )}
+              </div>
+              <div className="text-right text-xs leading-5 text-black">
+                <div className="font-semibold">
+                  {patient.name} · {patient.ageSex}
+                </div>
+                <div className="tabular-nums text-[#374151]">
+                  MRN: {patient.mrn}
+                </div>
+              </div>
+            </header>
+
+            {/* Vitals strip if populated */}
+            {hasVitals && (
+              <section className="mt-4 border-b border-[#D1D5DB] pb-3">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#374151]">
+                  Vitals
+                </h2>
+                <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-xs tabular-nums text-black">
+                  {vitals.pulse && (
+                    <span>
+                      <strong>Pulse:</strong> {vitals.pulse} /min
+                    </span>
+                  )}
+                  {vitals.bp && (
+                    <span>
+                      <strong>BP:</strong> {vitals.bp} mmHg
+                    </span>
+                  )}
+                  {vitals.temp && (
+                    <span>
+                      <strong>Temp:</strong> {vitals.temp} °F
+                    </span>
+                  )}
+                  {vitals.rr && (
+                    <span>
+                      <strong>RR:</strong> {vitals.rr} /min
+                    </span>
+                  )}
+                  {vitals.wt && (
+                    <span>
+                      <strong>Wt:</strong> {vitals.wt} kg
+                    </span>
+                  )}
+                  {vitals.ht && (
+                    <span>
+                      <strong>Ht:</strong> {vitals.ht} cm
+                    </span>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* Clinical Sections */}
+            <div className="mt-5 space-y-5">
+              {SECTIONS.map((sec) => {
+                const items = encounter[sec.key] || [];
+                if (items.length === 0) return null;
+                return (
+                  <section key={sec.key}>
+                    <h2 className="border-b border-[#E5E7EB] pb-1 text-xs font-bold uppercase tracking-wider text-black">
+                      {sec.label}
+                    </h2>
+                    <ol className="mt-2 space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-black list-decimal">
+                      {items.map((it) => {
+                        const tpl =
+                          catalog[it.rootConceptId || it.conceptId || ""];
+                        return (
+                          <li key={it.id} className="pl-1">
+                            {buildPlainSentence(it, tpl)}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </section>
+                );
+              })}
+
+              {SECTIONS.every((s) => (encounter[s.key] || []).length === 0) &&
+                !hasVitals && (
+                  <p className="py-12 text-center text-sm text-[#6B7280]">
+                    No clinical findings recorded in this consultation yet.
+                  </p>
+                )}
             </div>
 
-            {/* Right Rx Column */}
-            <div className="col-span-7 space-y-4 text-xs leading-relaxed">
-              <div className="text-lg font-serif font-bold text-slate-900">
-                Rx
+            {/* Signature Footer */}
+            <footer className="mt-12 flex items-end justify-between border-t border-[#D1D5DB] pt-4 text-[11px] text-[#4B5563]">
+              <span>Generated with Clinioo</span>
+              <div className="w-44 border-t border-black pt-1 text-center text-black">
+                Attending Physician Signature
               </div>
-              <p className="text-slate-400 italic">
-                Medicines, Advice, Follow-up, and Referral render here from the
-                Drug DB &amp; Plan modules.
-              </p>
-            </div>
-          </div>
-        </article>
+            </footer>
+          </article>
+        </div>
       </div>
     </div>
   );

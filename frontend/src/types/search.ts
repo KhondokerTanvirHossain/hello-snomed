@@ -204,6 +204,8 @@ export interface CommittedEncounterItem {
   laterality: string | null;
   duration: string | null;
   severity: string | null;
+  onset?: string | null;
+  remarks?: string | null;
   status: string | null;
   reaction?: string | null;
   relative?: string | null;

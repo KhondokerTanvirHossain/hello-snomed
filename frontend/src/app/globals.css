@@ -1,103 +1,486 @@
 @import "tailwindcss";
 
-:root {
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  --card: #FFFFFF;
-  --content: #F1F5F9;
-  --border: #E2E8F0;
-  --muted-foreground: #64748B;
-  --placeholder: #94A3B8;
-  --primary: #0F766E;
-  --primary-foreground: #FFFFFF;
-  --accent: #F0FDFA;
-  --success: #15803D;
-  --warning: #B45309;
-  --warning-bg: #FEF3C7;
+/* ═══════════════════════════════════════════════════════════════════════
+   CLINIOO DESIGN SYSTEM TOKENS (DESIGN.md)
+   Apple-Inspired Clinical Minimalism · Botanical Emerald · Stark AAA Ink
+   ═══════════════════════════════════════════════════════════════════════ */
+:root,
+html[data-theme="light"] {
+  --bg-canvas: #F9FAFB;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2F4F7;
+  --bg-elevated: #FFFFFF;
+
+  --text-primary: #000000;
+  --text-secondary: #374151;
+  --text-tertiary: #6B7280;
+
+  --accent-primary: #007038;
+  --accent-primary-hover: #00582B;
+  --accent-soft: #EBF7EE;
+  --accent-lime: #84CC16;
+
+  --border-subtle: #E5E7EB;
+  --border-strong: #D1D5DB;
+
+  --status-success: #007038;
+  --status-warning: #B45309;
+  --status-warning-bg: #FEF3C7;
+  --status-warning-border: #FCD34D;
+  --status-danger: #DC2626;
+  --status-danger-bg: #FEE2E2;
+  --status-info: #1D4ED8;
+  --status-info-bg: #EFF6FF;
+
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(0, 0, 0, 0.08);
+
+  --shadow-popover: 0 12px 32px -4px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 24px 60px -12px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-focus: 0 0 0 3px rgba(0, 112, 56, 0.18);
+
+  --radius-outer: 16px;
+  --radius-inner: 12px;
+  --radius-chip: 8px;
+  --radius-pill: 9999px;
+
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Overview World (Light) — exact match to clinioo-prototype.html */
+  --ov-bg: #F6F8F7;
+  --ov-surface: rgba(255, 255, 255, 0.82);
+  --ov-border: rgba(15, 23, 42, 0.12);
+  --ov-ink-1: #090D10;
+  --ov-ink-2: #334155;
+  --ov-ink-3: #64748B;
+  --ov-pill-bg: #007038;
+  --ov-pill-ink: #FFFFFF;
+  --accent-ink: #FFFFFF;
+  --accent-tint: rgba(0, 112, 56, 0.10);
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html[data-theme="dark"] {
+  --bg-canvas: #000000;
+  --bg-surface: #15181E;
+  --bg-subtle: #1E232C;
+  --bg-elevated: rgba(24, 29, 38, 0.90);
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #D0D5DD;
+  --text-tertiary: #98A2B3;
+
+  --accent-primary: #22C55E;
+  --accent-primary-hover: #4ADE80;
+  --accent-soft: rgba(34, 197, 94, 0.16);
+  --accent-lime: #BEF264;
+
+  --border-subtle: #2C333F;
+  --border-strong: #475467;
+
+  --status-success: #22C55E;
+  --status-warning: #FDB022;
+  --status-warning-bg: rgba(253, 176, 34, 0.16);
+  --status-warning-border: rgba(253, 176, 34, 0.42);
+  --status-danger: #F97066;
+  --status-danger-bg: rgba(249, 112, 102, 0.16);
+  --status-info: #60A5FA;
+  --status-info-bg: rgba(96, 165, 250, 0.14);
+
+  --glass-bg: rgba(24, 29, 38, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.10);
+
+  --shadow-popover: 0 18px 44px rgba(0, 0, 0, 0.64), 0 2px 10px rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 28px 64px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --shadow-focus: 0 0 0 3px rgba(34, 197, 94, 0.34);
+
+  /* Overview World (Dark) — exact match to clinioo-prototype.html */
+  --ov-bg: #000000;
+  --ov-surface: rgba(12, 16, 20, 0.74);
+  --ov-border: rgba(255, 255, 255, 0.13);
+  --ov-ink-1: #FFFFFF;
+  --ov-ink-2: rgba(255, 255, 255, 0.76);
+  --ov-ink-3: rgba(255, 255, 255, 0.50);
+  --ov-pill-bg: #FFFFFF;
+  --ov-pill-ink: #040709;
+  --accent-ink: #052E16;
+  --accent-tint: rgba(34, 197, 94, 0.16);
+  color-scheme: dark;
 }
 
-html,
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+  }
 }
 
+/* Utilities */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.kbd {
+.clinioo-glass {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.clinioo-pressable {
+  transition:
+    transform 120ms var(--ease-apple),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.clinioo-pressable:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.clinioo-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.clinioo-slot-link {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--accent-primary);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  border-radius: 4px;
+  padding: 0 2px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.clinioo-slot-link:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+@keyframes clinioo-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.clinioo-pop {
+  animation: clinioo-pop 150ms var(--ease-apple) both;
+}
+
+html[data-route="overview"] body {
+  background-color: var(--ov-bg);
+  color: var(--ov-ink-1);
+}
+
+html[data-theme="dark"] .logo-mark-adaptive,
+html[data-route="graph"] .logo-mark-adaptive {
+  filter: brightness(1.65) saturate(1.25);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   WORLD 1: OVERVIEW (LANDING — PERSUADE MODE · GPU GLSL 4-ACT)
+   Exact match to docs/design/clinioo-prototype.html
+   ═══════════════════════════════════════════════════════════════════════ */
+.ov-gpu-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ov-gpu-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ov-fluted-curtain {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  bottom: 0;
+  width: 50vw;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0) 6px,
+    rgba(0, 0, 0, 0.16) 12px
+  );
+  backdrop-filter: blur(7px) saturate(145%);
+  -webkit-backdrop-filter: blur(7px) saturate(145%);
+  transition: opacity 220ms ease;
+}
+
+.ov-main {
+  position: relative;
+  z-index: 5;
+}
+
+.ov-act {
+  min-height: calc(100vh - 56px);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 780px) {
+  .ov-act {
+    padding: 48px 20px;
+  }
+}
+
+.ov-hero {
+  align-items: flex-end;
+}
+
+.ov-hero-block {
+  width: min(590px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ov-h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 4.3vw, 3.85rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--ov-ink-1);
+}
+
+.ov-h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 3.4vw, 2.95rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ov-ink-1);
+}
+
+.ov-p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ov-ink-2);
+  max-width: 50ch;
+}
+
+.ov-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ov-pill-pri {
   display: inline-flex;
   align-items: center;
-  padding: 1px 5px;
-  font-size: 11px;
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--content);
-  color: var(--muted-foreground);
-}
-
-.pulse-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: var(--success);
-}
-
-.slot-token {
-  border-bottom: 1.5px dotted var(--primary);
-  padding: 0 2px;
-  border-radius: 3px;
+  gap: 9px;
+  padding: 11px 20px;
+  border-radius: 99px;
+  border: none;
+  background: var(--ov-pill-bg);
+  color: var(--ov-pill-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 120ms ease;
 }
 
-.slot-token:hover {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-}
-
-.ghost-token {
-  border: 1px dashed var(--border);
-  padding: 0 6px;
-  border-radius: 9999px;
-  font-size: 12px;
-  color: var(--muted-foreground);
+.ov-pill-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 99px;
+  border: 1px solid var(--ov-border);
+  background: var(--ov-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--ov-ink-1);
+  font-size: 0.8125rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 120ms ease;
 }
 
-.ghost-token:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+.ov-glass {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--ov-surface);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--ov-border);
 }
 
+.ov-chip {
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--ov-border);
+  background: transparent;
+  color: var(--ov-ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ov-chip.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.ov-node-pill {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-primary);
+  font-size: 0.75rem;
+  color: var(--ov-ink-1);
+}
+
+.ov-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .ov-split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+.cmp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ov-border);
+  font-size: 0.8125rem;
+}
+
+.cmp-row:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.engine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+@media (max-width: 780px) {
+  .engine-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Reduced transparency & reduced motion */
+@media (prefers-reduced-transparency: reduce) {
+  .clinioo-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--bg-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   THEME-INVARIANT A4 CLINICAL PRINT ISOLATION
+   Always crisp #FFFFFF paper & #000000 ink even when UI is in Dark Mode
+   ═══════════════════════════════════════════════════════════════════════ */
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  html[data-theme="dark"],
+  html[data-theme="dark"] body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   body * {
-    visibility: hidden;
+    visibility: hidden !important;
   }
-  #print-sheet,
-  #print-sheet * {
-    visibility: visible;
+
+  #clinioo-print-sheet,
+  #clinioo-print-sheet * {
+    visibility: visible !important;
   }
-  #print-sheet {
-    position: fixed;
-    inset: 0;
-    margin: 0;
-    padding: 24px 32px;
-    width: 100%;
-    max-width: none;
-    box-shadow: none !important;
+
+  #clinioo-print-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
     border: none !important;
-    background: #ffffff !important;
-    color: #111827 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
   }
 }

@@ -20,6 +20,12 @@ export const DURATION_LABELS: Record<string, string> = {
   "10y": "10 years",
 };
 
+export const DURATION_UNITS = ["Hours", "Days", "Weeks", "Months", "Year"] as const;
+export type DurationUnit = (typeof DURATION_UNITS)[number];
+
+export const TIER2_ONSET_OPTS = ["Sudden", "Gradual", "Intermittent"] as const;
+export const TIER2_SEVERITY_OPTS = ["Mild", "Moderate", "Severe"] as const;
+
 export const DURATION_OPTS = ["2h", "1d", "3d", "1w", "1m"] as const;
 export const CHRONIC_YEAR_OPTS = ["1y", "3y", "5y", "10y"] as const;
 export const CHRONIC_STATUS_OPTS = ["Known", "Resolved"] as const;
@@ -41,6 +47,82 @@ export const OE_SYSTEM_LABELS: Record<string, string> = {
   LOCOMOTOR: "Locomotor",
   UROGENITAL: "Urogenital",
 };
+
+export function formatDurationLabel(raw: string | null | undefined): string {
+  if (!raw) return "";
+  if (DURATION_LABELS[raw]) return DURATION_LABELS[raw];
+  return raw;
+}
+
+export function formatDurationFromNumUnit(num: number, unit: DurationUnit): string {
+  const n = Math.max(1, Math.min(99, Math.round(num)));
+  const singular: Record<DurationUnit, string> = {
+    Hours: "hour",
+    Days: "day",
+    Weeks: "week",
+    Months: "month",
+    Year: "year",
+  };
+  const plural: Record<DurationUnit, string> = {
+    Hours: "hours",
+    Days: "days",
+    Weeks: "weeks",
+    Months: "months",
+    Year: "years",
+  };
+  return `${n} ${n === 1 ? singular[unit] : plural[unit]}`;
+}
+
+export function parseDurationNumUnit(raw: string | null | undefined): {
+  num: number;
+  unit: DurationUnit;
+} {
+  if (!raw) return { num: 3, unit: "Days" };
+  const expanded = (DURATION_LABELS[raw] || raw).trim().toLowerCase();
+  const match = expanded.match(/^(\d+)\s*([a-z]+)/);
+  if (!match) return { num: 3, unit: "Days" };
+  const num = Math.max(1, parseInt(match[1], 10) || 1);
+  const u = match[2];
+  if (u.startsWith("h")) return { num, unit: "Hours" };
+  if (u.startsWith("w")) return { num, unit: "Weeks" };
+  if (u.startsWith("m")) return { num, unit: "Months" };
+  if (u.startsWith("y")) return { num, unit: "Year" };
+  return { num, unit: "Days" };
+}
+
+/**
+ * Mutually exclusive clinical slot guard:
+ * "localized lumbar" cannot coexist with "radiating / radicular".
+ */
+export function applyMutuallyExclusiveSlotGuard(
+  prevSite: string | null,
+  prevCause: string | null,
+  nextSite: string | null,
+  nextCause: string | null
+): { site: string | null; cause: string | null } {
+  let site = nextSite;
+  let cause = nextCause;
+
+  const siteChanged = nextSite !== prevSite;
+  const causeChanged = nextCause !== prevCause;
+
+  const isLocalized = (val: string | null) =>
+    Boolean(val && val.toLowerCase().includes("localized lumbar"));
+  const isRadiating = (val: string | null) =>
+    Boolean(
+      val &&
+        (val.toLowerCase().includes("radiat") ||
+          val.toLowerCase().includes("radicular"))
+    );
+
+  if (siteChanged && isLocalized(site) && isRadiating(cause)) {
+    cause = null;
+  }
+  if (causeChanged && isRadiating(cause) && isLocalized(site)) {
+    site = null;
+  }
+  return { site, cause };
+}
 
 function oeLateralityLabel(sctid: string): string {
   if (sctid === "7771000") return "Left";
@@ -183,11 +265,14 @@ export function buildPartOfSpeechCodes(
   append("Reaction", item.reaction);
   append("Relative", item.relative);
   append("Severity", item.severity);
+  if (item.onset) {
+    append("Onset", item.onset);
+  }
   if (item.duration) {
     list.push({
       role: "Onset (FHIR)",
       conceptId: "onsetString",
-      label: DURATION_LABELS[item.duration] || item.duration,
+      label: formatDurationLabel(item.duration),
       fsn: "FHIR R4 Condition.onsetString",
     });
   }
@@ -206,10 +291,11 @@ export function buildPlainSentence(
   item: CommittedEncounterItem,
   tpl?: GuidedTemplate
 ): string {
-  if (item.isFreeText) return item.preferredTerm;
+  if (item.isFreeText) {
+    return item.remarks ? `${item.preferredTerm} (${item.remarks})` : item.preferredTerm;
+  }
   const rootLabel = item.rootLabel || item.preferredTerm;
 
-  // Medical History 5 sub-category natural English sentences
   if (item.uiContext === "MEDICAL_HISTORY") {
     const cat = item.historyCategory || "CHRONIC";
     if (cat === "SURGICAL") {
@@ -234,36 +320,33 @@ export function buildPlainSentence(
       const status = item.status ? `${item.status} ` : "";
       return `${status}${rootLabel}`;
     }
-    // CHRONIC
     const parts: string[] = [];
     if (item.status) parts.push(item.status);
     parts.push(rootLabel);
     if (item.duration) {
-      parts.push(`for ${DURATION_LABELS[item.duration] || item.duration}`);
+      parts.push(`for ${formatDurationLabel(item.duration)}`);
     }
     if (item.controlStatus) {
       parts.push(`(${item.controlStatus.toLowerCase()})`);
     }
+    if (item.remarks) {
+      parts.push(`— ${item.remarks}`);
+    }
     return parts.join(" ");
   }
 
-  // On Examination natural clinical sentences: e.g. "Jaundice — mild (+)", "II(Optic) — HTN retinopathy (Left)"
   if (item.uiContext === "ON_EXAMINATION") {
     const parts: string[] = [rootLabel];
-    if (item.site) {
-      parts.push(`— ${item.site}`);
-    }
+    if (item.site) parts.push(`— ${item.site}`);
     if (item.cause) {
       const causePrefix = tpl?.causeLabel ? `${tpl.causeLabel}: ` : "";
       parts.push(`· ${causePrefix}${item.cause}`);
     }
-    if (item.laterality) {
-      parts.push(`(${item.laterality})`);
-    }
+    if (item.laterality) parts.push(`(${item.laterality})`);
+    if (item.remarks) parts.push(`— ${item.remarks}`);
     return parts.join(" ");
   }
 
-  // C/C List, Investigation, Diagnosis
   const parts: string[] = [];
   if (tpl && !tpl.hasBuiltInLaterality && item.laterality) {
     parts.push(item.laterality);
@@ -286,16 +369,24 @@ export function buildPlainSentence(
     parts.push(prep ? `${prep} ${item.cause}` : `· ${item.cause}`);
   }
 
+  if (item.onset) {
+    parts.push(`· ${item.onset.toLowerCase()} onset`);
+  }
+
   if (item.severity) {
     parts.push(`· ${item.severity}`);
   }
 
   if (item.duration) {
-    parts.push(`for ${DURATION_LABELS[item.duration] || item.duration}`);
+    parts.push(`for ${formatDurationLabel(item.duration)}`);
   }
 
   if (item.status && item.uiContext === "DIAGNOSIS") {
     parts.push(`(${item.status})`);
+  }
+
+  if (item.remarks) {
+    parts.push(`— ${item.remarks}`);
   }
 
   return parts.join(" ");

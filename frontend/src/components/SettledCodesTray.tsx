@@ -1,222 +1,490 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import type {
   CommittedEncounterItem,
   GuidedTemplate,
   NextHop,
+  SearchResponse,
   SlotCode,
   UiContext,
 } from "../types/search";
 import {
-  LATERALITY_SCTIDS,
   buildPartOfSpeechCodes,
   buildPlainSentence,
   fhirTargetFor,
 } from "../lib/clinicalSentence";
 
-interface SectionMeta {
-  key: UiContext;
-  label: string;
-}
-
 interface SettledCodesTrayProps {
-  sections: SectionMeta[];
-  committedBySection: Record<UiContext, CommittedEncounterItem[]>;
-  templates: Record<string, GuidedTemplate>;
+  encounter: Record<UiContext, CommittedEncounterItem[]>;
+  catalog: Record<string, GuidedTemplate>;
   slotCatalog: Record<string, SlotCode[]>;
-  onAcceptNextHop: (hop: NextHop) => void;
+  lastSearch: SearchResponse | null;
+  lastE2eMs: number | null;
+  activeTab: UiContext;
+  onAddNextHop?: (hop: NextHop) => void;
+  compact?: boolean;
 }
 
-const ATTR_META: Record<string, { sctid: string; label: string }> = {
-  Root: { sctid: "116680003", label: "is a / root" },
-  Site: { sctid: "363698007", label: "Finding site" },
-  "Finding site": { sctid: "363698007", label: "Finding site" },
-  Laterality: { sctid: "272741003", label: "Laterality" },
-  Qualifier: { sctid: "363714003", label: "Qualifier" },
-  "Co-code": { sctid: "116680003", label: "Co-code" },
-  "Cause/Course": { sctid: "116676008", label: "Morphology / Course" },
-  Reaction: { sctid: "42752001", label: "Manifestation" },
-  Relative: { sctid: "408732007", label: "Subject relationship" },
-  Severity: { sctid: "246112005", label: "Severity" },
-  "Onset (FHIR)": { sctid: "FHIR R4", label: "onsetString" },
-  "Performed (FHIR)": { sctid: "FHIR R4", label: "performedString" },
+type InspectorTab = "graph" | "table" | "fhir" | "ranking";
+
+const SECTION_LABELS: Record<UiContext, string> = {
+  CHIEF_COMPLAINT: "C/C List",
+  MEDICAL_HISTORY: "Medical History",
+  ON_EXAMINATION: "On Examination",
+  INVESTIGATION: "Investigation",
+  DIAGNOSIS: "Diagnosis",
 };
 
-function truncate(s: string, max: number): string {
-  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+const ICD10_CROSS_MAP: Record<string, { code: string; display: string }> = {
+  "279039007": { code: "M54.5", display: "Low back pain" },
+  "279040009": { code: "M54.50", display: "Low back pain, mechanical" },
+  "2415007": { code: "M54.17", display: "Radiculopathy, lumbosacral region" },
+  "25064002": { code: "R51.9", display: "Headache, unspecified" },
+  "37796009": { code: "G43.909", display: "Migraine, unspecified" },
+  "38341003": { code: "I10", display: "Essential (primary) hypertension" },
+  "73211009": { code: "E11.9", display: "Type 2 diabetes mellitus without complications" },
+  "275526006": { code: "Z86.73", display: "Personal history of TIA and cerebral infarction" },
+  "407153006": { code: "V89.2", display: "Person injured in unspecified motor-vehicle accident" },
+  "62315008": { code: "R19.7", display: "Diarrhea, unspecified" },
+  "29857009": { code: "R07.9", display: "Chest pain, unspecified" },
+  "74699008": { code: "T17.1XXA", display: "Foreign body in nostril" },
+  "398979000": { code: "R23.1", display: "Pallor" },
+  "267038008": { code: "R60.0", display: "Localized edema" },
+  "409137002": { code: "Z88.9", display: "No known drug allergy status" },
+};
+
+function snomedAttributeForRole(role: string): { id: string; label: string } {
+  const r = role.toLowerCase();
+  if (r.includes("laterality")) return { id: "272741003", label: "Laterality" };
+  if (r.includes("site")) return { id: "363698007", label: "Finding site" };
+  if (r.includes("cause")) return { id: "42752001", label: "Due to" };
+  if (r.includes("severity")) return { id: "246112005", label: "Severity" };
+  if (r.includes("onset")) return { id: "263502005", label: "Clinical course" };
+  if (r.includes("reaction")) return { id: "246075003", label: "Causative agent" };
+  if (r.includes("relative")) return { id: "246090004", label: "Associated finding" };
+  return { id: "246090004", label: role };
 }
 
 export function SettledCodesTray({
-  sections,
-  committedBySection,
-  templates,
+  encounter,
+  catalog,
   slotCatalog,
-  onAcceptNextHop,
+  lastSearch,
+  lastE2eMs,
+  activeTab,
+  onAddNextHop,
+  compact = false,
 }: SettledCodesTrayProps) {
-  // Default to SNOMED Graph per v10 spec
-  const [view, setView] = useState<"TABLE" | "GRAPH">("GRAPH");
+  const [tab, setTab] = useState<InspectorTab>("graph");
+  const [copiedFhir, setCopiedFhir] = useState(false);
 
-  const allEntries: { sec: SectionMeta; item: CommittedEncounterItem }[] = [];
-  let codedCount = 0;
-  for (const sec of sections) {
-    for (const item of committedBySection[sec.key]) {
-      allEntries.push({ sec, item });
-      if (!item.isFreeText) codedCount++;
+  const allItems = useMemo(() => {
+    const order: UiContext[] = [
+      "CHIEF_COMPLAINT",
+      "MEDICAL_HISTORY",
+      "ON_EXAMINATION",
+      "INVESTIGATION",
+      "DIAGNOSIS",
+    ];
+    return order.flatMap((sec) => encounter[sec] || []);
+  }, [encounter]);
+
+  const fhirBundle = useMemo(() => {
+    const entries = allItems
+      .filter((it) => !it.isFreeText && it.conceptId)
+      .map((it) => {
+        const resourceType = fhirTargetFor(it.uiContext, it);
+        const tpl = catalog[it.rootConceptId || it.conceptId || ""];
+        const sentence = buildPlainSentence(it, tpl);
+        const icd = it.conceptId ? ICD10_CROSS_MAP[it.conceptId] : undefined;
+        const coding: Record<string, string>[] = [
+          {
+            system: "http://snomed.info/sct",
+            code: it.conceptId || "",
+            display: it.preferredTerm,
+          },
+        ];
+        if (icd) {
+          coding.push({
+            system: "http://hl7.org/fhir/sid/icd-10-cm",
+            code: icd.code,
+            display: icd.display,
+          });
+        }
+        return {
+          resource: {
+            resourceType,
+            id: it.id,
+            code: {
+              coding,
+              text: sentence,
+            },
+            ...(it.duration ? { onsetString: it.duration } : {}),
+            ...(it.procedureYear ? { performedString: it.procedureYear } : {}),
+            ...(it.lateralitySctid
+              ? {
+                  bodySite: [
+                    {
+                      coding: [
+                        {
+                          system: "http://snomed.info/sct",
+                          code: it.lateralitySctid,
+                          display: it.laterality || it.lateralitySctid,
+                        },
+                      ],
+                    },
+                  ],
+                }
+              : {}),
+          },
+        };
+      });
+
+    return {
+      resourceType: "Bundle",
+      type: "collection",
+      total: entries.length,
+      entry: entries,
+    };
+  }, [allItems, catalog]);
+
+  const fhirJson = useMemo(() => JSON.stringify(fhirBundle, null, 2), [fhirBundle]);
+
+  const copyFhir = async () => {
+    try {
+      await navigator.clipboard.writeText(fhirJson);
+      setCopiedFhir(true);
+      setTimeout(() => setCopiedFhir(false), 1600);
+    } catch {
+      // ignore
     }
-  }
-  const totalCount = allEntries.length;
-  const summaryText = totalCount
-    ? `${codedCount}/${totalCount} coded (${Math.round((codedCount / totalCount) * 100)}%)`
-    : "0 items";
+  };
 
   return (
-    <section className="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
-      {/* Tray Header */}
-      <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--content)]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="pulse-dot" />
-          <span className="font-semibold text-[var(--foreground)]">
-            Settled SNOMED CT Codes
-          </span>
-          <span className="text-[var(--muted-foreground)]">
-            (PoC demo view — never shown on production Rx)
-          </span>
+    <div className="flex flex-col gap-3">
+      {/* Segmented sub-tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          className="inline-flex rounded-[10px] border p-0.5"
+          style={{
+            background: "var(--bg-subtle)",
+            borderColor: "var(--border-subtle)",
+          }}
+        >
+          {(
+            [
+              ["graph", "SNOMED Graph"],
+              ["table", `Table (${allItems.length})`],
+              ["fhir", "FHIR R4 & Cross-Map"],
+              ["ranking", "Ranking & Cache"],
+            ] as [InspectorTab, string][]
+          ).map(([id, label]) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                className="clinioo-pressable rounded-[8px] px-2.5 py-1 text-xs font-medium"
+                style={{
+                  background: active ? "var(--bg-surface)" : "transparent",
+                  color: active ? "var(--text-primary)" : "var(--text-tertiary)",
+                  boxShadow: active ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[var(--muted-foreground)] tabular-nums">
-            {summaryText}
-          </span>
-          <div className="flex items-center p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-            {(["TABLE", "GRAPH"] as const).map((v) => {
-              const active = view === v;
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setView(v)}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                  }`}
-                >
-                  {v === "TABLE" ? "Table" : "SNOMED Graph"}
-                </button>
-              );
-            })}
-          </div>
+        <div
+          className="flex items-center gap-3 text-xs tabular-nums"
+          style={{ color: "var(--text-tertiary)" }}
+        >
+          {lastSearch && (
+            <>
+              <span>
+                Server{" "}
+                <strong style={{ color: "var(--accent-primary)" }}>
+                  {lastSearch.serverMs.toFixed(1)} ms
+                </strong>
+              </span>
+              {lastE2eMs !== null && (
+                <span>
+                  E2E <strong style={{ color: "var(--text-primary)" }}>{lastE2eMs} ms</strong>
+                </span>
+              )}
+              <span>
+                L1{" "}
+                <strong style={{ color: "var(--text-secondary)" }}>
+                  {lastSearch.totalL1Hits}
+                </strong>
+              </span>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Table View */}
-      {view === "TABLE" && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--content)]/60 text-[var(--muted-foreground)] border-b border-[var(--border)]">
-              <tr>
-                <th className="px-4 py-2 font-medium">Section</th>
-                <th className="px-4 py-2 font-medium">Prescription Line</th>
-                <th className="px-4 py-2 font-medium">Primary / Promoted Code</th>
-                <th className="px-4 py-2 font-medium">
-                  All Part-of-Speech SNOMED Codes
-                </th>
+      {/* TAB 1: Official SNOMED CT Diagramming Guideline SVG Graph */}
+      {tab === "graph" && (
+        <div
+          className={`space-y-3 overflow-y-auto ${compact ? "max-h-[260px]" : "max-h-[340px]"} pr-1`}
+        >
+          {allItems.length === 0 ? (
+            <div
+              className="rounded-[12px] border border-dashed px-4 py-6 text-center text-xs"
+              style={{
+                borderColor: "var(--border-strong)",
+                color: "var(--text-tertiary)",
+              }}
+            >
+              Add any clinical finding in the Workbench to inspect its live SNOMED CT
+              Diagramming Guideline graph, Laterality (272741003), and Next-Hop arrows.
+            </div>
+          ) : (
+            allItems.map((item) => {
+              const tpl = catalog[item.rootConceptId || item.conceptId || ""];
+              const isPromoted =
+                !item.isFreeText &&
+                Boolean(
+                  item.rootConceptId &&
+                    item.conceptId &&
+                    item.rootConceptId !== item.conceptId
+                );
+              const posCodes = buildPartOfSpeechCodes(item, slotCatalog).filter(
+                (sc) => sc.role !== "Root" && sc.conceptId !== "onsetString" && sc.conceptId !== "performedString"
+              );
+              const hops =
+                item.nextHops && item.nextHops.length > 0
+                  ? item.nextHops
+                  : tpl?.nextHops || [];
+
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-[12px] border p-3"
+                  style={{
+                    background: "var(--bg-surface)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                >
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold"
+                        style={{
+                          background: "var(--bg-subtle)",
+                          color: "var(--text-secondary)",
+                        }}
+                      >
+                        {SECTION_LABELS[item.uiContext]}
+                      </span>
+                      <span
+                        className="font-medium"
+                        style={{ color: "var(--text-primary)" }}
+                      >
+                        {buildPlainSentence(item, tpl)}
+                      </span>
+                    </div>
+                    <span
+                      className="font-mono text-[11px]"
+                      style={{ color: "var(--accent-primary)" }}
+                    >
+                      {item.isFreeText
+                        ? "Free-text (0ms escape)"
+                        : `${fhirTargetFor(item.uiContext, item)} · SCTID ${item.conceptId}`}
+                    </span>
+                  </div>
+
+                  {!item.isFreeText && (
+                    <div className="flex flex-wrap items-center gap-2.5 overflow-x-auto py-1">
+                      {/* Root / Promoted Official SNOMED Box */}
+                      <div
+                        className="rounded-[8px] px-3 py-1.5 text-xs"
+                        style={{
+                          background: isPromoted
+                            ? "var(--accent-soft)"
+                            : "var(--bg-subtle)",
+                          border: isPromoted
+                            ? "2px double var(--accent-primary)"
+                            : "1.5px solid var(--accent-primary)",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        <div
+                          className="font-mono text-[11px]"
+                          style={{ color: "var(--accent-primary)" }}
+                        >
+                          {item.conceptId}
+                          {isPromoted ? " · Promoted" : ""}
+                        </div>
+                        <div className="font-semibold">{item.preferredTerm}</div>
+                      </div>
+
+                      {/* Attribute Arrows + Qualifier Nodes */}
+                      {posCodes.map((sc, idx) => {
+                        const attr = snomedAttributeForRole(sc.role);
+                        return (
+                          <div
+                            key={`${sc.conceptId}-${idx}`}
+                            className="flex items-center gap-2"
+                          >
+                            <div className="flex items-center gap-1 text-[11px]">
+                              <span style={{ color: "var(--border-strong)" }}>──</span>
+                              <span
+                                className="rounded-full border px-2 py-0.5 font-mono text-[10px]"
+                                style={{
+                                  background: "var(--bg-subtle)",
+                                  borderColor: "var(--border-strong)",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
+                                {attr.id} | {attr.label}
+                              </span>
+                              <span style={{ color: "var(--accent-primary)" }}>→</span>
+                            </div>
+                            <div
+                              className="rounded-[8px] border px-2.5 py-1 text-xs"
+                              style={{
+                                background: "var(--bg-surface)",
+                                borderColor: "var(--border-strong)",
+                                color: "var(--text-primary)",
+                              }}
+                            >
+                              <div
+                                className="font-mono text-[10px]"
+                                style={{ color: "var(--text-tertiary)" }}
+                              >
+                                {sc.conceptId}
+                              </div>
+                              <div className="font-medium">{sc.label}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      {/* Clickable Dashed Next-Hop Arrows */}
+                      {hops.map((hop) => (
+                        <div
+                          key={`${hop.targetSection}-${hop.conceptId}`}
+                          className="flex items-center gap-1.5"
+                        >
+                          <span
+                            className="font-mono text-[11px]"
+                            style={{ color: "var(--text-tertiary)" }}
+                          >
+                            ╌╌{hop.tag}→
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onAddNextHop?.(hop)}
+                            title={`Add ${hop.displayLabel} to ${SECTION_LABELS[hop.targetSection]}`}
+                            className="clinioo-pressable rounded-[8px] border border-dashed px-2.5 py-1 text-left text-xs"
+                            style={{
+                              borderColor: "var(--accent-primary)",
+                              background: "var(--accent-soft)",
+                              color: "var(--text-primary)",
+                            }}
+                          >
+                            <div
+                              className="font-mono text-[10px]"
+                              style={{ color: "var(--accent-primary)" }}
+                            >
+                              {hop.conceptId} · + Add
+                            </div>
+                            <div className="font-medium">{hop.displayLabel}</div>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: Settled Table */}
+      {tab === "table" && (
+        <div
+          className={`overflow-x-auto overflow-y-auto rounded-[12px] border ${
+            compact ? "max-h-[260px]" : "max-h-[340px]"
+          }`}
+          style={{
+            borderColor: "var(--border-subtle)",
+            background: "var(--bg-surface)",
+          }}
+        >
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr
+                className="border-b"
+                style={{
+                  borderColor: "var(--border-subtle)",
+                  background: "var(--bg-subtle)",
+                  color: "var(--text-secondary)",
+                }}
+              >
+                <th className="px-3 py-2 font-semibold">Section</th>
+                <th className="px-3 py-2 font-semibold">Clinical Text</th>
+                <th className="px-3 py-2 font-semibold">SCTID</th>
+                <th className="px-3 py-2 font-semibold">ICD-10-CM</th>
+                <th className="px-3 py-2 font-semibold">FHIR R4</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {allEntries.length === 0 ? (
+            <tbody>
+              {allItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={4}
-                    className="px-4 py-5 text-center text-[var(--muted-foreground)]"
+                    colSpan={5}
+                    className="px-3 py-6 text-center"
+                    style={{ color: "var(--text-tertiary)" }}
                   >
-                    No settled SNOMED CT codes yet — add items above.
+                    No settled concepts yet.
                   </td>
                 </tr>
               ) : (
-                allEntries.map(({ sec, item }) => {
-                  const tpl = item.rootConceptId
-                    ? templates[item.rootConceptId]
-                    : undefined;
-                  const promoted =
-                    !item.isFreeText &&
-                    Boolean(item.conceptId) &&
-                    Boolean(item.rootConceptId) &&
-                    item.conceptId !== item.rootConceptId;
-                  const posCodes =
-                    item.partOfSpeechCodes && item.partOfSpeechCodes.length > 0
-                      ? item.partOfSpeechCodes
-                      : buildPartOfSpeechCodes(item, slotCatalog);
-
+                allItems.map((it) => {
+                  const tpl = catalog[it.rootConceptId || it.conceptId || ""];
+                  const icd = it.conceptId ? ICD10_CROSS_MAP[it.conceptId] : undefined;
                   return (
                     <tr
-                      key={item.id}
-                      className="hover:bg-[var(--content)]/40 transition-colors align-top"
+                      key={it.id}
+                      className="border-b last:border-b-0"
+                      style={{ borderColor: "var(--border-subtle)" }}
                     >
-                      <td className="px-4 py-2.5 font-medium text-[var(--muted-foreground)] whitespace-nowrap">
-                        {sec.label}
+                      <td
+                        className="px-3 py-2 whitespace-nowrap"
+                        style={{ color: "var(--text-tertiary)" }}
+                      >
+                        {SECTION_LABELS[it.uiContext]}
                       </td>
-                      <td className="px-4 py-2.5 text-[var(--foreground)] min-w-[200px]">
-                        {buildPlainSentence(item, tpl)}
+                      <td
+                        className="px-3 py-2 font-medium"
+                        style={{ color: "var(--text-primary)" }}
+                      >
+                        {buildPlainSentence(it, tpl)}
                       </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        {item.isFreeText ? (
-                          <span className="text-[var(--muted-foreground)] italic">
-                            Uncoded
-                          </span>
-                        ) : (
-                          <div className="space-y-0.5">
-                            <div>
-                              <span
-                                className={`font-mono font-semibold px-1.5 py-0.5 rounded ${
-                                  promoted
-                                    ? "bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/40"
-                                    : "bg-[var(--content)] border border-[var(--border)]"
-                                }`}
-                              >
-                                {item.conceptId}
-                              </span>
-                              {promoted && (
-                                <span className="ml-1 text-[var(--success)] font-medium">
-                                  ★ Promoted
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[var(--foreground)] font-medium">
-                              {item.preferredTerm}
-                            </div>
-                            <div className="font-mono text-[var(--muted-foreground)]">
-                              {fhirTargetFor(sec.key, item)}
-                            </div>
-                          </div>
-                        )}
+                      <td
+                        className="px-3 py-2 font-mono tabular-nums"
+                        style={{ color: "var(--accent-primary)" }}
+                      >
+                        {it.isFreeText ? "—" : it.conceptId}
                       </td>
-                      <td className="px-4 py-2.5">
-                        {item.isFreeText ? (
-                          <span className="font-mono text-[var(--muted-foreground)]">
-                            coding: [] (free text)
-                          </span>
-                        ) : (
-                          <div className="flex flex-wrap gap-1.5">
-                            {posCodes.map((p, i) => (
-                              <span
-                                key={`${p.role}-${p.conceptId}-${i}`}
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono"
-                              >
-                                <span className="text-[var(--muted-foreground)]">
-                                  {p.role}:
-                                </span>
-                                <strong className="text-[var(--foreground)]">
-                                  {p.conceptId}
-                                </strong>
-                                <span className="text-[var(--muted-foreground)] font-sans">
-                                  {p.label}
-                                </span>
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                      <td
+                        className="px-3 py-2 font-mono tabular-nums"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
+                        {icd ? icd.code : "—"}
+                      </td>
+                      <td
+                        className="px-3 py-2 font-mono"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
+                        {it.isFreeText ? "Unstructured" : fhirTargetFor(it.uiContext, it)}
                       </td>
                     </tr>
                   );
@@ -227,401 +495,163 @@ export function SettledCodesTray({
         </div>
       )}
 
-      {/* Official SNOMED CT Diagramming Guideline SVG Graph View */}
-      {view === "GRAPH" && (
-        <div className="p-4 space-y-3 overflow-x-auto bg-[var(--background)]/40">
-          {/* Legend */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block w-3 h-3 rounded-sm border-2 border-[var(--primary)] bg-[var(--primary)]/15" />
-                Promoted / Defined
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block w-3 h-3 rounded-sm border border-[var(--border)] bg-[var(--card)]" />
-                Component SNOMED
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block w-3 h-3 rounded-full border border-[var(--warning)] bg-[var(--warning)]/15" />
-                SNOMED Attribute
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block w-3 h-3 rounded-sm border border-dashed border-[var(--success)] bg-[var(--success)]/10" />
-                Clickable Next-Hop (Inv / Dx)
-              </span>
-            </div>
-            <span>
-              Click any dashed Next-Hop node to accept it into Investigation or Diagnosis
+      {/* TAB 3: FHIR R4 & Cross-Map */}
+      {tab === "fhir" && (
+        <div
+          className="rounded-[12px] border"
+          style={{
+            borderColor: "var(--border-subtle)",
+            background: "var(--bg-surface)",
+          }}
+        >
+          <div
+            className="flex items-center justify-between border-b px-3 py-2 text-xs"
+            style={{
+              borderColor: "var(--border-subtle)",
+              background: "var(--bg-subtle)",
+            }}
+          >
+            <span style={{ color: "var(--text-secondary)" }}>
+              FHIR R4 Bundle · {fhirBundle.total} coded resource
+              {fhirBundle.total === 1 ? "" : "s"}
             </span>
+            <button
+              type="button"
+              onClick={copyFhir}
+              className="clinioo-pressable rounded-[6px] border px-2 py-0.5 text-[11px] font-medium"
+              style={{
+                background: "var(--bg-surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-primary)",
+              }}
+            >
+              {copiedFhir ? "Copied JSON" : "Copy Bundle"}
+            </button>
           </div>
+          <pre
+            className={`overflow-auto p-3 font-mono text-[11px] leading-relaxed ${
+              compact ? "max-h-[220px]" : "max-h-[300px]"
+            }`}
+            style={{ color: "var(--text-primary)" }}
+          >
+            {fhirJson}
+          </pre>
+        </div>
+      )}
 
-          {allEntries.length === 0 ? (
-            <div className="py-6 text-center text-xs text-[var(--muted-foreground)]">
-              No settled SNOMED CT nodes yet — add items above.
+      {/* TAB 4: Ranking & Cache Telemetry */}
+      {tab === "ranking" && (
+        <div
+          className={`space-y-2 overflow-y-auto ${compact ? "max-h-[260px]" : "max-h-[340px]"}`}
+        >
+          {!lastSearch ? (
+            <div
+              className="rounded-[12px] border border-dashed px-4 py-6 text-center text-xs"
+              style={{
+                borderColor: "var(--border-strong)",
+                color: "var(--text-tertiary)",
+              }}
+            >
+              Type a query in the Workbench search input to inspect live L1/L2
+              ranking breakdown and context multiplier telemetry.
             </div>
           ) : (
-            <div className="space-y-4">
-              {allEntries.map(({ sec, item }) => {
-                if (item.isFreeText) {
-                  return (
-                    <div
-                      key={item.id}
-                      className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-xs text-[var(--muted-foreground)]"
-                    >
-                      <strong>{sec.label}:</strong> &ldquo;{item.preferredTerm}&rdquo; →{" "}
-                      <span className="font-mono">
-                        coding: [] (Free-Text Escape Hatch)
-                      </span>
-                    </div>
-                  );
-                }
-
-                const tpl = item.rootConceptId
-                  ? templates[item.rootConceptId]
-                  : undefined;
-                const promoted =
-                  Boolean(item.conceptId) &&
-                  Boolean(item.rootConceptId) &&
-                  item.conceptId !== item.rootConceptId;
-
-                const allPos =
-                  item.partOfSpeechCodes && item.partOfSpeechCodes.length > 0
-                    ? item.partOfSpeechCodes
-                    : buildPartOfSpeechCodes(item, slotCatalog);
-                const filteredPos = allPos.filter(
-                  (p) => !(p.role === "Root" && !promoted)
-                );
-                const rows: SlotCode[] =
-                  filteredPos.length > 0
-                    ? filteredPos
-                    : [
-                        {
-                          role: "Root",
-                          conceptId: item.conceptId || "",
-                          label: item.preferredTerm,
-                          fsn: item.fsn,
-                        },
-                      ];
-
-                const nextHops: NextHop[] =
-                  sec.key === "CHIEF_COMPLAINT"
-                    ? item.nextHops && item.nextHops.length > 0
-                      ? item.nextHops
-                      : tpl?.nextHops || []
-                    : [];
-
-                const rowH = 44;
-                const padY = 18;
-                const maxRows = Math.max(rows.length, nextHops.length, 1);
-                const svgH = Math.max(96, maxRows * rowH + padY * 2);
-                const hasNext = nextHops.length > 0;
-                const svgW = hasNext ? 1160 : 860;
-                const rootY = svgH / 2;
-                const rgX = 278;
-                const bracketRightX = 816;
-                const nextX = 898;
-                const firstCompY = padY + rowH / 2;
-                const lastCompY = padY + (rows.length - 1) * rowH + rowH / 2;
-                const bracketTopY = firstCompY - 14;
-                const bracketBotY = lastCompY + 14;
-                const bracketMidY = (bracketTopY + bracketBotY) / 2;
-                const markerId = `arrow-${item.id.replace(/[^a-zA-Z0-9]/g, "")}`;
-
-                return (
+            <>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  ["Server Latency", `${lastSearch.serverMs.toFixed(2)} ms`],
+                  ["L1 / L2 Split", `${lastSearch.l1Ms.toFixed(1)} / ${lastSearch.l2Ms.toFixed(1)} ms`],
+                  ["Context Scope", SECTION_LABELS[activeTab]],
+                  ["Fuzzy Fallback", lastSearch.usedFuzzyFallback ? "Active (Amber)" : "Direct L1"],
+                ].map(([k, v]) => (
                   <div
-                    key={item.id}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-1.5"
+                    key={k}
+                    className="rounded-[10px] border px-3 py-2"
+                    style={{
+                      background: "var(--bg-surface)",
+                      borderColor: "var(--border-subtle)",
+                    }}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[var(--foreground)]">
-                        <span className="text-[var(--muted-foreground)] mr-1.5">
-                          {sec.label}:
-                        </span>
-                        {buildPlainSentence(item, tpl)}
-                      </span>
-                      <span className="font-mono text-[var(--muted-foreground)]">
-                        {fhirTargetFor(sec.key, item)}
-                        {hasNext ? " · leads to → Next-Hop Dx/Inv" : ""}
-                      </span>
-                    </div>
-
-                    <svg
-                      viewBox={`0 0 ${svgW} ${svgH}`}
-                      className="w-full min-w-[780px] h-auto block"
-                      role="img"
-                      aria-label={`SNOMED CT graph for ${item.preferredTerm}`}
+                    <div
+                      className="text-[11px]"
+                      style={{ color: "var(--text-tertiary)" }}
                     >
-                      <defs>
-                        <marker
-                          id={markerId}
-                          viewBox="0 0 10 10"
-                          refX="8"
-                          refY="5"
-                          markerWidth="6"
-                          markerHeight="6"
-                          orient="auto-start-reverse"
-                        >
-                          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
-                        </marker>
-                      </defs>
-
-                      {/* Primary Concept Box (double-bordered if lexically promoted) */}
-                      {promoted && (
-                        <rect
-                          x={8}
-                          y={rootY - 26}
-                          width={236}
-                          height={52}
-                          rx={8}
-                          fill="none"
-                          stroke="var(--primary)"
-                          strokeWidth={1.5}
-                          opacity={0.45}
-                        />
-                      )}
-                      <rect
-                        x={12}
-                        y={rootY - 22}
-                        width={228}
-                        height={44}
-                        rx={6}
-                        fill="var(--card)"
-                        stroke="var(--primary)"
-                        strokeWidth={promoted ? 2 : 1.5}
-                      />
-                      <text
-                        x={24}
-                        y={rootY - 4}
-                        fontSize="12.5"
-                        fontWeight="700"
-                        fill="var(--foreground)"
-                      >
-                        {truncate(item.preferredTerm, 24)}
-                      </text>
-                      <text
-                        x={24}
-                        y={rootY + 13}
-                        fontSize="11.5"
-                        fontFamily="ui-monospace, monospace"
-                        fill="var(--primary)"
-                      >
-                        {item.conceptId}
-                        {promoted ? " ★ Promoted" : ""}
-                      </text>
-
-                      {/* Role Group Connector + Circle */}
-                      <line
-                        x1={240}
-                        y1={rootY}
-                        x2={rgX - 10}
-                        y2={rootY}
-                        stroke="var(--border)"
-                        strokeWidth={1.5}
-                      />
-                      <circle
-                        cx={rgX}
-                        cy={rootY}
-                        r={10}
-                        fill="var(--card)"
-                        stroke="var(--warning)"
-                        strokeWidth={1.8}
-                      />
-                      <circle cx={rgX} cy={rootY} r={3.5} fill="var(--warning)" />
-
-                      {/* Part-of-Speech Attribute & Value Branches */}
-                      {rows.map((p, i) => {
-                        const y = padY + i * rowH + rowH / 2;
-                        const effectiveRole = LATERALITY_SCTIDS.has(p.conceptId)
-                          ? "Laterality"
-                          : p.role;
-                        const attr = ATTR_META[effectiveRole] || {
-                          sctid: "attr",
-                          label: effectiveRole,
-                        };
-                        const isFhir =
-                          effectiveRole === "Onset (FHIR)" ||
-                          effectiveRole === "Performed (FHIR)";
-                        const attrColor = isFhir
-                          ? "var(--muted-foreground)"
-                          : "var(--warning)";
-                        return (
-                          <g key={`${p.role}-${p.conceptId}-${i}`}>
-                            <path
-                              d={`M ${rgX + 10} ${rootY} C ${rgX + 35} ${rootY}, ${rgX + 25} ${y}, ${rgX + 50} ${y}`}
-                              fill="none"
-                              stroke="var(--border)"
-                              strokeWidth={1.5}
-                            />
-                            <rect
-                              x={rgX + 50}
-                              y={y - 15}
-                              width={186}
-                              height={30}
-                              rx={15}
-                              fill="var(--card)"
-                              stroke={attrColor}
-                              strokeWidth={1.3}
-                            />
-                            <text
-                              x={rgX + 143}
-                              y={y - 1}
-                              textAnchor="middle"
-                              fontSize="12"
-                              fontWeight="600"
-                              fill="var(--foreground)"
-                            >
-                              {attr.label}
-                            </text>
-                            <text
-                              x={rgX + 143}
-                              y={y + 11}
-                              textAnchor="middle"
-                              fontSize="10.5"
-                              fontFamily="ui-monospace, monospace"
-                              fill="var(--muted-foreground)"
-                            >
-                              {attr.sctid}
-                            </text>
-                            <line
-                              x1={rgX + 236}
-                              y1={y}
-                              x2={rgX + 268}
-                              y2={y}
-                              stroke="var(--border)"
-                              strokeWidth={1.5}
-                              markerEnd={`url(#${markerId})`}
-                            />
-                            <rect
-                              x={rgX + 272}
-                              y={y - 16}
-                              width={248}
-                              height={32}
-                              rx={6}
-                              fill="var(--card)"
-                              stroke={isFhir ? "var(--border)" : "var(--primary)"}
-                              strokeDasharray={isFhir ? "4 3" : undefined}
-                              strokeWidth={1.2}
-                            />
-                            <text
-                              x={rgX + 284}
-                              y={y - 1}
-                              fontSize="12"
-                              fontWeight="600"
-                              fill="var(--foreground)"
-                            >
-                              {truncate(p.label, 24)}
-                            </text>
-                            <text
-                              x={rgX + 284}
-                              y={y + 12}
-                              fontSize="11"
-                              fontFamily="ui-monospace, monospace"
-                              fill="var(--muted-foreground)"
-                            >
-                              {p.conceptId}
-                            </text>
-                          </g>
-                        );
-                      })}
-
-                      {/* Grouping Bracket `]` spanning ALL component rows -> feeds Next-Hop arrows from center */}
-                      {hasNext && (
-                        <g>
-                          <path
-                            d={`M 804 ${bracketTopY} L ${bracketRightX} ${bracketTopY} L ${bracketRightX} ${bracketBotY} L 804 ${bracketBotY}`}
-                            fill="none"
-                            stroke="var(--primary)"
-                            strokeWidth={1.6}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            opacity={0.7}
-                          />
-                          <circle
-                            cx={bracketRightX}
-                            cy={bracketMidY}
-                            r={3}
-                            fill="var(--primary)"
-                          />
-                        </g>
-                      )}
-
-                      {/* Interactive Next-Hop Clinical Pathway Column (Dx? / Inv?) */}
-                      {hasNext &&
-                        nextHops.map((nh, i) => {
-                          const y = padY + i * rowH + rowH / 2;
-                          const added = committedBySection[nh.targetSection].some(
-                            (x) => x.conceptId === nh.conceptId
-                          );
-                          const strokeCol = added
-                            ? "var(--success)"
-                            : "var(--primary)";
-                          return (
-                            <g key={`${nh.targetSection}-${nh.conceptId}`}>
-                              <path
-                                d={`M ${bracketRightX + 3} ${bracketMidY} C ${bracketRightX + 42} ${bracketMidY}, ${nextX - 42} ${y}, ${nextX - 6} ${y}`}
-                                fill="none"
-                                stroke={strokeCol}
-                                strokeWidth={1.5}
-                                strokeDasharray={added ? undefined : "5 4"}
-                                markerEnd={`url(#${markerId})`}
-                              />
-                              <g
-                                onClick={() => {
-                                  if (!added) onAcceptNextHop(nh);
-                                }}
-                                style={{ cursor: added ? "default" : "pointer" }}
-                              >
-                                <rect
-                                  x={nextX}
-                                  y={y - 16}
-                                  width={248}
-                                  height={32}
-                                  rx={6}
-                                  fill={
-                                    added
-                                      ? "color-mix(in srgb, var(--success) 12%, var(--card))"
-                                      : "var(--card)"
-                                  }
-                                  stroke={strokeCol}
-                                  strokeDasharray={added ? undefined : "5 3"}
-                                  strokeWidth={1.4}
-                                />
-                                <text
-                                  x={nextX + 10}
-                                  y={y - 1}
-                                  fontSize="12"
-                                  fontWeight="600"
-                                  fill="var(--foreground)"
-                                >
-                                  {added ? "✓ " : "+ "}
-                                  {truncate(nh.displayLabel, 22)}
-                                </text>
-                                <text
-                                  x={nextX + 10}
-                                  y={y + 12}
-                                  fontSize="11"
-                                  fontFamily="ui-monospace, monospace"
-                                  fill={
-                                    added
-                                      ? "var(--success)"
-                                      : "var(--muted-foreground)"
-                                  }
-                                >
-                                  {nh.tag} · {nh.conceptId}
-                                  {added ? " (Added)" : " · click to add"}
-                                </text>
-                              </g>
-                            </g>
-                          );
-                        })}
-                    </svg>
+                      {k}
+                    </div>
+                    <div
+                      className="mt-0.5 text-xs font-semibold tabular-nums"
+                      style={{ color: "var(--text-primary)" }}
+                    >
+                      {v}
+                    </div>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+              <div
+                className="overflow-x-auto rounded-[10px] border"
+                style={{
+                  borderColor: "var(--border-subtle)",
+                  background: "var(--bg-surface)",
+                }}
+              >
+                <table className="w-full text-left text-xs tabular-nums">
+                  <thead>
+                    <tr
+                      className="border-b"
+                      style={{
+                        borderColor: "var(--border-subtle)",
+                        background: "var(--bg-subtle)",
+                        color: "var(--text-secondary)",
+                      }}
+                    >
+                      <th className="px-3 py-1.5">Concept</th>
+                      <th className="px-3 py-1.5">Tier</th>
+                      <th className="px-3 py-1.5">L1</th>
+                      <th className="px-3 py-1.5">L2</th>
+                      <th className="px-3 py-1.5">Usage Boost</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lastSearch.matchedConcepts.slice(0, 6).map((c) => (
+                      <tr
+                        key={c.conceptId}
+                        className="border-b last:border-b-0"
+                        style={{ borderColor: "var(--border-subtle)" }}
+                      >
+                        <td
+                          className="px-3 py-1.5 font-medium"
+                          style={{ color: "var(--text-primary)" }}
+                        >
+                          {c.displayLabel}{" "}
+                          <span
+                            className="font-mono text-[10px]"
+                            style={{ color: "var(--text-tertiary)" }}
+                          >
+                            {c.conceptId}
+                          </span>
+                        </td>
+                        <td className="px-3 py-1.5 font-mono text-[11px]">
+                          {c.matchTier}
+                        </td>
+                        <td className="px-3 py-1.5">{c.l1Score.toFixed(2)}</td>
+                        <td
+                          className="px-3 py-1.5 font-semibold"
+                          style={{ color: "var(--accent-primary)" }}
+                        >
+                          {c.l2Score.toFixed(2)}
+                        </td>
+                        <td className="px-3 py-1.5">
+                          +{c.usageBoost.toFixed(2)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }

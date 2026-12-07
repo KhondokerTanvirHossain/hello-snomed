@@ -1,21 +1,36 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "OPD Clinical Search Workbench",
-  description: "Keyboard-first SNOMED CT OPD encounter autocomplete powered by Lucene 10.6 + L2 ranking.",
+  title: "Clinioo — Clinical Intelligence, Zero Friction",
+  description:
+    "Sub-10ms SNOMED CT clinical documentation workbench, interactive 3D knowledge graph explorer, and deterministic FHIR R4 API.",
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('clinioo-theme');
+    var theme = (saved === 'dark' || saved === 'light') ? saved : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -25,11 +40,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="dark"
+      data-route="overview"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#F8FAFC] text-[#0F172A] font-sans selection:bg-[#CCFBF1] selection:text-[#0F766E]">
-        {children}
-      </body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

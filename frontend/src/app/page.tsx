@@ -1,5 +1,5 @@
-import { ClinicalWorkbench } from "../components/ClinicalWorkbench";
+import { CliniooApp } from "../components/CliniooApp";
 
-export default function Home() {
-  return <ClinicalWorkbench />;
+export default function HomePage() {
+  return <CliniooApp />;
 }

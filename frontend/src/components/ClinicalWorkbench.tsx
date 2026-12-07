@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import type {
-  CommitRequest,
   CommittedEncounterItem,
-  CompoundMacro,
-  GuidedCatalogResponse,
   GuidedTemplate,
   HistoryCategory,
   MatchedConcept,
@@ -18,121 +16,69 @@ import type {
   UiContext,
   VitalsState,
 } from "../types/search";
+import { commitEncounterItem, searchTerminology } from "../lib/api";
 import {
   ALLERGY_REACTION_OPTS,
   ALLERGY_SEVERITY_OPTS,
+  applyMutuallyExclusiveSlotGuard,
+  buildPartOfSpeechCodes,
+  buildPlainSentence,
   CHRONIC_CONTROL_OPTS,
   CHRONIC_STATUS_OPTS,
   CHRONIC_YEAR_OPTS,
-  DURATION_LABELS,
-  DURATION_OPTS,
+  DURATION_UNITS,
+  type DurationUnit,
   FAMILY_RELATIVE_OPTS,
+  formatDurationFromNumUnit,
+  formatDurationLabel,
+  parseDurationNumUnit,
+  resolveLexicalPromotion,
   SOCIAL_STATUS_OPTS,
   SURGICAL_YEAR_OPTS,
-  buildPartOfSpeechCodes,
-  resolveLexicalPromotion,
+  TIER2_ONSET_OPTS,
+  TIER2_SEVERITY_OPTS,
 } from "../lib/clinicalSentence";
+import {
+  type EncounterMap,
+  parseVoiceTranscript,
+  SCENARIO_PRESETS,
+  VOICE_SAMPLE_SCRIPTS,
+  type VoiceStagedDraft,
+} from "../lib/presets";
+import { CliniOwl } from "./CliniOwl";
 import { InspectorDrawer } from "./InspectorDrawer";
-import { SettledCodesTray } from "./SettledCodesTray";
 import { PrintPreviewModal } from "./PrintPreviewModal";
+import { SettledCodesTray } from "./SettledCodesTray";
+import type { UniverseNode } from "./MatteBubbleUniverse";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080";
+const DynamicMatteBubbleUniverse = dynamic(
+  () => import("./MatteBubbleUniverse").then((m) => m.MatteBubbleUniverse),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="flex h-[320px] items-center justify-center rounded-[12px] border text-xs"
+        style={{
+          background: "var(--bg-subtle)",
+          borderColor: "var(--border-subtle)",
+          color: "var(--text-tertiary)",
+        }}
+      >
+        Loading SNOMED CT Universe…
+      </div>
+    ),
+  }
+);
 
-interface TryDemo {
-  q: string;
-  label: string;
-  mode?: SearchMode;
-}
-
-interface SectionConfig {
-  key: UiContext;
-  label: string;
-  listTitle: string;
-  placeholder: string;
-  emptyMsg: string;
-  tries: TryDemo[];
-}
-
-const SECTIONS: SectionConfig[] = [
-  {
-    key: "CHIEF_COMPLAINT",
-    label: "C/C List",
-    listTitle: "C/C LIST",
-    placeholder:
-      "Search complaint (low back pain, nasal obstruction, headache, loose motion)...",
-    emptyMsg: "No complaint added yet",
-    tries: [
-      { q: "Low back pain", label: "low back pain (GUIDED)", mode: "GUIDED" },
-      { q: "Fever", label: "fever (GUIDED)", mode: "GUIDED" },
-      { q: "Nasal obstruction", label: "nasal obstruction (GUIDED)", mode: "GUIDED" },
-      { q: "Headache", label: "headache (GUIDED)", mode: "GUIDED" },
-      { q: "fevr", label: "fevr (fuzzy safety)" },
-    ],
-  },
-  {
-    key: "MEDICAL_HISTORY",
-    label: "Medical History",
-    listTitle: "HISTORY LIST",
-    placeholder: "Search history (HTN + DM, K/C/O HTN, H/O RTA, H/O Stroke)...",
-    emptyMsg: "No history added yet",
-    tries: [
-      { q: "HTN + DM", label: "HTN + DM (2-code macro)" },
-      { q: "H/O RTA", label: "H/O RTA" },
-      { q: "K/C/O HTN", label: "K/C/O HTN" },
-      { q: "H/O Stroke", label: "H/O Stroke" },
-    ],
-  },
-  {
-    key: "ON_EXAMINATION",
-    label: "On Examination",
-    listTitle: "PHYSICAL FINDINGS",
-    placeholder: "Search O/E sign (jaundice, trachea, stony dull, flanks full, I(Olfactory))...",
-    emptyMsg: "No finding added yet",
-    tries: [
-      { q: "jaundice", label: "jaundice (grade)", mode: "GUIDED" },
-      { q: "trachea", label: "trachea (position)", mode: "GUIDED" },
-      { q: "stony dull", label: "stony dull" },
-      { q: "flanks full", label: "flanks full (+site)" },
-      { q: "I(Olfactory)", label: "I(Olfactory)", mode: "GUIDED" },
-    ],
-  },
-  {
-    key: "INVESTIGATION",
-    label: "Investigation",
-    listTitle: "INVESTIGATION LIST",
-    placeholder: "Search investigation (CBC, MRI L/S spine, MRI brain, RBS, ECG)...",
-    emptyMsg: "No investigation added yet",
-    tries: [
-      { q: "CBC", label: "CBC" },
-      { q: "mri brain", label: "mri brain" },
-      { q: "blood sugar - random", label: "blood sugar - random" },
-      { q: "Urine R/M/E", label: "Urine R/M/E" },
-    ],
-  },
-  {
-    key: "DIAGNOSIS",
-    label: "Diagnosis",
-    listTitle: "DIAGNOSIS LIST",
-    placeholder: "Search diagnosis (lumbosacral radiculopathy, migraine, faryng, nemonia)...",
-    emptyMsg: "No diagnosis added yet",
-    tries: [
-      { q: "neumonia", label: "neumonia (phonetic)" },
-      { q: "nemonia", label: "nemonia (fuzzy safety)" },
-      { q: "faryng", label: "faryng (phonetic)" },
-      { q: "HTN + DM", label: "HTN + DM (macro)" },
-    ],
-  },
+const TABS: { id: UiContext; label: string; actionLabel: string }[] = [
+  { id: "CHIEF_COMPLAINT", label: "C/C List", actionLabel: "Elaborate" },
+  { id: "MEDICAL_HISTORY", label: "Medical History", actionLabel: "Specify" },
+  { id: "ON_EXAMINATION", label: "On Examination", actionLabel: "Specify" },
+  { id: "INVESTIGATION", label: "Investigation", actionLabel: "Notes" },
+  { id: "DIAGNOSIS", label: "Diagnosis", actionLabel: "Specify" },
 ];
 
-const INITIAL_COMMITTED: Record<UiContext, CommittedEncounterItem[]> = {
-  CHIEF_COMPLAINT: [],
-  MEDICAL_HISTORY: [],
-  ON_EXAMINATION: [],
-  INVESTIGATION: [],
-  DIAGNOSIS: [],
-};
-
-const HISTORY_CATEGORY_TABS: { id: HistoryCategory; label: string }[] = [
+const HISTORY_FILTERS: { id: HistoryCategory; label: string }[] = [
   { id: "ALL", label: "All" },
   { id: "CHRONIC", label: "Chronic" },
   { id: "SURGICAL", label: "Surgical" },
@@ -141,1234 +87,1194 @@ const HISTORY_CATEGORY_TABS: { id: HistoryCategory; label: string }[] = [
   { id: "SOCIAL", label: "Social" },
 ];
 
-const OE_SYSTEM_TABS: { id: OeSystem; label: string }[] = [
-  { id: "ALL", label: "All O/E" },
+const OE_FILTERS: { id: OeSystem; label: string }[] = [
+  { id: "ALL", label: "All" },
   { id: "GENERAL", label: "General" },
-  { id: "CARDIOVASCULAR", label: "CVS" },
+  { id: "CARDIOVASCULAR", label: "Cardiovascular" },
   { id: "RESPIRATORY", label: "Respiratory" },
   { id: "ABDOMINAL", label: "Abdominal" },
-  { id: "NEUROLOGICAL", label: "Neuro" },
+  { id: "NEUROLOGICAL", label: "Neurological" },
   { id: "LOCOMOTOR", label: "Locomotor" },
   { id: "UROGENITAL", label: "Urogenital" },
 ];
 
-const DX_STATUSES = ["Provisional", "Confirmed"] as const;
-
-function renderHighlightedTerm(term: string, query: string): React.ReactNode {
-  const tokens = query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((t) => t.length > 0);
-  if (tokens.length === 0) return term;
-
-  const parts = term.split(/(\s+)/);
-  return parts.map((part, idx) => {
-    if (/^\s+$/.test(part)) {
-      return <React.Fragment key={idx}>{part}</React.Fragment>;
-    }
-    const lowerPart = part.toLowerCase();
-    const matchedToken = tokens.find((tok) => lowerPart.startsWith(tok));
-    if (matchedToken) {
-      return (
-        <React.Fragment key={idx}>
-          <span className="font-semibold text-[var(--foreground)]">
-            {part.slice(0, matchedToken.length)}
-          </span>
-          <span>{part.slice(matchedToken.length)}</span>
-        </React.Fragment>
-      );
-    }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
-}
-
-interface GuidedSessionState {
-  rootConceptId: string;
-  rootLabel: string;
-  selectedRank: number;
-  template: GuidedTemplate;
-  site: string | null;
-  cause: string | null;
-  laterality: string | null;
-  duration: string | null;
-  severity: string | null;
-  showMore: boolean;
-  oeSystem?: string | null;
-  lateralitySctid?: string | null;
-  secondarySctid?: string | null;
-  secondaryRole?: string | null;
-  secondaryFsn?: string | null;
-  fhirTarget?: string | null;
-}
-
-type PopoverField =
-  | "site"
-  | "cause"
-  | "laterality"
-  | "duration"
-  | "severity"
-  | "status"
-  | "controlStatus"
-  | "procedureYear"
-  | "reaction"
-  | "relative"
-  | "code";
-
-interface OpenPopoverState {
+interface MicroPopoverState {
   itemId: string;
-  field: PopoverField;
+  slot: "site" | "cause" | "laterality" | "duration";
+  x: number;
+  y: number;
 }
 
-interface EmptyQueryCacheEntry {
-  nextSymptomChips: QuickChip[];
-  crossSectionChips: QuickChip[];
-  frequentChips: QuickChip[];
-  pertinentNegativeChips: QuickChip[];
-  compoundMacros: CompoundMacro[];
+interface ClinicalWorkbenchProps {
+  encounter: EncounterMap;
+  setEncounter: React.Dispatch<React.SetStateAction<EncounterMap>>;
+  vitals: VitalsState;
+  setVitals: React.Dispatch<React.SetStateAction<VitalsState>>;
+  catalog: Record<string, GuidedTemplate>;
+  slotCatalog: Record<string, SlotCode[]>;
+  backendStatus: "online" | "offline" | "checking";
+  onBackendStatusChange: (status: "online" | "offline") => void;
+  theme: "light" | "dark";
+  activeTab: UiContext;
+  setActiveTab: (tab: UiContext) => void;
+  onSelectUniverseNode?: (node: UniverseNode) => void;
 }
 
-export function ClinicalWorkbench() {
-  const [activeKey, setActiveKey] = useState<UiContext>("CHIEF_COMPLAINT");
+export function ClinicalWorkbench({
+  encounter,
+  setEncounter,
+  vitals,
+  setVitals,
+  catalog,
+  slotCatalog,
+  backendStatus,
+  onBackendStatusChange,
+  theme,
+  activeTab,
+  setActiveTab,
+  onSelectUniverseNode,
+}: ClinicalWorkbenchProps) {
+  const [viewMode, setViewMode] = useState<"clinician" | "studio">("clinician");
+  const [searchMode, setSearchMode] = useState<SearchMode>("GUIDED");
   const [historyCategory, setHistoryCategory] = useState<HistoryCategory>("ALL");
   const [oeSystem, setOeSystem] = useState<OeSystem>("ALL");
-  const [mode, setMode] = useState<SearchMode>("GUIDED");
+  const [activePresetId, setActivePresetId] = useState<string>("empty");
+
   const [query, setQuery] = useState("");
-  const [committedBySection, setCommittedBySection] =
-    useState<Record<UiContext, CommittedEncounterItem[]>>(INITIAL_COMMITTED);
-  const [templates, setTemplates] = useState<Record<string, GuidedTemplate>>({});
-  const [slotCatalog, setSlotCatalog] = useState<Record<string, SlotCode[]>>({});
-  const [searchResponse, setSearchResponse] = useState<SearchResponse | null>(null);
-  const [nextSymptomChips, setNextSymptomChips] = useState<QuickChip[]>([]);
-  const [crossSectionChips, setCrossSectionChips] = useState<QuickChip[]>([]);
-  const [frequentChips, setFrequentChips] = useState<QuickChip[]>([]);
-  const [pertinentNegativeChips, setPertinentNegativeChips] = useState<QuickChip[]>([]);
-  const [compoundMacros, setCompoundMacros] = useState<CompoundMacro[]>([]);
-  const [activeIndex, setActiveIndex] = useState<number>(-1);
-  const [fuzzyWarning, setFuzzyWarning] = useState(false);
-  const [latency, setLatency] = useState<{ serverMs: number; e2eMs: number } | null>(null);
-  const [guidedSession, setGuidedSession] = useState<GuidedSessionState | null>(null);
-  const [openPopover, setOpenPopover] = useState<OpenPopoverState | null>(null);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [inspectorOpen, setInspectorOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [vitals, setVitals] = useState<VitalsState>({
-    pulse: "78",
-    bp: "",
-    temp: "98.4",
-    rr: "16",
-    wt: "62",
-    ht: "",
-  });
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(-1);
+  const [searchRes, setSearchRes] = useState<SearchResponse | null>(null);
+  const [lastE2eMs, setLastE2eMs] = useState<number | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  const [tier2OpenIds, setTier2OpenIds] = useState<Record<string, boolean>>({});
+  const [microPopover, setMicroPopover] = useState<MicroPopoverState | null>(null);
+  const [printOpen, setPrintOpen] = useState(false);
+
+  // Voice-to-Slot staging
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceScriptsOpen, setVoiceScriptsOpen] = useState(false);
+  const [voiceDraft, setVoiceDraft] = useState<VoiceStagedDraft | null>(null);
+
+  // Studio Universe selection
+  const [studioSelectedNodeId, setStudioSelectedNodeId] = useState<string | null>(null);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const emptyCacheRef = useRef<Map<string, EmptyQueryCacheEntry>>(new Map());
-  const toastTimerRef = useRef<number | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 3500);
-  }, []);
+  const activeItems = useMemo(() => encounter[activeTab] || [], [encounter, activeTab]);
+  const addedConceptIds = useMemo(() => {
+    const s = new Set<string>();
+    for (const it of activeItems) {
+      if (it.conceptId) s.add(it.conceptId);
+      if (it.rootConceptId) s.add(it.rootConceptId);
+    }
+    return s;
+  }, [activeItems]);
 
-  // Hydrate guided templates + part-of-speech SNOMED catalog directly from backend on mount
-  useEffect(() => {
-    fetch(`${API_BASE}/api/guided/catalog`)
-      .then((res) => (res.ok ? (res.json() as Promise<GuidedCatalogResponse>) : null))
-      .then((data) => {
-        if (data) {
-          setTemplates(data.templates || {});
-          setSlotCatalog(data.slotSnomedCodes || {});
+  const allEncounterConceptIds = useMemo(() => {
+    const ids: string[] = [];
+    for (const list of Object.values(encounter)) {
+      for (const it of list) {
+        if (it.conceptId) ids.push(it.conceptId);
+        if (it.rootConceptId && it.rootConceptId !== it.conceptId) {
+          ids.push(it.rootConceptId);
         }
-      })
-      .catch(() => {
-        // Error banner handled by search calls
-      });
-  }, []);
+      }
+    }
+    return ids;
+  }, [encounter]);
 
-  const currentSection = useMemo(
-    () => SECTIONS.find((s) => s.key === activeKey) ?? SECTIONS[0],
-    [activeKey]
-  );
-  const currentIdx = useMemo(
-    () => SECTIONS.findIndex((s) => s.key === activeKey),
-    [activeKey]
-  );
-  const nextSection = SECTIONS[(currentIdx + 1) % SECTIONS.length];
-
-  const currentItems = committedBySection[activeKey];
-  const currentActiveIds = useMemo(
+  const ccConceptIds = useMemo(
     () =>
-      currentItems
-        .map((item) => item.conceptId)
-        .filter((id): id is string => Boolean(id)),
-    [currentItems]
-  );
-  const activeConceptsKey = useMemo(
-    () => currentActiveIds.join(","),
-    [currentActiveIds]
-  );
-  const committedIdSet = useMemo(
-    () => new Set(currentActiveIds),
-    [currentActiveIds]
+      (encounter.CHIEF_COMPLAINT || [])
+        .map((i) => i.rootConceptId || i.conceptId)
+        .filter((x): x is string => Boolean(x)),
+    [encounter.CHIEF_COMPLAINT]
   );
 
-  // Committed Chief Complaint rootConceptIds drive cross-section pre-warming in Investigation & Diagnosis
-  const ccConceptsKey = useMemo(
-    () =>
-      committedBySection.CHIEF_COMPLAINT
-        .map((item) => item.rootConceptId || item.conceptId)
-        .filter((id): id is string => Boolean(id))
-        .join(","),
-    [committedBySection.CHIEF_COMPLAINT]
-  );
-
+  // Live GET /api/search effect (both empty query for chips + typed query for results)
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setElapsedSeconds((s) => s + 1);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
 
-  const timerText = useMemo(() => {
-    const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
-    const s = String(elapsedSeconds % 60).padStart(2, "0");
-    return `${m}:${s} / 07:00`;
-  }, [elapsedSeconds]);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  // Fetch & memoize q="" chips per (section, historyCategory, oeSystem, activeConcepts, ccConcepts) for 0ms render
-  useEffect(() => {
-    const histKey = activeKey === "MEDICAL_HISTORY" ? historyCategory : "ALL";
-    const oeKey = activeKey === "ON_EXAMINATION" ? oeSystem : "ALL";
-    const cacheKey = `${activeKey}::${histKey}::${oeKey}::${activeConceptsKey}::${ccConceptsKey}`;
-    const cached = emptyCacheRef.current.get(cacheKey);
-    if (cached) {
-      setNextSymptomChips(cached.nextSymptomChips);
-      setCrossSectionChips(cached.crossSectionChips);
-      setFrequentChips(cached.frequentChips);
-      setPertinentNegativeChips(cached.pertinentNegativeChips);
-      setCompoundMacros(cached.compoundMacros);
-      return;
-    }
-
-    const controller = new AbortController();
-    const params = new URLSearchParams({
-      q: "",
-      uiContext: activeKey,
-      mode,
-    });
-    if (activeKey === "MEDICAL_HISTORY") {
-      params.set("historyCategory", historyCategory);
-    }
-    if (activeKey === "ON_EXAMINATION") {
-      params.set("oeSystem", oeSystem);
-    }
-    if (activeConceptsKey) params.set("activeConcepts", activeConceptsKey);
-    if (ccConceptsKey) params.set("ccConcepts", ccConceptsKey);
-
-    fetch(`${API_BASE}/api/search?${params.toString()}`, {
-      signal: controller.signal,
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<SearchResponse>;
-      })
-      .then((data) => {
-        const entry: EmptyQueryCacheEntry = {
-          nextSymptomChips: data.nextSymptomChips,
-          crossSectionChips: data.crossSectionChips,
-          frequentChips: data.frequentChips,
-          pertinentNegativeChips: data.pertinentNegativeChips,
-          compoundMacros: data.compoundMacros,
-        };
-        emptyCacheRef.current.set(cacheKey, entry);
-        setNextSymptomChips(data.nextSymptomChips);
-        setCrossSectionChips(data.crossSectionChips);
-        setFrequentChips(data.frequentChips);
-        setPertinentNegativeChips(data.pertinentNegativeChips);
-        setCompoundMacros(data.compoundMacros);
-        setApiError(null);
-      })
-      .catch((err) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setApiError("Backend search engine unreachable on localhost:8080");
-      });
-
-    return () => controller.abort();
-  }, [activeKey, historyCategory, oeSystem, activeConceptsKey, ccConceptsKey, mode]);
-
-  // Direct 0ms-debounce search with AbortController
-  const executeSearch = useCallback(
-    async (
-      nextQuery: string,
-      nextContext: UiContext,
-      nextHistCat: HistoryCategory,
-      nextOeSys: OeSystem,
-      nextMode: SearchMode,
-      activeKeyCsv: string,
-      ccKeyCsv: string
-    ) => {
-      abortRef.current?.abort();
-
-      if (nextQuery.trim().length === 0) {
-        setSearchResponse(null);
-        setActiveIndex(-1);
-        setFuzzyWarning(false);
-        const histKey = nextContext === "MEDICAL_HISTORY" ? nextHistCat : "ALL";
-        const oeKey = nextContext === "ON_EXAMINATION" ? nextOeSys : "ALL";
-        const cacheKey = `${nextContext}::${histKey}::${oeKey}::${activeKeyCsv}::${ccKeyCsv}`;
-        const cached = emptyCacheRef.current.get(cacheKey);
-        if (cached) {
-          setNextSymptomChips(cached.nextSymptomChips);
-          setCrossSectionChips(cached.crossSectionChips);
-          setFrequentChips(cached.frequentChips);
-          setPertinentNegativeChips(cached.pertinentNegativeChips);
-          setCompoundMacros(cached.compoundMacros);
-        }
-        return;
-      }
-
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      const params = new URLSearchParams({
-        q: nextQuery,
-        uiContext: nextContext,
-        mode: nextMode,
-      });
-      if (nextContext === "MEDICAL_HISTORY") {
-        params.set("historyCategory", nextHistCat);
-      }
-      if (nextContext === "ON_EXAMINATION") {
-        params.set("oeSystem", nextOeSys);
-      }
-      if (activeKeyCsv) params.set("activeConcepts", activeKeyCsv);
-      if (ccKeyCsv) params.set("ccConcepts", ccKeyCsv);
-
-      const t0 = performance.now();
+    const delay = query.trim().length === 0 ? 0 : 65;
+    const timer = window.setTimeout(async () => {
+      setIsSearching(true);
       try {
-        const res = await fetch(`${API_BASE}/api/search?${params.toString()}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as SearchResponse;
-        const e2eMs = performance.now() - t0;
+        const res = await searchTerminology(
+          {
+            q: query,
+            uiContext: activeTab,
+            historyCategory,
+            oeSystem,
+            mode: searchMode,
+            activeConcepts: allEncounterConceptIds,
+            ccConcepts: ccConceptIds,
+          },
+          ctrl.signal
+        );
+        setSearchRes(res.data);
+        setLastE2eMs(res.e2eMs);
+        onBackendStatusChange("online");
 
-        setSearchResponse(data);
-        setLatency({ serverMs: data.serverMs, e2eMs });
-        setApiError(null);
-        setFuzzyWarning(false);
-
-        if (data.matchedConcepts.length > 0) {
-          setActiveIndex(data.matchedConcepts[0].didYouMean ? -1 : 0);
+        // Safety invariant: NEVER auto-highlight amber Did-You-Mean fuzzy guesses
+        if (query.trim().length > 0) {
+          if (res.data.usedFuzzyFallback) {
+            setActiveIdx(-1);
+          } else {
+            setActiveIdx(res.data.matchedConcepts.length > 0 ? 0 : -1);
+          }
         } else {
-          setActiveIndex(-1);
+          setActiveIdx(-1);
         }
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setApiError("Backend search engine unreachable on localhost:8080");
+        if ((err as Error).name === "AbortError") return;
+        onBackendStatusChange("offline");
+      } finally {
+        setIsSearching(false);
       }
-    },
-    []
-  );
+    }, delay);
 
-  useEffect(() => {
-    executeSearch(
-      query,
-      activeKey,
-      historyCategory,
-      oeSystem,
-      mode,
-      activeConceptsKey,
-      ccConceptsKey
-    );
+    return () => {
+      window.clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [
     query,
-    activeKey,
+    activeTab,
     historyCategory,
     oeSystem,
-    mode,
-    activeConceptsKey,
-    ccConceptsKey,
-    executeSearch,
+    searchMode,
+    allEncounterConceptIds,
+    ccConceptIds,
+    onBackendStatusChange,
   ]);
 
+  // Global defocus auto-collapse (outside click & Escape)
   useEffect(() => {
-    if (mode === "PLAIN" && guidedSession) {
-      setGuidedSession(null);
-    }
-  }, [mode, guidedSession]);
-
-  const switchSection = useCallback((nextSec: UiContext) => {
-    setActiveKey(nextSec);
-    setQuery("");
-    setSearchResponse(null);
-    setActiveIndex(-1);
-    setGuidedSession(null);
-    setOpenPopover(null);
-    setFuzzyWarning(false);
-    inputRef.current?.focus();
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || !target.isConnected) return;
+      if (target.closest("[data-clinioo-keep-open='true']")) return;
+      if (target.closest("[data-clinioo-popover='true']")) return;
+      setExpandedItemId(null);
+      setMicroPopover(null);
+      if (!target.closest("[data-clinioo-search-box='true']")) {
+        setDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExpandedItemId(null);
+        setMicroPopover(null);
+        setDropdownOpen(false);
+        setVoiceScriptsOpen(false);
+      }
+    };
+    document.addEventListener("click", onDocClick);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("click", onDocClick);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
-  const commitItem = useCallback(async (payload: CommitRequest) => {
-    try {
-      const res = await fetch(`${API_BASE}/api/commit`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error(`Commit failed (${res.status})`);
-      const saved = (await res.json()) as CommittedEncounterItem;
-      // Default clean leading status for Chronic ("Known") and Social ("Current")
-      if (saved.uiContext === "MEDICAL_HISTORY" && !saved.isFreeText && !saved.status) {
-        if (!saved.historyCategory || saved.historyCategory === "CHRONIC") {
-          saved.status = "Known";
-        } else if (saved.historyCategory === "SOCIAL") {
-          saved.status = saved.conceptId === "8517006" ? "Ex" : "Current";
-        }
-      }
-      setCommittedBySection((prev) => ({
-        ...prev,
-        [payload.uiContext]: [...prev[payload.uiContext], saved],
-      }));
-      setQuery("");
-      setSearchResponse(null);
-      setActiveIndex(-1);
-      setGuidedSession(null);
-      setOpenPopover(null);
-      setFuzzyWarning(false);
-      setApiError(null);
-      inputRef.current?.focus();
-    } catch {
-      setApiError("Could not commit item to backend on localhost:8080");
-    }
-  }, []);
-
-  // Accept clickable dashed Next-Hop node from the SNOMED Graph directly into Diagnosis / Investigation
-  const handleAcceptNextHop = useCallback(
-    async (hop: NextHop) => {
-      if (
-        committedBySection[hop.targetSection].some(
-          (x) => x.conceptId === hop.conceptId
-        )
-      ) {
-        return;
-      }
-      await commitItem({
-        conceptId: hop.conceptId,
-        rootConceptId: hop.conceptId,
-        preferredTerm: hop.displayLabel,
-        freeText: null,
-        selectedRank: 1,
-        uiContext: hop.targetSection,
-      });
-      const targetLabel =
-        SECTIONS.find((s) => s.key === hop.targetSection)?.label ??
-        hop.targetSection;
-      showToast(
-        `✓ Doctor accepted ${hop.displayLabel} (${hop.conceptId}) into ${targetLabel}`
-      );
-    },
-    [committedBySection, commitItem, showToast]
-  );
-
-  // 1-click compound macro expansion
-  const commitCompoundMacro = useCallback(
-    async (chips: QuickChip[], rank: number) => {
-      const existing = new Set(
-        committedBySection[activeKey]
-          .map((i) => i.conceptId)
-          .filter((id): id is string => Boolean(id))
-      );
-      const toAdd = chips.filter((c) => !existing.has(c.conceptId));
-      if (toAdd.length === 0) {
-        setQuery("");
-        setSearchResponse(null);
-        inputRef.current?.focus();
-        return;
-      }
-
+  const fireBackendCommit = useCallback(
+    async (item: CommittedEncounterItem) => {
       try {
-        const savedItems: CommittedEncounterItem[] = [];
-        for (const chip of toAdd) {
-          const res = await fetch(`${API_BASE}/api/commit`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              conceptId: chip.conceptId,
-              rootConceptId: chip.conceptId,
-              preferredTerm: chip.displayLabel || chip.preferredTerm,
-              freeText: null,
-              selectedRank: rank,
-              uiContext: activeKey,
-            } satisfies CommitRequest),
-          });
-          if (!res.ok) throw new Error(`Commit failed (${res.status})`);
-          savedItems.push((await res.json()) as CommittedEncounterItem);
-        }
-
-        setCommittedBySection((prev) => ({
-          ...prev,
-          [activeKey]: [...prev[activeKey], ...savedItems],
-        }));
-        setQuery("");
-        setSearchResponse(null);
-        setActiveIndex(-1);
-        setGuidedSession(null);
-        setFuzzyWarning(false);
-        setApiError(null);
-        inputRef.current?.focus();
-      } catch {
-        setApiError("Could not expand compound macro on localhost:8080");
-      }
-    },
-    [activeKey, committedBySection]
-  );
-
-  const openGuidedStrip = useCallback(
-    async (
-      concept: {
-        conceptId: string;
-        preferredTerm: string;
-        displayLabel?: string;
-        oeSystems?: string[];
-        lateralitySctid?: string | null;
-        secondarySctid?: string | null;
-        secondaryRole?: string | null;
-        secondaryFsn?: string | null;
-        fhirTarget?: string | null;
-      },
-      rank: number
-    ) => {
-      const resolvedOeSys =
-        activeKey === "ON_EXAMINATION"
-          ? oeSystem !== "ALL"
-            ? oeSystem
-            : concept.oeSystems?.[0] || "GENERAL"
-          : null;
-      const existingTpl = templates[concept.conceptId];
-      if (existingTpl) {
-        setGuidedSession({
-          rootConceptId: concept.conceptId,
-          rootLabel: concept.displayLabel || concept.preferredTerm,
-          selectedRank: rank,
-          template: existingTpl,
-          site: null,
-          cause: null,
-          laterality: null,
-          duration: null,
-          severity: null,
-          showMore: false,
-          oeSystem: resolvedOeSys,
-          lateralitySctid: concept.lateralitySctid ?? null,
-          secondarySctid: concept.secondarySctid ?? null,
-          secondaryRole: concept.secondaryRole ?? null,
-          secondaryFsn: concept.secondaryFsn ?? null,
-          fhirTarget: concept.fhirTarget ?? null,
+        await commitEncounterItem({
+          conceptId: item.conceptId,
+          rootConceptId: item.rootConceptId,
+          preferredTerm: item.preferredTerm,
+          freeText: item.freeText,
+          selectedRank: item.selectedRank || 1,
+          uiContext: item.uiContext,
+          historyCategory: item.historyCategory,
+          oeSystem: item.oeSystem,
+          lateralitySctid: item.lateralitySctid,
+          secondarySctid: item.secondarySctid,
+          secondaryRole: item.secondaryRole,
+          secondaryFsn: item.secondaryFsn,
+          fhirTarget: item.fhirResource,
+          site: item.site,
+          cause: item.cause,
+          laterality: item.laterality,
+          duration: item.duration,
+          severity: item.severity,
+          status: item.status,
+          reaction: item.reaction,
+          relative: item.relative,
+          procedureYear: item.procedureYear,
         });
-        setQuery("");
-        setSearchResponse(null);
-        setActiveIndex(-1);
-        inputRef.current?.focus();
-        return;
-      }
-
-      const params = new URLSearchParams({
-        q: concept.displayLabel || concept.preferredTerm,
-        uiContext: activeKey,
-        mode: "GUIDED",
-        rootConceptId: concept.conceptId,
-      });
-      if (activeKey === "ON_EXAMINATION") {
-        params.set("oeSystem", oeSystem);
-      }
-      const t0 = performance.now();
-      try {
-        const res = await fetch(`${API_BASE}/api/search?${params.toString()}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as SearchResponse;
-        setLatency({ serverMs: data.serverMs, e2eMs: performance.now() - t0 });
-
-        if (data.guidedTemplate) {
-          const tplWithLabel: GuidedTemplate = {
-            ...data.guidedTemplate,
-            rootLabel: concept.displayLabel || data.guidedTemplate.rootLabel,
-          };
-          setTemplates((prev) =>
-            prev[concept.conceptId] ? prev : { ...prev, [concept.conceptId]: tplWithLabel }
-          );
-          setGuidedSession({
-            rootConceptId: concept.conceptId,
-            rootLabel: concept.displayLabel || concept.preferredTerm,
-            selectedRank: rank,
-            template: tplWithLabel,
-            site: null,
-            cause: null,
-            laterality: null,
-            duration: null,
-            severity: null,
-            showMore: false,
-            oeSystem: resolvedOeSys,
-            lateralitySctid: concept.lateralitySctid ?? null,
-            secondarySctid: concept.secondarySctid ?? null,
-            secondaryRole: concept.secondaryRole ?? null,
-            secondaryFsn: concept.secondaryFsn ?? null,
-            fhirTarget: concept.fhirTarget ?? null,
-          });
-          setQuery("");
-          setSearchResponse(null);
-          setActiveIndex(-1);
-          inputRef.current?.focus();
-          return;
-        }
+        onBackendStatusChange("online");
       } catch {
-        // Fallback to direct commit
+        // Keep UI responsive even if backend is offline
       }
-
-      commitItem({
-        conceptId: concept.conceptId,
-        rootConceptId: concept.conceptId,
-        preferredTerm: concept.displayLabel || concept.preferredTerm,
-        freeText: null,
-        selectedRank: rank,
-        uiContext: activeKey,
-        oeSystem: resolvedOeSys,
-        lateralitySctid: concept.lateralitySctid ?? null,
-        secondarySctid: concept.secondarySctid ?? null,
-        secondaryRole: concept.secondaryRole ?? null,
-        secondaryFsn: concept.secondaryFsn ?? null,
-        fhirTarget: concept.fhirTarget ?? null,
-      });
     },
-    [activeKey, oeSystem, commitItem, templates]
+    [onBackendStatusChange]
   );
 
-  const updateGuidedField = useCallback(
+  const addConceptToTab = useCallback(
     (
-      field: "site" | "cause" | "laterality" | "duration" | "severity",
-      value: string
+      concept: Pick<
+        MatchedConcept,
+        | "conceptId"
+        | "preferredTerm"
+        | "displayLabel"
+        | "fsn"
+        | "semanticTag"
+        | "hasGuidedSlots"
+        | "historyCategory"
+        | "fhirResource"
+        | "lateralitySctid"
+        | "secondarySctid"
+        | "secondaryRole"
+        | "secondaryFsn"
+      > & {
+        uiContext?: UiContext;
+        site?: string | null;
+        cause?: string | null;
+        laterality?: string | null;
+        duration?: string | null;
+        severity?: string | null;
+        onset?: string | null;
+        oeSystem?: string | null;
+      },
+      selectedRank = 1
     ) => {
-      setGuidedSession((prev) => {
-        if (!prev) return null;
+      const targetTab = concept.uiContext || activeTab;
+      const tpl = catalog[concept.conceptId];
+      const newId = `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      const promo = resolveLexicalPromotion(
+        tpl,
+        concept.site ?? null,
+        concept.cause ?? null
+      );
+
+      const newItem: CommittedEncounterItem = {
+        id: newId,
+        conceptId: promo ? promo.pairedConceptId : concept.conceptId,
+        rootConceptId: concept.conceptId,
+        rootLabel: concept.displayLabel || concept.preferredTerm,
+        preferredTerm: promo ? promo.pairedLabel : concept.preferredTerm,
+        freeText: null,
+        isFreeText: false,
+        semanticTag: concept.semanticTag || "finding",
+        fsn: promo ? promo.pairedFsn : concept.fsn,
+        uiContext: targetTab,
+        historyCategory:
+          concept.historyCategory ||
+          (targetTab === "MEDICAL_HISTORY"
+            ? historyCategory === "ALL"
+              ? "CHRONIC"
+              : historyCategory
+            : null),
+        oeSystem:
+          concept.oeSystem ||
+          (targetTab === "ON_EXAMINATION"
+            ? oeSystem === "ALL"
+              ? "GENERAL"
+              : oeSystem
+            : null),
+        lateralitySctid: concept.lateralitySctid || null,
+        secondarySctid: concept.secondarySctid || null,
+        secondaryRole: concept.secondaryRole || null,
+        secondaryFsn: concept.secondaryFsn || null,
+        fhirResource: concept.fhirResource || null,
+        site: concept.site ?? null,
+        cause: concept.cause ?? null,
+        laterality: concept.laterality ?? null,
+        duration: concept.duration ?? null,
+        severity: concept.severity ?? null,
+        onset: concept.onset ?? null,
+        remarks: null,
+        status: targetTab === "DIAGNOSIS" ? "Provisional" : null,
+        reaction: null,
+        relative: null,
+        procedureYear: null,
+        controlStatus: null,
+        partOfSpeechCodes: [],
+        nextHops: tpl?.nextHops || [],
+        selectedRank,
+        usageBoost: 0,
+        committedAt: new Date().toISOString(),
+      };
+      newItem.partOfSpeechCodes = buildPartOfSpeechCodes(newItem, slotCatalog);
+
+      setEncounter((prev) => {
+        const current = prev[targetTab] || [];
+        if (current.some((x) => x.rootConceptId === newItem.rootConceptId && !x.isFreeText)) {
+          return prev;
+        }
         return {
           ...prev,
-          [field]: prev[field] === value ? null : value,
+          [targetTab]: [...current, newItem],
         };
       });
-      inputRef.current?.focus();
+
+      setQuery("");
+      setDropdownOpen(false);
+      setActiveIdx(-1);
+      setMicroPopover(null);
+      setStudioSelectedNodeId(newItem.conceptId);
+
+      // GUIDED mode auto-expands the right-pane accordion
+      if (searchMode === "GUIDED" && (tpl || concept.hasGuidedSlots || targetTab === "MEDICAL_HISTORY" || targetTab === "ON_EXAMINATION")) {
+        setExpandedItemId(newId);
+      } else {
+        setExpandedItemId(null);
+      }
+
+      void fireBackendCommit(newItem);
     },
-    []
+    [
+      activeTab,
+      catalog,
+      slotCatalog,
+      historyCategory,
+      oeSystem,
+      searchMode,
+      setEncounter,
+      fireBackendCommit,
+    ]
   );
 
-  const commitGuidedSession = useCallback(() => {
-    if (!guidedSession) return;
-    const promo = resolveLexicalPromotion(
-      guidedSession.template,
-      guidedSession.site,
-      guidedSession.cause
-    );
-    commitItem({
-      conceptId: promo ? promo.pairedConceptId : guidedSession.rootConceptId,
-      rootConceptId: guidedSession.rootConceptId,
-      preferredTerm: promo ? promo.pairedLabel : guidedSession.rootLabel,
-      freeText: null,
-      selectedRank: guidedSession.selectedRank,
-      uiContext: activeKey,
-      oeSystem: guidedSession.oeSystem ?? null,
-      lateralitySctid: guidedSession.lateralitySctid ?? null,
-      secondarySctid: guidedSession.secondarySctid ?? null,
-      secondaryRole: guidedSession.secondaryRole ?? null,
-      secondaryFsn: guidedSession.secondaryFsn ?? null,
-      fhirTarget: guidedSession.fhirTarget ?? null,
-      site: guidedSession.site,
-      cause: guidedSession.cause,
-      laterality: guidedSession.template.hasBuiltInLaterality
-        ? null
-        : guidedSession.laterality,
-      duration: guidedSession.duration,
-      severity: guidedSession.severity,
-    });
-  }, [guidedSession, commitItem, activeKey]);
-
-  const handleSelectConcept = useCallback(
-    (concept: MatchedConcept, rank: number) => {
-      if (concept.compoundExpandsTo && concept.compoundExpandsTo.length >= 2) {
-        commitCompoundMacro(concept.compoundExpandsTo, rank);
+  const handleSelectMatchedConcept = useCallback(
+    (concept: MatchedConcept, idx: number, e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      // Compound macro expansion (e.g. HTN + DM -> 2 separate rows)
+      if (concept.compoundExpandsTo && concept.compoundExpandsTo.length > 0) {
+        concept.compoundExpandsTo.forEach((chip, cIdx) => {
+          addConceptToTab(
+            {
+              conceptId: chip.conceptId,
+              preferredTerm: chip.preferredTerm,
+              displayLabel: chip.displayLabel,
+              fsn: chip.fsn,
+              semanticTag: chip.semanticTag,
+              hasGuidedSlots: chip.hasGuidedSlots,
+              historyCategory: chip.historyCategory,
+              fhirResource: chip.fhirResource,
+            },
+            idx + 1 + cIdx
+          );
+        });
+        setExpandedItemId(null);
         return;
       }
-      if (mode === "GUIDED" && concept.hasGuidedSlots) {
-        openGuidedStrip(concept, rank);
-        return;
-      }
-      const resolvedHistCat =
-        activeKey === "MEDICAL_HISTORY"
-          ? historyCategory !== "ALL"
-            ? historyCategory
-            : concept.historyCategory || "CHRONIC"
-          : null;
-      const resolvedOeSys =
-        activeKey === "ON_EXAMINATION"
-          ? oeSystem !== "ALL"
-            ? oeSystem
-            : concept.oeSystems?.[0] || "GENERAL"
-          : null;
-      commitItem({
-        conceptId: concept.conceptId,
-        rootConceptId: concept.conceptId,
-        preferredTerm: concept.displayLabel || concept.preferredTerm,
-        freeText: null,
-        selectedRank: rank,
-        uiContext: activeKey,
-        historyCategory: resolvedHistCat,
-        oeSystem: resolvedOeSys,
-        lateralitySctid: concept.lateralitySctid ?? null,
-        secondarySctid: concept.secondarySctid ?? null,
-        secondaryRole: concept.secondaryRole ?? null,
-        secondaryFsn: concept.secondaryFsn ?? null,
-        fhirTarget: concept.fhirTarget ?? null,
-      });
+      addConceptToTab(concept, idx + 1);
     },
-    [mode, commitCompoundMacro, openGuidedStrip, commitItem, activeKey, historyCategory, oeSystem]
+    [addConceptToTab]
   );
 
-  const handleQuickAddChip = useCallback(
-    (chip: QuickChip) => {
-      if (
-        mode === "GUIDED" &&
-        chip.hasGuidedSlots &&
-        (activeKey === "CHIEF_COMPLAINT" ||
-          (activeKey === "ON_EXAMINATION" && !chip.pertinentNegative))
-      ) {
-        openGuidedStrip(chip, 1);
-        return;
-      }
-      const resolvedHistCat =
-        activeKey === "MEDICAL_HISTORY"
-          ? historyCategory !== "ALL"
-            ? historyCategory
-            : chip.historyCategory || "CHRONIC"
-          : null;
-      const isPlantarBl = activeKey === "ON_EXAMINATION" && chip.conceptId === "366565002";
-      const isNeuroPertNeg =
-        activeKey === "ON_EXAMINATION" &&
-        (chip.conceptId === "301961009" ||
-          chip.conceptId === "164716009" ||
-          chip.conceptId === "49051001" ||
-          chip.conceptId === "366565002");
-      commitItem({
-        conceptId: chip.conceptId,
-        rootConceptId: chip.conceptId,
-        preferredTerm: chip.displayLabel || chip.preferredTerm,
-        freeText: null,
-        selectedRank: 1,
-        uiContext: activeKey,
-        historyCategory: resolvedHistCat,
-        oeSystem:
-          activeKey === "ON_EXAMINATION"
-            ? isNeuroPertNeg
-              ? "NEUROLOGICAL"
-              : oeSystem !== "ALL"
-              ? oeSystem
-              : "GENERAL"
-            : null,
-        lateralitySctid: isPlantarBl ? "51440002" : null,
-      });
+  const handleSelectChip = useCallback(
+    (chip: QuickChip, e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      addConceptToTab(
+        {
+          conceptId: chip.conceptId,
+          preferredTerm: chip.preferredTerm,
+          displayLabel: chip.displayLabel,
+          fsn: chip.fsn,
+          semanticTag: chip.semanticTag,
+          hasGuidedSlots: chip.hasGuidedSlots,
+          historyCategory: chip.historyCategory,
+          fhirResource: chip.fhirResource,
+        },
+        1
+      );
     },
-    [mode, activeKey, historyCategory, oeSystem, openGuidedStrip, commitItem]
+    [addConceptToTab]
   );
 
-  const handleCommitFreeText = useCallback(() => {
-    const clean = query.trim();
-    if (!clean) return;
-    commitItem({
-      conceptId: null,
-      rootConceptId: null,
-      preferredTerm: clean,
-      freeText: clean,
-      selectedRank: 0,
-      uiContext: activeKey,
-    });
-  }, [query, commitItem, activeKey]);
+  const addFreeText = useCallback(
+    (text: string, e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      const cleaned = text.trim();
+      if (!cleaned) return;
+      const newId = `free-${Date.now()}`;
+      const freeItem: CommittedEncounterItem = {
+        id: newId,
+        conceptId: null,
+        rootConceptId: null,
+        rootLabel: cleaned,
+        preferredTerm: cleaned,
+        freeText: cleaned,
+        isFreeText: true,
+        semanticTag: null,
+        fsn: null,
+        uiContext: activeTab,
+        site: null,
+        cause: null,
+        laterality: null,
+        duration: null,
+        severity: null,
+        onset: null,
+        remarks: null,
+        status: null,
+        partOfSpeechCodes: [],
+        nextHops: [],
+        selectedRank: 0,
+        usageBoost: 0,
+        committedAt: new Date().toISOString(),
+      };
+      setEncounter((prev) => ({
+        ...prev,
+        [activeTab]: [...(prev[activeTab] || []), freeItem],
+      }));
+      setQuery("");
+      setDropdownOpen(false);
+      setActiveIdx(-1);
+      setExpandedItemId(null);
+      void fireBackendCommit(freeItem);
+    },
+    [activeTab, setEncounter, fireBackendCommit]
+  );
 
-  // Live inline slot update on a committed item (recomputes lexical promotion + part-of-speech SCTIDs!)
-  const updateCommittedSlot = useCallback(
+  const updateItem = useCallback(
     (
       itemId: string,
-      field:
-        | "site"
-        | "cause"
-        | "laterality"
-        | "duration"
-        | "severity"
-        | "status"
-        | "controlStatus"
-        | "procedureYear"
-        | "reaction"
-        | "relative",
-      nextVal: string | null
+      patch: Partial<CommittedEncounterItem>,
+      section: UiContext = activeTab
     ) => {
-      setCommittedBySection((prev) => {
-        const updatedList = prev[activeKey].map((item) => {
-          if (item.id !== itemId) return item;
-          const nextItem: CommittedEncounterItem = {
-            ...item,
-            [field]: nextVal,
+      let updatedSnapshot: CommittedEncounterItem | null = null;
+      setEncounter((prev) => {
+        const list = prev[section] || [];
+        const nextList = list.map((it) => {
+          if (it.id !== itemId) return it;
+          const tpl = catalog[it.rootConceptId || it.conceptId || ""];
+          const guarded = applyMutuallyExclusiveSlotGuard(
+            it.site,
+            it.cause,
+            patch.site !== undefined ? patch.site : it.site,
+            patch.cause !== undefined ? patch.cause : it.cause
+          );
+          const merged: CommittedEncounterItem = {
+            ...it,
+            ...patch,
+            site: guarded.site,
+            cause: guarded.cause,
           };
 
-          const rootId = nextItem.rootConceptId || nextItem.conceptId;
-          const tpl = rootId ? templates[rootId] : undefined;
-
-          if (tpl && !nextItem.isFreeText) {
-            const prevCodeId = nextItem.conceptId;
-            const promo = resolveLexicalPromotion(tpl, nextItem.site, nextItem.cause);
+          // Strict lexical promotion check (never auto-promote correlated Dx)
+          if (!merged.isFreeText && tpl) {
+            const promo = resolveLexicalPromotion(tpl, merged.site, merged.cause);
             if (promo) {
-              nextItem.conceptId = promo.pairedConceptId;
-              nextItem.preferredTerm = promo.pairedLabel;
-              nextItem.fsn = promo.pairedFsn;
-            } else {
-              nextItem.conceptId = tpl.rootConceptId;
-              nextItem.preferredTerm = tpl.rootLabel;
-              nextItem.fsn = tpl.rootFsn;
-            }
-            if (prevCodeId && prevCodeId !== nextItem.conceptId) {
-              showToast(
-                `↻ SNOMED CT auto-updated: ${prevCodeId} → ${nextItem.conceptId} | ${nextItem.preferredTerm}`
-              );
+              merged.conceptId = promo.pairedConceptId;
+              merged.preferredTerm = promo.pairedLabel;
+              merged.fsn = promo.pairedFsn;
+            } else if (merged.rootConceptId) {
+              merged.conceptId = merged.rootConceptId;
+              merged.preferredTerm = tpl.rootLabel || merged.rootLabel;
+              merged.fsn = tpl.rootFsn || merged.fsn;
             }
           }
 
-          nextItem.partOfSpeechCodes = buildPartOfSpeechCodes(nextItem, slotCatalog);
-          return nextItem;
+          // Update laterality SCTID
+          if (merged.laterality === "Left") merged.lateralitySctid = "7771000";
+          else if (merged.laterality === "Right") merged.lateralitySctid = "24028007";
+          else if (merged.laterality === "Bilateral") merged.lateralitySctid = "51440002";
+          else merged.lateralitySctid = null;
+
+          merged.partOfSpeechCodes = buildPartOfSpeechCodes(merged, slotCatalog);
+          updatedSnapshot = merged;
+          return merged;
         });
-        return {
-          ...prev,
-          [activeKey]: updatedList,
-        };
+        return { ...prev, [section]: nextList };
       });
-      setOpenPopover(null);
+
+      if (updatedSnapshot) {
+        void fireBackendCommit(updatedSnapshot);
+      }
     },
-    [activeKey, templates, slotCatalog, showToast]
+    [activeTab, catalog, slotCatalog, setEncounter, fireBackendCommit]
   );
 
   const removeItem = useCallback(
-    (itemId: string) => {
-      setCommittedBySection((prev) => ({
+    (itemId: string, e: React.MouseEvent) => {
+      e.stopPropagation();
+      setEncounter((prev) => ({
         ...prev,
-        [activeKey]: prev[activeKey].filter((item) => item.id !== itemId),
+        [activeTab]: (prev[activeTab] || []).filter((it) => it.id !== itemId),
       }));
-      setOpenPopover(null);
-      inputRef.current?.focus();
+      if (expandedItemId === itemId) setExpandedItemId(null);
+      if (microPopover?.itemId === itemId) setMicroPopover(null);
     },
-    [activeKey]
+    [activeTab, expandedItemId, microPopover, setEncounter]
   );
 
-  const results = searchResponse?.matchedConcepts ?? [];
-  const hasQuery = query.trim().length > 0;
-  const showResults = hasQuery && !guidedSession;
+  const clearTab = useCallback(() => {
+    setEncounter((prev) => ({ ...prev, [activeTab]: [] }));
+    setExpandedItemId(null);
+    setMicroPopover(null);
+  }, [activeTab, setEncounter]);
 
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Tab" && !e.shiftKey) {
-      e.preventDefault();
-      switchSection(nextSection.key);
+  const handleAddNextHop = useCallback(
+    (hop: NextHop) => {
+      addConceptToTab(
+        {
+          conceptId: hop.conceptId,
+          preferredTerm: hop.displayLabel,
+          displayLabel: hop.displayLabel,
+          fsn: hop.fsn,
+          semanticTag: hop.targetSection === "INVESTIGATION" ? "procedure" : "disorder",
+          hasGuidedSlots: false,
+          uiContext: hop.targetSection,
+        },
+        1
+      );
+    },
+    [addConceptToTab]
+  );
+
+  const applyPreset = (presetId: string) => {
+    const preset = SCENARIO_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    setActivePresetId(presetId);
+    // Deep clone encounter arrays
+    const cloned: EncounterMap = {
+      CHIEF_COMPLAINT: preset.encounter.CHIEF_COMPLAINT.map((i) => ({
+        ...i,
+        partOfSpeechCodes: buildPartOfSpeechCodes(i, slotCatalog),
+      })),
+      MEDICAL_HISTORY: preset.encounter.MEDICAL_HISTORY.map((i) => ({
+        ...i,
+        partOfSpeechCodes: buildPartOfSpeechCodes(i, slotCatalog),
+      })),
+      ON_EXAMINATION: preset.encounter.ON_EXAMINATION.map((i) => ({
+        ...i,
+        partOfSpeechCodes: buildPartOfSpeechCodes(i, slotCatalog),
+      })),
+      INVESTIGATION: preset.encounter.INVESTIGATION.map((i) => ({
+        ...i,
+        partOfSpeechCodes: buildPartOfSpeechCodes(i, slotCatalog),
+      })),
+      DIAGNOSIS: preset.encounter.DIAGNOSIS.map((i) => ({
+        ...i,
+        partOfSpeechCodes: buildPartOfSpeechCodes(i, slotCatalog),
+      })),
+    };
+    setEncounter(cloned);
+    setVitals({ ...preset.vitals });
+    setActiveTab(preset.targetTab);
+    setExpandedItemId(null);
+    setMicroPopover(null);
+  };
+
+  // Voice-to-Slot Web Speech API trigger
+  const startVoiceDictation = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+    };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) {
+      setVoiceScriptsOpen((v) => !v);
       return;
     }
-
-    if (e.key === "Escape") {
-      e.preventDefault();
-      if (openPopover) {
-        setOpenPopover(null);
-      } else if (guidedSession) {
-        setGuidedSession(null);
-      } else {
-        setQuery("");
-        setSearchResponse(null);
-        setActiveIndex(-1);
-        setFuzzyWarning(false);
-      }
-      return;
+    try {
+      const rec = new Rec();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      setVoiceListening(true);
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        if (transcript.trim()) {
+          setVoiceDraft(parseVoiceTranscript(transcript, activeTab));
+        }
+      };
+      rec.onerror = () => {
+        setVoiceListening(false);
+        setVoiceScriptsOpen(true);
+      };
+      rec.onend = () => setVoiceListening(false);
+      rec.start();
+    } catch {
+      setVoiceListening(false);
+      setVoiceScriptsOpen(true);
     }
+  };
 
-    if (e.key === "ArrowDown" && showResults && results.length > 0) {
-      e.preventDefault();
-      setFuzzyWarning(false);
-      setActiveIndex((prev) => (prev < 0 ? 0 : (prev + 1) % results.length));
-      return;
-    }
+  const confirmVoiceDraft = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!voiceDraft) return;
+    addConceptToTab(
+      {
+        conceptId: voiceDraft.rootConceptId,
+        preferredTerm: voiceDraft.preferredTerm,
+        displayLabel: voiceDraft.rootLabel,
+        fsn: voiceDraft.fsn,
+        semanticTag: voiceDraft.semanticTag,
+        hasGuidedSlots: true,
+        site: voiceDraft.site,
+        cause: voiceDraft.cause,
+        laterality: voiceDraft.laterality,
+        duration: voiceDraft.duration,
+        severity: voiceDraft.severity,
+        onset: voiceDraft.onset,
+        uiContext: voiceDraft.uiContext,
+      },
+      1
+    );
+    setVoiceDraft(null);
+    setVoiceScriptsOpen(false);
+  };
 
-    if (e.key === "ArrowUp" && showResults && results.length > 0) {
+  // Search keyboard navigation (ArrowDown / ArrowUp / Enter)
+  const matchedList = searchRes?.matchedConcepts || [];
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
       e.preventDefault();
-      setFuzzyWarning(false);
-      setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
-      return;
-    }
-
-    if (e.key === "Enter") {
+      if (!dropdownOpen) setDropdownOpen(true);
+      if (matchedList.length === 0) return;
+      setActiveIdx((prev) => (prev + 1) % matchedList.length);
+    } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      if (guidedSession) {
-        commitGuidedSession();
-        return;
-      }
-      if (!hasQuery) return;
-      if (activeIndex >= 0 && results[activeIndex]) {
-        handleSelectConcept(results[activeIndex], activeIndex + 1);
-      } else if (results.length > 0 && results[0].didYouMean) {
-        setFuzzyWarning(true);
-      } else {
-        handleCommitFreeText();
+      if (matchedList.length === 0) return;
+      setActiveIdx((prev) => (prev <= 0 ? matchedList.length - 1 : prev - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (activeIdx >= 0 && activeIdx < matchedList.length) {
+        handleSelectMatchedConcept(matchedList[activeIdx], activeIdx);
+      } else if (!searchRes?.usedFuzzyFallback && query.trim()) {
+        addFreeText(query);
       }
     }
   };
 
-  const allCommitted = useMemo(
-    () => Object.values(committedBySection).flat(),
-    [committedBySection]
-  );
-  const codedCount = useMemo(
-    () => allCommitted.filter((i) => !i.isFreeText).length,
-    [allCommitted]
-  );
-  const codingRateText = allCommitted.length
-    ? `Coded: ${Math.round((codedCount / allCommitted.length) * 100)}% (${codedCount}/${allCommitted.length})`
-    : "";
+  // Filtered Suggested & Frequent chips (hide already added items)
+  const suggestedChips = useMemo(() => {
+    const raw = [
+      ...(searchRes?.nextSymptomChips || []),
+      ...(searchRes?.crossSectionChips || []),
+    ];
+    const seen = new Set<string>();
+    return raw.filter((c) => {
+      if (addedConceptIds.has(c.conceptId) || seen.has(c.conceptId)) return false;
+      seen.add(c.conceptId);
+      return true;
+    });
+  }, [searchRes, addedConceptIds]);
 
-  const e2eSlow = latency !== null && latency.e2eMs > 150;
-  const coOccurrenceSourceLabel = nextSymptomChips[0]?.sourceLabel ?? null;
+  const frequentChips = useMemo(() => {
+    const raw = searchRes?.frequentChips || [];
+    return raw.filter((c) => !addedConceptIds.has(c.conceptId));
+  }, [searchRes, addedConceptIds]);
 
-  // Live lexical promotion preview inside left-pane Guided Strip
-  const guidedPromoPreview = useMemo(() => {
-    if (!guidedSession) return null;
-    return resolveLexicalPromotion(
-      guidedSession.template,
-      guidedSession.site,
-      guidedSession.cause
-    );
-  }, [guidedSession]);
+  const currentTabMeta = TABS.find((t) => t.id === activeTab) || TABS[0];
 
-  const guidedPreviewSentence = useMemo(() => {
-    if (!guidedSession) return "";
-    const tpl = guidedSession.template;
-    if (activeKey === "ON_EXAMINATION") {
-      const parts = [
-        guidedSession.rootLabel,
-        guidedSession.site ? `— ${guidedSession.site}` : null,
-        guidedSession.cause
-          ? `· ${tpl.causeLabel ? `${tpl.causeLabel}: ` : ""}${guidedSession.cause}`
-          : null,
-        !tpl.hasBuiltInLaterality && guidedSession.laterality
-          ? `(${guidedSession.laterality})`
-          : null,
-      ].filter(Boolean);
-      return parts.join(" ");
-    }
-    const parts = [
-      !tpl.hasBuiltInLaterality && guidedSession.laterality
-        ? guidedSession.laterality
-        : null,
-      guidedSession.rootLabel,
-      guidedSession.site
-        ? `${
-            guidedSession.site.toLowerCase().startsWith("localized")
-              ? "—"
-              : tpl.sitePrep || ""
-          } ${guidedSession.site}`.trim()
-        : null,
-      guidedSession.cause
-        ? `${tpl.causePrep || "·"} ${guidedSession.cause}`.trim()
-        : null,
-      guidedSession.severity ? `· ${guidedSession.severity}` : null,
-      guidedSession.duration
-        ? `for ${DURATION_LABELS[guidedSession.duration] || guidedSession.duration}`
-        : null,
-    ].filter(Boolean);
-    return parts.join(" ");
-  }, [guidedSession, activeKey]);
-
-  const togglePopover = (itemId: string, field: PopoverField) => {
-    setOpenPopover((prev) =>
-      prev && prev.itemId === itemId && prev.field === field
-        ? null
-        : { itemId, field }
-    );
+  const openMicroPopover = (
+    e: React.MouseEvent,
+    itemId: string,
+    slot: MicroPopoverState["slot"]
+  ) => {
+    e.stopPropagation();
+    // Disabled when row's accordion is open
+    if (expandedItemId === itemId) return;
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setMicroPopover({
+      itemId,
+      slot,
+      x: Math.min(window.innerWidth - 280, Math.max(16, rect.left)),
+      y: Math.min(window.innerHeight - 220, rect.bottom + 6),
+    });
   };
+
+  const renderInteractiveSentence = (item: CommittedEncounterItem, tpl?: GuidedTemplate) => {
+    const isRowExpanded = expandedItemId === item.id;
+    const plain = buildPlainSentence(item, tpl);
+
+    // If accordion is open or it's free text / History / O/E without clickable inline slots, render plain text
+    if (isRowExpanded || item.isFreeText || (!item.site && !item.cause && !item.laterality && !item.duration)) {
+      return <span>{plain}</span>;
+    }
+
+    // Highlight clickable slot tokens for 0px-shift Micro-Popover
+    const tokens: { text: string; slot: MicroPopoverState["slot"] }[] = [];
+    if (item.laterality) tokens.push({ text: item.laterality, slot: "laterality" });
+    if (item.site) tokens.push({ text: item.site, slot: "site" });
+    if (item.cause) tokens.push({ text: item.cause, slot: "cause" });
+    if (item.duration) {
+      tokens.push({ text: formatDurationLabel(item.duration), slot: "duration" });
+    }
+
+    let segments: React.ReactNode[] = [plain];
+    tokens.forEach((tok) => {
+      const next: React.ReactNode[] = [];
+      segments.forEach((seg, sIdx) => {
+        if (typeof seg !== "string") {
+          next.push(seg);
+          return;
+        }
+        const idx = seg.indexOf(tok.text);
+        if (idx === -1) {
+          next.push(seg);
+          return;
+        }
+        if (idx > 0) next.push(seg.slice(0, idx));
+        next.push(
+          <button
+            key={`${item.id}-${tok.slot}-${sIdx}`}
+            type="button"
+            onClick={(e) => openMicroPopover(e, item.id, tok.slot)}
+            className="clinioo-slot-link inline font-inherit"
+            title={`Quick edit ${tok.slot}`}
+          >
+            {tok.text}
+          </button>
+        );
+        if (idx + tok.text.length < seg.length) {
+          next.push(seg.slice(idx + tok.text.length));
+        }
+      });
+      segments = next;
+    });
+
+    return <>{segments}</>;
+  };
+
+  const popoverItem = microPopover
+    ? activeItems.find((i) => i.id === microPopover.itemId) || null
+    : null;
+  const popoverTpl = popoverItem
+    ? catalog[popoverItem.rootConceptId || popoverItem.conceptId || ""]
+    : undefined;
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased">
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-4 space-y-4">
-        {/* Main Clinical Documentation Workbench Card */}
-        <section className="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-visible shadow-sm">
-          {/* Unified Header */}
-          <header className="px-4 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="font-semibold text-sm text-[var(--foreground)]">
-                Clinical Documentation
-              </span>
-              <span className="text-[var(--muted-foreground)]">
-                Tan · 35y · Male ·{" "}
-                <span className="font-mono">PT-20260728-4907</span>
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {/* PLAIN / GUIDED */}
-              <div
-                role="group"
-                aria-label="Search mode"
-                className="flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]"
-              >
-                {(["PLAIN", "GUIDED"] as const).map((m) => {
-                  const active = mode === m;
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => {
-                        setMode(m);
-                        inputRef.current?.focus();
-                      }}
-                      className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                        active
-                          ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                          : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                      }`}
-                    >
-                      {m}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Latency */}
-              <div
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono tabular-nums ${
-                  e2eSlow
-                    ? "bg-[var(--warning-bg)] border-[var(--warning)]/40 text-[var(--warning)]"
-                    : "bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]"
-                }`}
-                title="Backend Lucene+L2 server time and browser end-to-end round-trip"
-              >
-                <span
-                  className="pulse-dot"
-                  style={e2eSlow ? { background: "var(--warning)" } : undefined}
-                />
-                <span>
-                  {latency
-                    ? `Server ${latency.serverMs.toFixed(1)} ms · E2E ${Math.round(latency.e2eMs)} ms`
-                    : "Ready · 193k"}
-                </span>
-              </div>
-
-              {/* 7-Minute Encounter Timer */}
-              <span className="hidden sm:inline font-mono tabular-nums text-[var(--muted-foreground)]">
-                {timerText}
-              </span>
-
-              {/* Preview & Print Button */}
+    <div className="mx-auto w-full max-w-[1360px] px-4 py-5 sm:px-6">
+      {/* Top Workbench Control Strip: Clinician View | Studio View + Scenario Presets */}
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div
+          className="inline-flex rounded-[10px] border p-0.5"
+          style={{
+            background: "var(--bg-subtle)",
+            borderColor: "var(--border-subtle)",
+          }}
+        >
+          {(
+            [
+              ["clinician", "Clinician View"],
+              ["studio", "Studio View"],
+            ] as const
+          ).map(([id, label]) => {
+            const active = viewMode === id;
+            return (
               <button
+                key={id}
                 type="button"
-                onClick={() => setPreviewOpen(true)}
-                className="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5 cursor-pointer"
+                onClick={() => setViewMode(id)}
+                className="clinioo-pressable rounded-[8px] px-3 py-1.5 text-xs font-semibold"
+                style={{
+                  background: active ? "var(--bg-surface)" : "transparent",
+                  color: active ? "var(--text-primary)" : "var(--text-tertiary)",
+                  boxShadow: active ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
+                }}
               >
-                <span>Preview &amp; Print</span>
+                {label}
               </button>
-            </div>
-          </header>
+            );
+          })}
+        </div>
 
-          {/* 5 Left-Side eRx Tabs */}
-          <nav
-            role="tablist"
-            aria-label="eRx clinical documentation sections"
-            className="px-3 pt-2 flex items-center gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] bg-[var(--content)]/40"
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className="mr-1 text-xs font-medium"
+            style={{ color: "var(--text-tertiary)" }}
           >
-            {SECTIONS.map((sec) => {
-              const active = sec.key === activeKey;
-              const cnt = committedBySection[sec.key].length;
-              return (
-                <button
-                  key={sec.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => switchSection(sec.key)}
-                  className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
-                    active
-                      ? "border-[var(--primary)] text-[var(--foreground)] bg-[var(--card)] rounded-t-md"
-                      : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                  }`}
-                >
-                  <span>{sec.label}</span>
-                  {cnt > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-mono text-[11px] leading-none">
-                      {cnt}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+            Scenario:
+          </span>
+          {SCENARIO_PRESETS.map((p) => {
+            const active = activePresetId === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyPreset(p.id)}
+                className="clinioo-pressable clinioo-focus rounded-[8px] border px-2.5 py-1 text-xs font-medium"
+                style={{
+                  background: active ? "var(--accent-soft)" : "var(--bg-surface)",
+                  borderColor: active ? "var(--accent-primary)" : "var(--border-subtle)",
+                  color: active ? "var(--accent-primary)" : "var(--text-secondary)",
+                }}
+              >
+                {p.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-          {/* Main Split-Pane (Left 5 cols = Search + Chips, Right 7 cols = Inline Natural Sentences) */}
-          <div className="grid grid-cols-1 md:grid-cols-12 min-h-[440px]">
-            {/* LEFT PANE */}
-            <div className="md:col-span-5 p-4 md:border-r border-[var(--border)] flex flex-col gap-3">
-              {/* Medical History 5 Sub-Category Filter Pills + 1-Click NKDA */}
-              {activeKey === "MEDICAL_HISTORY" && (
-                <div className="space-y-2">
-                  <div
-                    role="group"
-                    aria-label="Medical history sub-category"
-                    className="flex flex-wrap items-center gap-1"
-                  >
-                    {HISTORY_CATEGORY_TABS.map((cat) => {
-                      const active = historyCategory === cat.id;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => {
-                            setHistoryCategory(cat.id);
-                            inputRef.current?.focus();
-                          }}
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                            active
-                              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                              : "bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
-                          }`}
-                        >
-                          {cat.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+      {/* Main Clinical Surface Container */}
+      <div
+        className="overflow-hidden rounded-[16px] border"
+        style={{
+          background: "var(--bg-surface)",
+          borderColor: "var(--border-subtle)",
+        }}
+      >
+        {/* 2-Row Clinical Header */}
+        <header
+          className="border-b px-5 py-4"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
+          {/* Row 1: Title + PLAIN | GUIDED */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h1
+                className="text-lg font-semibold tracking-tight"
+                style={{ color: "var(--text-primary)" }}
+              >
+                Clinioo Workbench
+              </h1>
+              <span
+                className="text-xs"
+                style={{ color: "var(--text-tertiary)" }}
+              >
+                OPD Consultation
+              </span>
+            </div>
 
-                  {(historyCategory === "ALLERGY" || historyCategory === "ALL") && (
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        disabled={committedIdSet.has("409137002")}
-                        onClick={() =>
-                          commitItem({
-                            conceptId: "409137002",
-                            rootConceptId: "409137002",
-                            preferredTerm: "No known drug allergy (NKDA)",
-                            freeText: null,
-                            selectedRank: 1,
-                            uiContext: "MEDICAL_HISTORY",
-                            historyCategory: "ALLERGY",
-                          })
-                        }
-                        className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                          committedIdSet.has("409137002")
-                            ? "border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] opacity-50 line-through cursor-default"
-                            : "border-[var(--success)]/40 bg-[var(--accent)] text-[var(--success)] hover:border-[var(--success)] font-medium cursor-pointer"
-                        }`}
-                      >
-                        ✓ NKDA (No Known Drug Allergy)
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* On Examination System Filter Pills */}
-              {activeKey === "ON_EXAMINATION" && (
-                <div
-                  role="group"
-                  aria-label="On examination system filter"
-                  className="flex flex-wrap items-center gap-1"
-                >
-                  {OE_SYSTEM_TABS.map((sys) => {
-                    const active = oeSystem === sys.id;
-                    return (
-                      <button
-                        key={sys.id}
-                        type="button"
-                        onClick={() => {
-                          setOeSystem(sys.id);
-                          inputRef.current?.focus();
-                        }}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                            : "bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
-                        }`}
-                      >
-                        {sys.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Search Bar + Voice Placeholder */}
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1 flex items-center rounded-lg border border-[var(--primary)] bg-[var(--card)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--primary)]/20">
-                  <svg
-                    className="w-4 h-4 text-[var(--muted-foreground)] shrink-0 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.35-4.35" />
-                  </svg>
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={query}
-                    onChange={(e) => {
-                      if (guidedSession) setGuidedSession(null);
-                      setQuery(e.target.value);
+            <div
+              className="inline-flex rounded-[10px] border p-0.5"
+              role="group"
+              aria-label="Documentation mode"
+              style={{
+                background: "var(--bg-subtle)",
+                borderColor: "var(--border-subtle)",
+              }}
+            >
+              {(["PLAIN", "GUIDED"] as SearchMode[]).map((m) => {
+                const active = searchMode === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setSearchMode(m)}
+                    className="clinioo-pressable rounded-[8px] px-3 py-1 text-xs font-semibold tracking-wide"
+                    style={{
+                      background: active ? "var(--accent-primary)" : "transparent",
+                      color: active ? "#FFFFFF" : "var(--text-tertiary)",
                     }}
-                    onKeyDown={handleInputKeyDown}
-                    autoComplete="off"
-                    spellCheck={false}
-                    placeholder={
-                      guidedSession
-                        ? "Press Enter to commit, or pick slots below..."
-                        : currentSection.placeholder
-                    }
-                    aria-label={currentSection.placeholder}
-                    className="w-full bg-transparent text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none"
-                  />
-                  {hasQuery && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQuery("");
-                        setSearchResponse(null);
-                        setActiveIndex(-1);
-                        inputRef.current?.focus();
-                      }}
-                      className="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] ml-1 cursor-pointer"
-                    >
-                      Esc
-                    </button>
-                  )}
-                </div>
+                  >
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
+          {/* Row 2: Patient Demographics + Flush-Aligned Print & Preview */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <span
+                className="font-semibold"
+                style={{ color: "var(--text-primary)" }}
+              >
+                A. Rahman
+              </span>
+              <span>42Y · Male</span>
+              <span className="tabular-nums" style={{ color: "var(--text-tertiary)" }}>
+                MRN CLN-2026-0418
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPrintOpen(true)}
+              className="clinioo-pressable clinioo-focus inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-1.5 text-xs font-semibold"
+              style={{
+                background: "var(--bg-surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-primary)",
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M6 9V2h12v7" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+              </svg>
+              Print &amp; Preview
+            </button>
+          </div>
+        </header>
+
+        {/* 5 Clinical Section Tabs */}
+        <nav
+          aria-label="Clinical documentation sections"
+          className="flex items-center gap-1 overflow-x-auto border-b px-4 pt-2"
+          style={{
+            borderColor: "var(--border-subtle)",
+            background: "var(--bg-subtle)",
+          }}
+        >
+          {TABS.map((t) => {
+            const active = activeTab === t.id;
+            const count = (encounter[t.id] || []).length;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(t.id);
+                  setExpandedItemId(null);
+                  setMicroPopover(null);
+                  setQuery("");
+                  setDropdownOpen(false);
+                }}
+                className="relative flex items-center gap-2 whitespace-nowrap rounded-t-[10px] px-3.5 py-2.5 text-xs font-semibold transition-colors"
+                style={{
+                  background: active ? "var(--bg-surface)" : "transparent",
+                  color: active ? "var(--text-primary)" : "var(--text-tertiary)",
+                  borderBottom: active
+                    ? "2px solid var(--accent-primary)"
+                    : "2px solid transparent",
+                }}
+              >
+                <span>{t.label}</span>
+                {count > 0 && (
+                  <span
+                    className="rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums"
+                    style={{
+                      background: active ? "var(--accent-soft)" : "var(--bg-surface)",
+                      color: active ? "var(--accent-primary)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Sub-filters for Medical History / On Examination + Compact Vitals Strip */}
+        {activeTab === "MEDICAL_HISTORY" && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-2.5"
+            style={{ borderColor: "var(--border-subtle)" }}
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              {HISTORY_FILTERS.map((f) => {
+                const active = historyCategory === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setHistoryCategory(f.id)}
+                    className="clinioo-pressable rounded-full border px-2.5 py-1 text-xs font-medium"
+                    style={{
+                      background: active ? "var(--accent-soft)" : "var(--bg-surface)",
+                      borderColor: active ? "var(--accent-primary)" : "var(--border-subtle)",
+                      color: active ? "var(--accent-primary)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              data-clinioo-keep-open="true"
+              onClick={(e) => {
+                e.stopPropagation();
+                addConceptToTab(
+                  {
+                    conceptId: "409137002",
+                    preferredTerm: "No known drug allergy",
+                    displayLabel: "No known drug allergy (NKDA)",
+                    fsn: "No known drug allergy (situation)",
+                    semanticTag: "situation",
+                    hasGuidedSlots: false,
+                    historyCategory: "ALLERGY",
+                    fhirResource: "AllergyIntolerance",
+                    uiContext: "MEDICAL_HISTORY",
+                  },
+                  1
+                );
+              }}
+              className="clinioo-pressable rounded-[8px] border px-2.5 py-1 text-xs font-semibold"
+              style={{
+                background: "var(--accent-soft)",
+                borderColor: "var(--accent-primary)",
+                color: "var(--accent-primary)",
+              }}
+            >
+              + NKDA
+            </button>
+          </div>
+        )}
+
+        {activeTab === "ON_EXAMINATION" && (
+          <div
+            className="space-y-2.5 border-b px-5 py-3"
+            style={{ borderColor: "var(--border-subtle)" }}
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              {OE_FILTERS.map((f) => {
+                const active = oeSystem === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setOeSystem(f.id)}
+                    className="clinioo-pressable rounded-full border px-2.5 py-1 text-xs font-medium"
+                    style={{
+                      background: active ? "var(--accent-soft)" : "var(--bg-surface)",
+                      borderColor: active ? "var(--accent-primary)" : "var(--border-subtle)",
+                      color: active ? "var(--accent-primary)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Compact Tabular Vitals Strip */}
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {(
+                [
+                  ["pulse", "Pulse", "/min"],
+                  ["bp", "BP", "mmHg"],
+                  ["temp", "Temp", "°F"],
+                  ["rr", "RR", "/min"],
+                  ["wt", "Wt", "kg"],
+                  ["ht", "Ht", "cm"],
+                ] as [keyof VitalsState, string, string][]
+              ).map(([field, label, unit]) => (
+                <label
+                  key={field}
+                  className="flex items-center justify-between gap-1 rounded-[8px] border px-2.5 py-1.5 text-xs"
+                  style={{
+                    background: "var(--bg-subtle)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                >
+                  <span
+                    className="font-medium"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
+                    {label}
+                  </span>
+                  <input
+                    type="text"
+                    value={vitals[field]}
+                    onChange={(e) =>
+                      setVitals((v) => ({ ...v, [field]: e.target.value }))
+                    }
+                    placeholder={unit}
+                    className="w-16 bg-transparent text-right font-medium tabular-nums outline-none"
+                    style={{ color: "var(--text-primary)" }}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Asymmetric 12-Column Clinical Split (5/12 Left Search | 7/12 Right Encounter) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* LEFT PANE (5/12) */}
+          <div
+            className="border-b p-5 lg:col-span-5 lg:border-r lg:border-b-0"
+            style={{ borderColor: "var(--border-subtle)" }}
+          >
+            {/* Uninterrupted Search Input + Voice Mic */}
+            <div className="relative" data-clinioo-search-box="true">
+              <div
+                className="flex items-center gap-2 rounded-[12px] border px-3 py-2.5 transition-shadow focus-within:ring-2"
+                style={{
+                  background: "var(--bg-surface)",
+                  borderColor: "var(--border-strong)",
+                }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  style={{ color: "var(--text-tertiary)" }}
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={query}
+                  onFocus={() => setDropdownOpen(true)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setDropdownOpen(true);
+                    setExpandedItemId(null);
+                    setMicroPopover(null);
+                  }}
+                  onKeyDown={handleSearchKeyDown}
+                  placeholder={`Search ${currentTabMeta.label.toLowerCase()}… (e.g. low back pain, loose motion, nemonia)`}
+                  aria-label={`Search ${currentTabMeta.label}`}
+                  className="w-full bg-transparent text-sm outline-none"
+                  style={{ color: "var(--text-primary)" }}
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      searchInputRef.current?.focus();
+                    }}
+                    aria-label="Clear search"
+                    className="text-xs font-medium"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
+                    Clear
+                  </button>
+                )}
                 <button
                   type="button"
-                  title="Voice fallback (when OPD is quiet)"
-                  aria-label="Voice input"
-                  className="p-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0 cursor-pointer"
+                  onClick={startVoiceDictation}
+                  aria-label="Voice dictation to clinical slots"
+                  title="Voice-to-Slot dictation"
+                  className="clinioo-pressable flex h-7 w-7 shrink-0 items-center justify-center rounded-full border"
+                  style={{
+                    background: voiceListening
+                      ? "var(--accent-primary)"
+                      : "var(--bg-subtle)",
+                    borderColor: voiceListening
+                      ? "var(--accent-primary)"
+                      : "var(--border-subtle)",
+                    color: voiceListening ? "#FFFFFF" : "var(--text-secondary)",
+                  }}
                 >
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
                     <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
                     <line x1="12" x2="12" y1="19" y2="22" />
@@ -1376,1344 +1282,1372 @@ export function ClinicalWorkbench() {
                 </button>
               </div>
 
-              {apiError && (
-                <div className="px-3 py-2 rounded-lg bg-[var(--warning-bg)] border border-[var(--warning)]/30 text-xs text-[var(--warning)]">
-                  {apiError}
+              {/* 1-Click Voice Sample Scripts Toggle */}
+              <div className="mt-2 flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setVoiceScriptsOpen((v) => !v);
+                  }}
+                  className="font-medium hover:underline"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
+                  {voiceScriptsOpen
+                    ? "Hide sample voice scripts"
+                    : "Try 1-click voice scripts"}
+                </button>
+                {isSearching && (
+                  <span style={{ color: "var(--text-tertiary)" }}>Searching…</span>
+                )}
+              </div>
+
+              {voiceScriptsOpen && (
+                <div
+                  className="clinioo-pop mt-2 flex flex-wrap gap-1.5 rounded-[10px] border p-2.5"
+                  style={{
+                    background: "var(--bg-subtle)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                >
+                  {VOICE_SAMPLE_SCRIPTS.map((sc) => (
+                    <button
+                      key={sc.label}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setVoiceDraft(parseVoiceTranscript(sc.text, activeTab));
+                      }}
+                      className="clinioo-pressable rounded-[8px] border px-2.5 py-1 text-xs font-medium"
+                      style={{
+                        background: "var(--bg-surface)",
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      {sc.label}
+                    </button>
+                  ))}
                 </div>
               )}
 
-              {/* 2-Tier Inline Guided Slot Strip (with + More SNOMED attributes) */}
-              {guidedSession && mode === "GUIDED" && (
-                <div className="p-3 rounded-lg bg-[var(--content)] border border-[var(--primary)]/40 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-medium text-[var(--foreground)]">
-                      {guidedPreviewSentence}
+              {/* Voice-to-Slot Staging Bar (Zero SNOMED codes shown) */}
+              {voiceDraft && (
+                <div
+                  data-clinioo-keep-open="true"
+                  className="clinioo-pop mt-2.5 rounded-[12px] border p-3"
+                  style={{
+                    background: "var(--accent-soft)",
+                    borderColor: "var(--accent-primary)",
+                  }}
+                >
+                  <div className="text-xs font-semibold" style={{ color: "var(--accent-primary)" }}>
+                    Staged from Voice
+                  </div>
+                  <p className="mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+                    &ldquo;{voiceDraft.transcript}&rdquo;
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                    <span
+                      className="rounded-full px-2 py-0.5 font-medium"
+                      style={{
+                        background: "var(--bg-surface)",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      Finding: {voiceDraft.rootLabel}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={commitGuidedSession}
-                        className="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer"
-                      >
-                        Add ↵
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGuidedSession(null);
-                          inputRef.current?.focus();
+                    {voiceDraft.site && (
+                      <span
+                        className="rounded-full px-2 py-0.5 font-medium"
+                        style={{
+                          background: "var(--bg-surface)",
+                          color: "var(--text-primary)",
                         }}
-                        className="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
                       >
-                        Skip
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    {/* Primary Slot 1: Site / Radiation / Pattern */}
-                    {guidedSession.template.findingSite.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="text-[var(--muted-foreground)] w-16 shrink-0">
-                          {guidedSession.template.siteLabel}:
-                        </span>
-                        {guidedSession.template.findingSite.map((opt) => (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => updateGuidedField("site", opt)}
-                            className={`px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                              guidedSession.site === opt
-                                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                                : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]"
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Primary Slot 2: Cause / Course / Quality */}
-                    {guidedSession.template.possibleCauses.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="text-[var(--muted-foreground)] w-16 shrink-0">
-                          {guidedSession.template.causeLabel}:
-                        </span>
-                        {guidedSession.template.possibleCauses.map((opt) => (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => updateGuidedField("cause", opt)}
-                            className={`px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                              guidedSession.cause === opt
-                                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                                : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]"
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Side row ONLY when template does not embed laterality in site */}
-                    {!guidedSession.template.hasBuiltInLaterality &&
-                      guidedSession.template.laterality.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                          <span className="text-[var(--muted-foreground)] w-16 shrink-0">
-                            Side:
-                          </span>
-                          {guidedSession.template.laterality.map((lat) => (
-                            <button
-                              key={lat}
-                              type="button"
-                              onClick={() => updateGuidedField("laterality", lat)}
-                              className={`px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                                guidedSession.laterality === lat
-                                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                                  : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]"
-                              }`}
-                            >
-                              {lat}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-
-                    {/* Duration Row (hidden for On Examination) */}
-                    {activeKey !== "ON_EXAMINATION" && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="text-[var(--muted-foreground)] w-16 shrink-0">
-                          Duration:
-                        </span>
-                        {(guidedSession.template.duration.length > 0
-                          ? guidedSession.template.duration
-                          : [...DURATION_OPTS]
-                        ).map((dur) => (
-                          <button
-                            key={dur}
-                            type="button"
-                            onClick={() => updateGuidedField("duration", dur)}
-                            className={`px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                              guidedSession.duration === dur
-                                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                                : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]"
-                            }`}
-                          >
-                            {DURATION_LABELS[dur] || dur}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Tier 2 Progressive Disclosure: + More SNOMED attributes (Severity — hidden for On Examination) */}
-                    {activeKey !== "ON_EXAMINATION" &&
-                      (guidedSession.showMore ? (
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                          <span className="text-[var(--muted-foreground)] w-16 shrink-0">
-                            {guidedSession.template.moreLabel || "Severity"}:
-                          </span>
-                          {(guidedSession.template.moreOptions.length > 0
-                            ? guidedSession.template.moreOptions
-                            : ["mild", "moderate", "severe"]
-                          ).map((opt) => (
-                            <button
-                              key={opt}
-                              type="button"
-                              onClick={() => updateGuidedField("severity", opt)}
-                              className={`px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                                guidedSession.severity === opt
-                                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                                  : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]"
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setGuidedSession((prev) =>
-                              prev ? { ...prev, showMore: true } : null
-                            )
-                          }
-                          className="text-xs text-[var(--primary)] hover:underline cursor-pointer"
-                        >
-                          + More SNOMED attributes (
-                          {guidedSession.template.moreLabel || "Severity"})
-                        </button>
-                      ))}
-                  </div>
-
-                  {/* Strict Lexical Canonical Promotion Banner */}
-                  {guidedPromoPreview && (
-                    <div className="text-xs text-[var(--success)] font-medium pt-1 border-t border-[var(--border)]">
-                      ✓ Canonical SNOMED: {guidedPromoPreview.pairedLabel} (
-                      <span className="font-mono">
-                        {guidedPromoPreview.pairedConceptId}
+                        Site: {voiceDraft.site}
                       </span>
-                      )
-                    </div>
-                  )}
+                    )}
+                    {voiceDraft.cause && (
+                      <span
+                        className="rounded-full px-2 py-0.5 font-medium"
+                        style={{
+                          background: "var(--bg-surface)",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        Course: {voiceDraft.cause}
+                      </span>
+                    )}
+                    {voiceDraft.duration && (
+                      <span
+                        className="rounded-full px-2 py-0.5 font-medium"
+                        style={{
+                          background: "var(--bg-surface)",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        Duration: {voiceDraft.duration}
+                      </span>
+                    )}
+                    {voiceDraft.severity && (
+                      <span
+                        className="rounded-full px-2 py-0.5 font-medium"
+                        style={{
+                          background: "var(--bg-surface)",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        Severity: {voiceDraft.severity}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-clinioo-keep-open="true"
+                      onClick={confirmVoiceDraft}
+                      className="clinioo-pressable rounded-[8px] px-3 py-1 text-xs font-semibold text-white"
+                      style={{ background: "var(--accent-primary)" }}
+                    >
+                      Confirm &amp; Add
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVoiceDraft(null)}
+                      className="rounded-[8px] px-2.5 py-1 text-xs font-medium"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* Live Top-8 Autocomplete Dropdown */}
-              {showResults && (
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden">
-                  {fuzzyWarning && (
-                    <div className="px-3 py-1.5 bg-[var(--warning-bg)] border-b border-[var(--warning)]/30 text-xs text-[var(--warning)]">
-                      Fuzzy match requires explicit confirmation — press{" "}
-                      <span className="kbd">↓</span> or click a suggestion.
+              {/* Search Dropdown (Zero Finding/Disorder tags, Zero SNOMED codes) */}
+              {dropdownOpen && query.trim().length > 0 && (
+                <div
+                  className="clinioo-pop absolute right-0 left-0 z-30 mt-1.5 max-h-[340px] overflow-y-auto rounded-[12px] border p-1.5"
+                  style={{
+                    background: "var(--bg-elevated)",
+                    borderColor: "var(--border-strong)",
+                    boxShadow: "var(--shadow-popover)",
+                  }}
+                >
+                  {searchRes?.usedFuzzyFallback && matchedList.length > 0 && (
+                    <div
+                      className="mb-1.5 rounded-[8px] border px-3 py-2 text-xs font-medium"
+                      style={{
+                        background: "var(--status-warning-bg)",
+                        borderColor: "var(--status-warning-border)",
+                        color: "var(--status-warning)",
+                      }}
+                    >
+                      Did you mean one of these? Press ↓ or click to confirm.
                     </div>
                   )}
-                  <ul
-                    className="divide-y divide-[var(--border)]"
-                    role="listbox"
-                    aria-label="SNOMED CT search results"
-                  >
-                    {results.length > 0 ? (
-                      results.map((hit, idx) => {
-                        const selected = idx === activeIndex;
-                        const label = hit.displayLabel || hit.preferredTerm;
-                        const isMacro =
-                          hit.compoundExpandsTo && hit.compoundExpandsTo.length >= 2;
-                        return (
-                          <li
-                            key={hit.conceptId}
-                            role="option"
-                            aria-selected={selected}
-                            onMouseEnter={() => {
-                              setActiveIndex(idx);
-                              setFuzzyWarning(false);
-                            }}
-                            onClick={() => handleSelectConcept(hit, idx + 1)}
-                            className={`cursor-pointer px-3 py-2 flex items-center justify-between gap-2 transition-colors ${
-                              selected
-                                ? "bg-[var(--accent)]"
-                                : "hover:bg-[var(--content)]/60"
-                            }`}
-                          >
-                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                              <span
-                                className={`text-sm ${
-                                  selected ? "font-semibold" : "font-medium"
-                                }`}
-                              >
-                                {renderHighlightedTerm(label, query)}
-                              </span>
-                              {isMacro && (
-                                <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--primary)]/10 border border-[var(--primary)]/30 text-[var(--primary)] font-medium">
-                                  Expands →{" "}
-                                  {hit.compoundExpandsTo
-                                    .map((c) => c.displayLabel)
-                                    .join(" + ")}
-                                </span>
-                              )}
-                              {!isMacro && hit.matchedSynonym && (
-                                <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
-                                  via &ldquo;{hit.matchedSynonym}&rdquo;
-                                </span>
-                              )}
-                              {!isMacro && hit.matchTier === "PHONETIC" && (
-                                <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
-                                  phonetic
-                                </span>
-                              )}
-                              {hit.didYouMean && (
-                                <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--warning-bg)] border border-[var(--warning)]/40 text-[var(--warning)] font-medium">
-                                  Did you mean?
-                                </span>
-                              )}
-                              {mode === "GUIDED" && hit.hasGuidedSlots && (
-                                <span className="text-xs text-[var(--primary)] font-medium">
-                                  Guided →
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-xs text-[var(--muted-foreground)] capitalize shrink-0">
-                              {isMacro ? "2 codes" : hit.semanticTag}
-                            </span>
-                          </li>
-                        );
-                      })
-                    ) : (
-                      <li className="px-3 py-2.5 text-xs text-[var(--muted-foreground)]">
-                        No SNOMED match — press Enter to save as free text.
-                      </li>
-                    )}
-                  </ul>
 
+                  {matchedList.map((c, idx) => {
+                    const isFocused = idx === activeIdx;
+                    const isCompound =
+                      c.compoundExpandsTo && c.compoundExpandsTo.length > 0;
+                    return (
+                      <button
+                        key={`${c.conceptId}-${idx}`}
+                        type="button"
+                        data-clinioo-keep-open="true"
+                        onMouseEnter={() => setActiveIdx(idx)}
+                        onClick={(e) => handleSelectMatchedConcept(c, idx, e)}
+                        className="flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-left text-sm transition-colors"
+                        style={{
+                          background: isFocused
+                            ? "var(--accent-soft)"
+                            : "transparent",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-medium">
+                            {c.displayLabel}
+                          </div>
+                          {isCompound ? (
+                            <div
+                              className="text-xs"
+                              style={{ color: "var(--accent-primary)" }}
+                            >
+                              Expands to {c.compoundExpandsTo.length} separate history entries
+                            </div>
+                          ) : c.matchedSynonym &&
+                            c.matchedSynonym.toLowerCase() !==
+                              c.displayLabel.toLowerCase() ? (
+                            <div
+                              className="truncate text-xs"
+                              style={{ color: "var(--text-tertiary)" }}
+                            >
+                              Matches &ldquo;{c.matchedSynonym}&rdquo;
+                            </div>
+                          ) : null}
+                        </div>
+                        {c.didYouMean && (
+                          <span
+                            className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium"
+                            style={{
+                              background: "var(--status-warning-bg)",
+                              color: "var(--status-warning)",
+                            }}
+                          >
+                            Did you mean?
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+
+                  {/* 0ms Free-Text Escape Hatch */}
                   <button
                     type="button"
-                    onClick={handleCommitFreeText}
-                    className="w-full text-left px-3 py-2 bg-[var(--content)] border-t border-[var(--border)] hover:bg-[var(--accent)] text-xs flex items-center justify-between cursor-pointer"
+                    data-clinioo-keep-open="true"
+                    onClick={(e) => addFreeText(query, e)}
+                    className="mt-1 flex w-full items-center justify-between rounded-[8px] border-t px-3 py-2 text-left text-xs font-medium"
+                    style={{
+                      borderColor: "var(--border-subtle)",
+                      color: "var(--text-secondary)",
+                    }}
                   >
-                    <span>
-                      <span className="kbd mr-1">↵</span> Save{" "}
-                      <strong>&ldquo;{query.trim()}&rdquo;</strong> as free text
-                    </span>
-                    <span className="text-[var(--muted-foreground)]">0 ms</span>
+                    <span>Add &ldquo;{query.trim()}&rdquo; as free text</span>
+                    <span style={{ color: "var(--text-tertiary)" }}>0 ms</span>
                   </button>
-                </div>
-              )}
-
-              {/* Empty State Smart Chips */}
-              {!hasQuery && !guidedSession && (
-                <div className="space-y-3">
-                  {/* Cross-Section Pre-Warm Chips (Diagnosis / Investigation from C/C — doctor decides!) */}
-                  {crossSectionChips.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-medium text-[var(--primary)]">
-                        Suggested from C/C List (doctor decides — never auto-promoted):
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {crossSectionChips.map((chip) => (
-                          <button
-                            key={chip.conceptId}
-                            type="button"
-                            onClick={() => handleQuickAddChip(chip)}
-                            className="text-xs px-2.5 py-1 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/40 text-[var(--foreground)] hover:border-[var(--primary)] font-medium cursor-pointer"
-                          >
-                            + {chip.displayLabel}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Intra-Section Co-Occurrence Chips */}
-                  {nextSymptomChips.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-medium text-[var(--primary)]">
-                        Often paired with {coOccurrenceSourceLabel}:
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {nextSymptomChips.map((chip) => (
-                          <button
-                            key={chip.conceptId}
-                            type="button"
-                            onClick={() => handleQuickAddChip(chip)}
-                            className="text-xs px-2.5 py-1 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/30 text-[var(--foreground)] hover:border-[var(--primary)] font-medium cursor-pointer"
-                          >
-                            + {chip.displayLabel}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Compound Macro 1-Click Chips */}
-                  {compoundMacros.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs text-[var(--muted-foreground)]">
-                        1-Click Compound Macros (expands to separate codes):
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {compoundMacros.map((macro) => {
-                          const allAdded = macro.expandsTo.every((c) =>
-                            committedIdSet.has(c.conceptId)
-                          );
-                          return (
-                            <button
-                              key={macro.macroId}
-                              type="button"
-                              disabled={allAdded}
-                              onClick={() =>
-                                commitCompoundMacro(macro.expandsTo, 1)
-                              }
-                              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                                allAdded
-                                  ? "border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] opacity-50 line-through cursor-default"
-                                  : "border-[var(--primary)]/40 bg-[var(--accent)] text-[var(--primary)] hover:border-[var(--primary)] font-medium cursor-pointer"
-                              }`}
-                            >
-                              + {macro.displayLabel}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Frequent Section Chips */}
-                  <div className="space-y-1.5">
-                    <div className="text-xs text-[var(--muted-foreground)]">
-                      Frequent (click to add):
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {frequentChips.map((chip) => {
-                        const added = committedIdSet.has(chip.conceptId);
-                        return (
-                          <button
-                            key={chip.conceptId}
-                            type="button"
-                            disabled={added}
-                            onClick={() => handleQuickAddChip(chip)}
-                            className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                              added
-                                ? "border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] opacity-50 line-through cursor-default"
-                                : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer"
-                            }`}
-                          >
-                            {chip.displayLabel}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Pertinent Negatives */}
-                  {pertinentNegativeChips.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs text-[var(--muted-foreground)]">
-                        Pertinent Negatives (normal / absent):
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {pertinentNegativeChips.map((chip) => {
-                          const added = committedIdSet.has(chip.conceptId);
-                          return (
-                            <button
-                              key={chip.conceptId}
-                              type="button"
-                              disabled={added}
-                              onClick={() => handleQuickAddChip(chip)}
-                              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                                added
-                                  ? "border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] opacity-50 line-through cursor-default"
-                                  : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer"
-                              }`}
-                            >
-                              {chip.displayLabel}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Try Guided or Fuzzy Search */}
-                  <div className="pt-3 border-t border-[var(--border)] space-y-1.5">
-                    <div className="text-xs text-[var(--muted-foreground)]">
-                      Try guided or fuzzy search:
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {currentSection.tries.map((t) => (
-                        <button
-                          key={t.label}
-                          type="button"
-                          onClick={() => {
-                            if (t.mode) setMode(t.mode);
-                            setGuidedSession(null);
-                            setQuery(t.q);
-                            inputRef.current?.focus();
-                          }}
-                          className="text-xs px-2.5 py-1 rounded-md border border-dashed border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--foreground)] cursor-pointer"
-                        >
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               )}
             </div>
 
-            {/* RIGHT PANE: Pure Natural-English Inline Clinical Sentences (Zero Codes on Rx) */}
-            <div className="md:col-span-7 p-4 flex flex-col justify-between gap-4 bg-[var(--content)]/20">
-              <div className="space-y-3">
-                {/* Vitals Grid (On Examination only) */}
-                {activeKey === "ON_EXAMINATION" && (
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                      Vitals
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                      <label className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                        <span className="font-medium text-[var(--muted-foreground)]">
-                          P.
-                        </span>
-                        <input
-                          type="text"
-                          value={vitals.pulse}
-                          onChange={(e) =>
-                            setVitals((v) => ({ ...v, pulse: e.target.value }))
-                          }
-                          className="w-12 bg-transparent text-right font-mono focus:outline-none"
-                        />
-                        <span className="text-[var(--muted-foreground)]">bpm</span>
-                      </label>
-                      <label className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                        <span className="font-medium text-[var(--muted-foreground)]">
-                          BP.
-                        </span>
-                        <input
-                          type="text"
-                          placeholder="120/80"
-                          value={vitals.bp}
-                          onChange={(e) =>
-                            setVitals((v) => ({ ...v, bp: e.target.value }))
-                          }
-                          className="w-16 bg-transparent text-right font-mono focus:outline-none"
-                        />
-                        <span className="text-[var(--muted-foreground)]">mmHg</span>
-                      </label>
-                      <label className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                        <span className="font-medium text-[var(--muted-foreground)]">
-                          T.
-                        </span>
-                        <input
-                          type="text"
-                          value={vitals.temp}
-                          onChange={(e) =>
-                            setVitals((v) => ({ ...v, temp: e.target.value }))
-                          }
-                          className="w-12 bg-transparent text-right font-mono focus:outline-none"
-                        />
-                        <span className="text-[var(--muted-foreground)]">°F</span>
-                      </label>
-                      <label className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                        <span className="font-medium text-[var(--muted-foreground)]">
-                          RR.
-                        </span>
-                        <input
-                          type="text"
-                          value={vitals.rr}
-                          onChange={(e) =>
-                            setVitals((v) => ({ ...v, rr: e.target.value }))
-                          }
-                          className="w-12 bg-transparent text-right font-mono focus:outline-none"
-                        />
-                        <span className="text-[var(--muted-foreground)]">/min</span>
-                      </label>
-                      <label className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                        <span className="font-medium text-[var(--muted-foreground)]">
-                          Wt.
-                        </span>
-                        <input
-                          type="text"
-                          value={vitals.wt}
-                          onChange={(e) =>
-                            setVitals((v) => ({ ...v, wt: e.target.value }))
-                          }
-                          className="w-12 bg-transparent text-right font-mono focus:outline-none"
-                        />
-                        <span className="text-[var(--muted-foreground)]">kg</span>
-                      </label>
-                      <label className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                        <span className="font-medium text-[var(--muted-foreground)]">
-                          Ht.
-                        </span>
-                        <input
-                          type="text"
-                          placeholder="5'7"
-                          value={vitals.ht}
-                          onChange={(e) =>
-                            setVitals((v) => ({ ...v, ht: e.target.value }))
-                          }
-                          className="w-12 bg-transparent text-right font-mono focus:outline-none"
-                        />
-                        <span className="text-[var(--muted-foreground)]">ft</span>
-                      </label>
-                    </div>
-                  </div>
-                )}
-
-                {/* Right Pane Header */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                      {currentSection.listTitle}
-                    </span>
-                    <span className="text-xs text-[var(--muted-foreground)]">
-                      · Click any{" "}
-                      <span className="slot-token">underlined word</span> to edit live
-                    </span>
-                  </div>
-                  {codingRateText && (
-                    <span className="text-xs font-mono text-[var(--muted-foreground)] tabular-nums">
-                      {codingRateText}
-                    </span>
-                  )}
+            {/* Suggested Chips */}
+            {suggestedChips.length > 0 && (
+              <div className="mt-5">
+                <div
+                  className="mb-2 text-xs font-semibold"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
+                  Suggested
                 </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {suggestedChips.slice(0, 8).map((chip) => (
+                    <button
+                      key={`sug-${chip.conceptId}`}
+                      type="button"
+                      data-clinioo-keep-open="true"
+                      onClick={(e) => handleSelectChip(chip, e)}
+                      className="clinioo-pressable clinioo-focus rounded-[8px] border px-2.5 py-1.5 text-xs font-medium"
+                      style={{
+                        background: "var(--accent-soft)",
+                        borderColor: "transparent",
+                        color: "var(--accent-primary)",
+                      }}
+                    >
+                      + {chip.displayLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
-                {/* Live SNOMED Auto-Update Toast */}
-                {toastMsg && (
-                  <div className="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--success)]/50 text-xs flex items-center justify-between gap-2">
-                    <span className="text-[var(--success)] font-medium">
-                      {toastMsg}
-                    </span>
-                  </div>
-                )}
+            {/* Frequent Chips */}
+            {frequentChips.length > 0 && (
+              <div className="mt-5">
+                <div
+                  className="mb-2 text-xs font-semibold"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
+                  Frequent
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {frequentChips.slice(0, 12).map((chip) => (
+                    <button
+                      key={`freq-${chip.conceptId}`}
+                      type="button"
+                      data-clinioo-keep-open="true"
+                      onClick={(e) => handleSelectChip(chip, e)}
+                      className="clinioo-pressable clinioo-focus rounded-[8px] border px-2.5 py-1.5 text-xs font-medium"
+                      style={{
+                        background: "var(--bg-subtle)",
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      {chip.displayLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
-                {/* Clean Single-Line Natural Clinical Sentences */}
-                {currentItems.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-[var(--border)] py-10 text-center text-xs text-[var(--muted-foreground)]">
-                    {currentSection.emptyMsg}
-                  </div>
-                ) : (
-                  <div className="space-y-2 relative">
-                    {currentItems.map((item) => {
-                      const rootId = item.rootConceptId || item.conceptId;
-                      const tpl = rootId ? templates[rootId] : undefined;
-                      const rootLabel = item.rootLabel || item.preferredTerm;
-                      const hasLeadingLat = Boolean(
-                        tpl && !tpl.hasBuiltInLaterality && item.laterality
-                      );
-                      const rootText = hasLeadingLat
-                        ? rootLabel.charAt(0).toLowerCase() + rootLabel.slice(1)
-                        : rootLabel;
-                      const isPopOpen = openPopover?.itemId === item.id;
-                      const popField = isPopOpen ? openPopover.field : null;
+          {/* RIGHT PANE (7/12): Numbered Clinical Sentences */}
+          <div className="flex flex-col p-5 lg:col-span-7">
+            <div className="mb-3 flex items-center justify-between">
+              <h2
+                className="text-sm font-semibold"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {currentTabMeta.label}
+              </h2>
+              {activeItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearTab}
+                  className="text-xs font-medium hover:underline"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
 
-                      return (
-                        <div
-                          key={item.id}
-                          className={`rounded-lg bg-[var(--card)] border px-3.5 py-2.5 transition-colors ${
-                            item.isFreeText
-                              ? "border-dashed border-[var(--border)]"
-                              : "border-[var(--border)]"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                              {/* Green Coded Dot (click to inspect code inline) */}
-                              <button
-                                type="button"
-                                onClick={() => togglePopover(item.id, "code")}
-                                title={`Click to inspect SNOMED CT code (${item.conceptId || "uncoded"})`}
-                                className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 transition-transform hover:scale-125 cursor-pointer ${
-                                  item.isFreeText
-                                    ? "bg-[var(--muted-foreground)]/40"
-                                    : "bg-[var(--success)]"
-                                }`}
-                              />
+            {activeItems.length === 0 ? (
+              <div
+                className="flex flex-1 flex-col items-center justify-center rounded-[12px] border border-dashed px-6 py-12 text-center"
+                style={{
+                  borderColor: "var(--border-subtle)",
+                  background: "var(--bg-subtle)",
+                }}
+              >
+                <CliniOwl size={52} />
+                <p
+                  className="mt-3 text-sm font-medium"
+                  style={{ color: "var(--text-primary)" }}
+                >
+                  No {currentTabMeta.label.toLowerCase()} entries yet
+                </p>
+                <p
+                  className="mt-1 max-w-xs text-xs leading-relaxed"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
+                  Search on the left, tap a frequent finding, or use voice dictation.
+                  Structured coding settles quietly in the background.
+                </p>
+              </div>
+            ) : (
+              <ol className="space-y-2">
+                {activeItems.map((item, idx) => {
+                  const tpl = catalog[item.rootConceptId || item.conceptId || ""];
+                  const isOpen = expandedItemId === item.id;
+                  const parsedDur = parseDurationNumUnit(item.duration);
+                  const tier2Open = Boolean(tier2OpenIds[item.id]);
 
-                              {/* Pure Natural-English Sentence with Clickable Inline Slot Tokens */}
-                              <div className="min-w-0 flex-1">
-                                {item.isFreeText ? (
-                                  <span className="text-sm text-[var(--foreground)]">
-                                    {item.preferredTerm}{" "}
-                                    <span className="text-xs text-[var(--muted-foreground)]">
-                                      (free text)
-                                    </span>
-                                  </span>
-                                ) : activeKey === "MEDICAL_HISTORY" ? (
-                                  (() => {
-                                    const hCat = item.historyCategory || "CHRONIC";
-                                    if (hCat === "SURGICAL") {
-                                      return (
-                                        <span className="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                          <span className="text-[var(--muted-foreground)] font-medium">
-                                            S/P
-                                          </span>
-                                          <span className="font-semibold text-[var(--foreground)]">
-                                            {rootLabel}
-                                          </span>
-                                          {item.procedureYear ? (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "procedureYear")
-                                              }
-                                              className="slot-token font-medium"
-                                              title="Click to change procedure year"
-                                            >
-                                              ({item.procedureYear})
-                                            </button>
-                                          ) : (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "procedureYear")
-                                              }
-                                              className="ghost-token ml-1"
-                                            >
-                                              + year
-                                            </button>
-                                          )}
-                                        </span>
-                                      );
-                                    }
-                                    if (hCat === "ALLERGY") {
-                                      if (item.conceptId === "409137002") {
-                                        return (
-                                          <span className="text-sm font-semibold text-[var(--foreground)]">
-                                            {rootLabel}
-                                          </span>
-                                        );
-                                      }
-                                      return (
-                                        <span className="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                          <span className="text-[var(--muted-foreground)]">
-                                            Allergy to
-                                          </span>
-                                          <span className="font-semibold text-[var(--foreground)]">
-                                            {rootLabel}
-                                          </span>
-                                          {item.reaction ? (
-                                            <>
-                                              <span className="text-[var(--muted-foreground)]">
-                                                —
-                                              </span>
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  togglePopover(item.id, "reaction")
-                                                }
-                                                className="slot-token font-medium"
-                                                title="Click to change reaction"
-                                              >
-                                                {item.reaction.toLowerCase()}
-                                              </button>
-                                            </>
-                                          ) : (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "reaction")
-                                              }
-                                              className="ghost-token ml-1"
-                                            >
-                                              + reaction
-                                            </button>
-                                          )}
-                                          {item.severity ? (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "severity")
-                                              }
-                                              className="slot-token font-medium"
-                                              title="Click to change severity"
-                                            >
-                                              ({item.severity.toLowerCase()})
-                                            </button>
-                                          ) : (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "severity")
-                                              }
-                                              className="ghost-token ml-1"
-                                            >
-                                              + severity
-                                            </button>
-                                          )}
-                                        </span>
-                                      );
-                                    }
-                                    if (hCat === "FAMILY") {
-                                      const hasPrefix = rootLabel
-                                        .toLowerCase()
-                                        .startsWith("family history");
-                                      return (
-                                        <span className="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                          {!hasPrefix && (
-                                            <span className="text-[var(--muted-foreground)]">
-                                              Family history of
-                                            </span>
-                                          )}
-                                          <span className="font-semibold text-[var(--foreground)]">
-                                            {rootLabel}
-                                          </span>
-                                          {item.relative ? (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "relative")
-                                              }
-                                              className="slot-token font-medium"
-                                              title="Click to change relative"
-                                            >
-                                              ({item.relative})
-                                            </button>
-                                          ) : (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "relative")
-                                              }
-                                              className="ghost-token ml-1"
-                                            >
-                                              + relative
-                                            </button>
-                                          )}
-                                        </span>
-                                      );
-                                    }
-                                    if (hCat === "SOCIAL") {
-                                      return (
-                                        <span className="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              togglePopover(item.id, "status")
-                                            }
-                                            className="slot-token font-medium"
-                                            title="Click to change status (Current / Ex / Never)"
-                                          >
-                                            {item.status || "Current"}
-                                          </button>
-                                          <span className="font-semibold text-[var(--foreground)]">
-                                            {rootLabel}
-                                          </span>
-                                        </span>
-                                      );
-                                    }
-                                    // CHRONIC
-                                    return (
-                                      <span className="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "status")
-                                          }
-                                          className="slot-token font-medium"
-                                          title="Click to toggle Known / Resolved"
-                                        >
-                                          {item.status || "Known"}
-                                        </button>
-                                        <span className="font-semibold text-[var(--foreground)]">
-                                          {rootLabel}
-                                        </span>
-                                        {item.duration ? (
-                                          <>
-                                            <span className="text-[var(--muted-foreground)]">
-                                              for
-                                            </span>
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                togglePopover(item.id, "duration")
-                                              }
-                                              className="slot-token font-medium"
-                                              title="Click to change years"
-                                            >
-                                              {DURATION_LABELS[item.duration] ||
-                                                item.duration}
-                                            </button>
-                                          </>
-                                        ) : (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              togglePopover(item.id, "duration")
-                                            }
-                                            className="ghost-token ml-1"
-                                          >
-                                            + years
-                                          </button>
-                                        )}
-                                        {item.controlStatus ? (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              togglePopover(
-                                                item.id,
-                                                "controlStatus"
-                                              )
-                                            }
-                                            className="slot-token font-medium"
-                                            title="Click to change control status"
-                                          >
-                                            ({item.controlStatus.toLowerCase()})
-                                          </button>
-                                        ) : (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              togglePopover(
-                                                item.id,
-                                                "controlStatus"
-                                              )
-                                            }
-                                            className="ghost-token ml-1"
-                                          >
-                                            + status
-                                          </button>
-                                        )}
-                                      </span>
-                                    );
-                                  })()
-                                ) : activeKey === "ON_EXAMINATION" ? (
-                                  <span className="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                    <span className="font-semibold text-[var(--foreground)]">
-                                      {rootLabel}
-                                    </span>
-
-                                    {item.site ? (
-                                      <>
-                                        <span className="text-[var(--muted-foreground)]">
-                                          —
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "site")
-                                          }
-                                          className="slot-token font-medium"
-                                          title={`Click to change ${(tpl?.siteLabel || "finding").toLowerCase()}`}
-                                        >
-                                          {item.site}
-                                        </button>
-                                      </>
-                                    ) : (
-                                      tpl &&
-                                      tpl.findingSite.length > 0 && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "site")
-                                          }
-                                          className="ghost-token ml-1"
-                                        >
-                                          + {tpl.siteLabel.toLowerCase()}
-                                        </button>
-                                      )
-                                    )}
-
-                                    {item.cause ? (
-                                      <>
-                                        <span className="text-[var(--muted-foreground)]">
-                                          · {tpl?.causeLabel ? `${tpl.causeLabel}:` : ""}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "cause")
-                                          }
-                                          className="slot-token font-medium"
-                                          title={`Click to change ${(tpl?.causeLabel || "attribute").toLowerCase()}`}
-                                        >
-                                          {item.cause}
-                                        </button>
-                                      </>
-                                    ) : (
-                                      tpl &&
-                                      tpl.possibleCauses.length > 0 && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "cause")
-                                          }
-                                          className="ghost-token ml-1"
-                                        >
-                                          + {tpl.causeLabel.toLowerCase()}
-                                        </button>
-                                      )
-                                    )}
-
-                                    {item.laterality ? (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          togglePopover(item.id, "laterality")
-                                        }
-                                        className="slot-token font-medium"
-                                        title="Click to change laterality"
-                                      >
-                                        ({item.laterality})
-                                      </button>
-                                    ) : (
-                                      tpl &&
-                                      !tpl.hasBuiltInLaterality &&
-                                      tpl.laterality.length > 0 && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "laterality")
-                                          }
-                                          className="ghost-token ml-1"
-                                        >
-                                          + side
-                                        </button>
-                                      )
-                                    )}
-                                  </span>
-                                ) : (
-                                  <span className="text-sm leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                    {hasLeadingLat && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          togglePopover(item.id, "laterality")
-                                        }
-                                        className="slot-token font-medium"
-                                        title="Click to change laterality"
-                                      >
-                                        {item.laterality}
-                                      </button>
-                                    )}
-
-                                    <span className="font-semibold text-[var(--foreground)]">
-                                      {rootText}
-                                    </span>
-
-                                    {tpl && item.site && (
-                                      <>
-                                        {(item.site.toLowerCase().startsWith("localized")
-                                          ? "—"
-                                          : tpl.sitePrep) && (
-                                          <span className="text-[var(--muted-foreground)]">
-                                            {item.site.toLowerCase().startsWith("localized")
-                                              ? "—"
-                                              : tpl.sitePrep}
-                                          </span>
-                                        )}
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "site")
-                                          }
-                                          className="slot-token font-medium"
-                                          title={`Click to change ${tpl.siteLabel.toLowerCase()}`}
-                                        >
-                                          {item.site}
-                                        </button>
-                                      </>
-                                    )}
-
-                                    {tpl && item.cause && (
-                                      <>
-                                        <span className="text-[var(--muted-foreground)]">
-                                          {tpl.causePrep || "·"}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "cause")
-                                          }
-                                          className="slot-token font-medium"
-                                          title={`Click to change ${tpl.causeLabel.toLowerCase()}`}
-                                        >
-                                          {item.cause}
-                                        </button>
-                                      </>
-                                    )}
-
-                                    {item.severity && (
-                                      <>
-                                        <span className="text-[var(--muted-foreground)]">
-                                          ·
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "severity")
-                                          }
-                                          className="slot-token font-medium"
-                                          title="Click to change severity"
-                                        >
-                                          {item.severity}
-                                        </button>
-                                      </>
-                                    )}
-
-                                    {item.duration ? (
-                                      <>
-                                        <span className="text-[var(--muted-foreground)]">
-                                          for
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "duration")
-                                          }
-                                          className="slot-token font-medium"
-                                          title="Click to change duration"
-                                        >
-                                          {DURATION_LABELS[item.duration] ||
-                                            item.duration}
-                                        </button>
-                                      </>
-                                    ) : (
-                                      activeKey === "CHIEF_COMPLAINT" && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "duration")
-                                          }
-                                          className="ghost-token ml-1"
-                                        >
-                                          + duration
-                                        </button>
-                                      )
-                                    )}
-
-                                    {tpl && !item.site && !item.cause && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          togglePopover(item.id, "site")
-                                        }
-                                        className="ghost-token ml-1"
-                                      >
-                                        + {tpl.siteLabel.toLowerCase()}
-                                      </button>
-                                    )}
-
-                                    {activeKey === "DIAGNOSIS" && (
-                                      item.status ? (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "status")
-                                          }
-                                          className="slot-token text-xs text-[var(--muted-foreground)] ml-1"
-                                          title="Click to toggle Provisional / Confirmed"
-                                        >
-                                          {item.status}
-                                        </button>
-                                      ) : (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            togglePopover(item.id, "status")
-                                          }
-                                          className="ghost-token ml-1"
-                                        >
-                                          + status
-                                        </button>
-                                      )
-                                    )}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => removeItem(item.id)}
-                              aria-label={`Remove ${item.preferredTerm}`}
-                              className="text-xs px-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0 cursor-pointer"
-                            >
-                              ×
-                            </button>
+                  return (
+                    <li
+                      key={item.id}
+                      data-clinioo-keep-open="true"
+                      className="rounded-[12px] border transition-colors"
+                      style={{
+                        background: isOpen ? "var(--bg-subtle)" : "var(--bg-surface)",
+                        borderColor: isOpen
+                          ? "var(--accent-primary)"
+                          : "var(--border-subtle)",
+                      }}
+                    >
+                      {/* Sentence Row */}
+                      <div className="flex items-start justify-between gap-3 px-3.5 py-2.5">
+                        <div className="flex min-w-0 items-baseline gap-2.5 text-[14.5px] leading-relaxed">
+                          <span
+                            className="shrink-0 text-xs font-semibold tabular-nums"
+                            style={{ color: "var(--text-tertiary)" }}
+                          >
+                            {idx + 1}.
+                          </span>
+                          <div
+                            className="min-w-0 font-medium"
+                            style={{ color: "var(--text-primary)" }}
+                          >
+                            {renderInteractiveSentence(item, tpl)}
                           </div>
+                        </div>
 
-                          {/* Inline Chip Popover */}
-                          {isPopOpen && popField === "code" && (
-                            <div className="mt-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1.5">
-                              <div className="flex items-center justify-between">
-                                <span className="font-semibold text-[var(--success)]">
-                                  {item.isFreeText
-                                    ? "Uncoded Free Text"
-                                    : "✓ SNOMED CT Coded"}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => setOpenPopover(null)}
-                                  className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-                                >
-                                  Close ×
-                                </button>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            data-clinioo-keep-open="true"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMicroPopover(null);
+                              setExpandedItemId(isOpen ? null : item.id);
+                            }}
+                            className="clinioo-pressable rounded-[8px] border px-2.5 py-1 text-xs font-medium"
+                            style={{
+                              background: isOpen
+                                ? "var(--accent-primary)"
+                                : "var(--bg-surface)",
+                              borderColor: isOpen
+                                ? "var(--accent-primary)"
+                                : "var(--border-subtle)",
+                              color: isOpen ? "#FFFFFF" : "var(--text-secondary)",
+                            }}
+                          >
+                            {isOpen
+                              ? "Done"
+                              : item.isFreeText
+                              ? "Notes"
+                              : currentTabMeta.actionLabel}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => removeItem(item.id, e)}
+                            aria-label={`Remove ${item.rootLabel}`}
+                            className="clinioo-pressable flex h-7 w-7 items-center justify-center rounded-[8px] text-sm"
+                            style={{ color: "var(--text-tertiary)" }}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Single-Open Progressive Accordion */}
+                      {isOpen && (
+                        <div
+                          className="clinioo-pop space-y-3 border-t px-4 py-3.5 text-xs"
+                          style={{ borderColor: "var(--border-subtle)" }}
+                        >
+                          {/* Guided Template Slots (Site, Cause/Course, Laterality) */}
+                          {tpl && tpl.findingSite.length > 0 && (
+                            <div>
+                              <div
+                                className="mb-1.5 font-semibold"
+                                style={{ color: "var(--text-secondary)" }}
+                              >
+                                {tpl.siteLabel || "Site"}
                               </div>
-                              {!item.isFreeText && (
-                                <>
-                                  <div className="font-mono">
-                                    <span className="text-[var(--muted-foreground)]">
-                                      Primary:
-                                    </span>{" "}
-                                    <strong>{item.conceptId}</strong> | {item.fsn}
-                                  </div>
-                                  {item.lateralitySctid && (
-                                    <div className="font-mono">
-                                      <span className="text-[var(--muted-foreground)]">
-                                        Laterality (272741003):
-                                      </span>{" "}
-                                      <strong>{item.lateralitySctid}</strong>
-                                    </div>
-                                  )}
-                                  {item.secondarySctid && (
-                                    <div className="font-mono">
-                                      <span className="text-[var(--muted-foreground)]">
-                                        Secondary ({item.secondaryRole || "related"}):
-                                      </span>{" "}
-                                      <strong>{item.secondarySctid}</strong>
-                                      {item.secondaryFsn ? ` | ${item.secondaryFsn}` : ""}
-                                    </div>
-                                  )}
-                                  {item.fhirResource && (
-                                    <div className="font-mono">
-                                      <span className="text-[var(--muted-foreground)]">
-                                        FHIR Target:
-                                      </span>{" "}
-                                      <strong>{item.fhirResource}</strong>
-                                    </div>
-                                  )}
-                                  {item.rootConceptId &&
-                                    item.conceptId !== item.rootConceptId && (
-                                      <div className="font-mono">
-                                        <span className="text-[var(--muted-foreground)]">
-                                          Root:
-                                        </span>{" "}
-                                        {item.rootConceptId} | {item.rootLabel}{" "}
-                                        (lexically promoted from slots)
-                                      </div>
-                                    )}
-                                </>
-                              )}
-                            </div>
-                          )}
-
-                          {isPopOpen && popField && popField !== "code" && (
-                            <div className="mt-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--primary)]/40 text-xs flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-medium text-[var(--muted-foreground)]">
-                                  Change{" "}
-                                  {popField === "site"
-                                    ? tpl?.siteLabel || "Site"
-                                    : popField === "cause"
-                                    ? tpl?.causeLabel || "Cause"
-                                    : popField === "laterality"
-                                    ? "Laterality"
-                                    : popField === "severity"
-                                    ? tpl?.moreLabel || "Severity"
-                                    : popField === "status"
-                                    ? "Status"
-                                    : popField === "controlStatus"
-                                    ? "Control"
-                                    : popField === "procedureYear"
-                                    ? "Year"
-                                    : popField === "reaction"
-                                    ? "Reaction"
-                                    : popField === "relative"
-                                    ? "Relative"
-                                    : activeKey === "MEDICAL_HISTORY"
-                                    ? "Years"
-                                    : "Duration"}
-                                  :
-                                </span>
-
-                                {(popField === "site"
-                                  ? tpl?.findingSite || []
-                                  : popField === "cause"
-                                  ? tpl?.possibleCauses || []
-                                  : popField === "laterality"
-                                  ? tpl?.laterality || ["Left", "Right", "Bilateral"]
-                                  : popField === "severity"
-                                  ? activeKey === "MEDICAL_HISTORY"
-                                    ? [...ALLERGY_SEVERITY_OPTS]
-                                    : tpl?.moreOptions || ["mild", "moderate", "severe"]
-                                  : popField === "status"
-                                  ? activeKey === "MEDICAL_HISTORY"
-                                    ? item.historyCategory === "SOCIAL"
-                                      ? [...SOCIAL_STATUS_OPTS]
-                                      : [...CHRONIC_STATUS_OPTS]
-                                    : [...DX_STATUSES]
-                                  : popField === "controlStatus"
-                                  ? [...CHRONIC_CONTROL_OPTS]
-                                  : popField === "procedureYear"
-                                  ? [...SURGICAL_YEAR_OPTS]
-                                  : popField === "reaction"
-                                  ? [...ALLERGY_REACTION_OPTS]
-                                  : popField === "relative"
-                                  ? [...FAMILY_RELATIVE_OPTS]
-                                  : activeKey === "MEDICAL_HISTORY"
-                                  ? [...CHRONIC_YEAR_OPTS]
-                                  : [...DURATION_OPTS]
-                                ).map((opt) => {
-                                  const currentVal = item[popField] ?? null;
-                                  const active = currentVal === opt;
-                                  const disp =
-                                    popField === "duration"
-                                      ? DURATION_LABELS[opt] || opt
-                                      : opt;
+                              <div className="flex flex-wrap gap-1.5">
+                                {tpl.findingSite.map((opt) => {
+                                  const selected = item.site === opt;
                                   return (
                                     <button
                                       key={opt}
                                       type="button"
                                       onClick={() =>
-                                        updateCommittedSlot(item.id, popField, opt)
+                                        updateItem(item.id, {
+                                          site: selected ? null : opt,
+                                        })
                                       }
-                                      className={`px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                                        active
-                                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                                          : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]"
-                                      }`}
+                                      className="clinioo-pressable rounded-[8px] border px-2.5 py-1 font-medium"
+                                      style={{
+                                        background: selected
+                                          ? "var(--accent-primary)"
+                                          : "var(--bg-surface)",
+                                        borderColor: selected
+                                          ? "var(--accent-primary)"
+                                          : "var(--border-subtle)",
+                                        color: selected
+                                          ? "#FFFFFF"
+                                          : "var(--text-primary)",
+                                      }}
                                     >
-                                      {disp}
+                                      {opt}
                                     </button>
                                   );
                                 })}
-
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateCommittedSlot(item.id, popField, null)
-                                  }
-                                  className="px-2 py-0.5 rounded-full border border-dashed border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-                                >
-                                  Clear
-                                </button>
                               </div>
-
-                              <button
-                                type="button"
-                                onClick={() => setOpenPopover(null)}
-                                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-                              >
-                                Done
-                              </button>
                             </div>
                           )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
 
-              {/* Footer */}
-              <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-[var(--muted-foreground)]">
-                  Prescription stays clean English — settled SNOMED CT codes appear in the tray below.
-                </span>
+                          {tpl && tpl.possibleCauses.length > 0 && (
+                            <div>
+                              <div
+                                className="mb-1.5 font-semibold"
+                                style={{ color: "var(--text-secondary)" }}
+                              >
+                                {tpl.causeLabel || "Course / Cause"}
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {tpl.possibleCauses.map((opt) => {
+                                  const selected = item.cause === opt;
+                                  return (
+                                    <button
+                                      key={opt}
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, {
+                                          cause: selected ? null : opt,
+                                        })
+                                      }
+                                      className="clinioo-pressable rounded-[8px] border px-2.5 py-1 font-medium"
+                                      style={{
+                                        background: selected
+                                          ? "var(--accent-primary)"
+                                          : "var(--bg-surface)",
+                                        borderColor: selected
+                                          ? "var(--accent-primary)"
+                                          : "var(--border-subtle)",
+                                        color: selected
+                                          ? "#FFFFFF"
+                                          : "var(--text-primary)",
+                                      }}
+                                    >
+                                      {opt}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {tpl && tpl.laterality.length > 0 && (
+                            <div>
+                              <div
+                                className="mb-1.5 font-semibold"
+                                style={{ color: "var(--text-secondary)" }}
+                              >
+                                Laterality
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {tpl.laterality.map((opt) => {
+                                  const selected = item.laterality === opt;
+                                  return (
+                                    <button
+                                      key={opt}
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, {
+                                          laterality: selected ? null : opt,
+                                        })
+                                      }
+                                      className="clinioo-pressable rounded-[8px] border px-2.5 py-1 font-medium"
+                                      style={{
+                                        background: selected
+                                          ? "var(--accent-primary)"
+                                          : "var(--bg-surface)",
+                                        borderColor: selected
+                                          ? "var(--accent-primary)"
+                                          : "var(--border-subtle)",
+                                        color: selected
+                                          ? "#FFFFFF"
+                                          : "var(--text-primary)",
+                                      }}
+                                    >
+                                      {opt}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Medical History Specific Slots */}
+                          {activeTab === "MEDICAL_HISTORY" && !item.isFreeText && (
+                            <div className="space-y-2.5">
+                              {(item.historyCategory || "CHRONIC") === "CHRONIC" && (
+                                <>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      className="mr-1 font-semibold"
+                                      style={{ color: "var(--text-secondary)" }}
+                                    >
+                                      Status:
+                                    </span>
+                                    {CHRONIC_STATUS_OPTS.map((s) => (
+                                      <button
+                                        key={s}
+                                        type="button"
+                                        onClick={() =>
+                                          updateItem(item.id, {
+                                            status: item.status === s ? null : s,
+                                          })
+                                        }
+                                        className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                        style={{
+                                          background:
+                                            item.status === s
+                                              ? "var(--accent-primary)"
+                                              : "var(--bg-surface)",
+                                          borderColor:
+                                            item.status === s
+                                              ? "var(--accent-primary)"
+                                              : "var(--border-subtle)",
+                                          color:
+                                            item.status === s
+                                              ? "#FFFFFF"
+                                              : "var(--text-primary)",
+                                        }}
+                                      >
+                                        {s}
+                                      </button>
+                                    ))}
+                                    {CHRONIC_CONTROL_OPTS.map((c) => (
+                                      <button
+                                        key={c}
+                                        type="button"
+                                        onClick={() =>
+                                          updateItem(item.id, {
+                                            controlStatus:
+                                              item.controlStatus === c ? null : c,
+                                          })
+                                        }
+                                        className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                        style={{
+                                          background:
+                                            item.controlStatus === c
+                                              ? "var(--accent-primary)"
+                                              : "var(--bg-surface)",
+                                          borderColor:
+                                            item.controlStatus === c
+                                              ? "var(--accent-primary)"
+                                              : "var(--border-subtle)",
+                                          color:
+                                            item.controlStatus === c
+                                              ? "#FFFFFF"
+                                              : "var(--text-primary)",
+                                        }}
+                                      >
+                                        {c}
+                                      </button>
+                                    ))}
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      className="mr-1 font-semibold"
+                                      style={{ color: "var(--text-secondary)" }}
+                                    >
+                                      Duration:
+                                    </span>
+                                    {CHRONIC_YEAR_OPTS.map((y) => (
+                                      <button
+                                        key={y}
+                                        type="button"
+                                        onClick={() =>
+                                          updateItem(item.id, {
+                                            duration: item.duration === y ? null : y,
+                                          })
+                                        }
+                                        className="rounded-[8px] border px-2.5 py-1 font-medium tabular-nums"
+                                        style={{
+                                          background:
+                                            item.duration === y
+                                              ? "var(--accent-primary)"
+                                              : "var(--bg-surface)",
+                                          borderColor:
+                                            item.duration === y
+                                              ? "var(--accent-primary)"
+                                              : "var(--border-subtle)",
+                                          color:
+                                            item.duration === y
+                                              ? "#FFFFFF"
+                                              : "var(--text-primary)",
+                                        }}
+                                      >
+                                        {formatDurationLabel(y)}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
+                              )}
+
+                              {item.historyCategory === "SURGICAL" && (
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className="mr-1 font-semibold"
+                                    style={{ color: "var(--text-secondary)" }}
+                                  >
+                                    Year:
+                                  </span>
+                                  {SURGICAL_YEAR_OPTS.map((y) => (
+                                    <button
+                                      key={y}
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, {
+                                          procedureYear:
+                                            item.procedureYear === y ? null : y,
+                                        })
+                                      }
+                                      className="rounded-[8px] border px-2.5 py-1 font-medium tabular-nums"
+                                      style={{
+                                        background:
+                                          item.procedureYear === y
+                                            ? "var(--accent-primary)"
+                                            : "var(--bg-surface)",
+                                        borderColor:
+                                          item.procedureYear === y
+                                            ? "var(--accent-primary)"
+                                            : "var(--border-subtle)",
+                                        color:
+                                          item.procedureYear === y
+                                            ? "#FFFFFF"
+                                            : "var(--text-primary)",
+                                      }}
+                                    >
+                                      {y}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+
+                              {item.historyCategory === "ALLERGY" &&
+                                item.conceptId !== "409137002" && (
+                                  <div className="space-y-2">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span
+                                        className="mr-1 font-semibold"
+                                        style={{ color: "var(--text-secondary)" }}
+                                      >
+                                        Reaction:
+                                      </span>
+                                      {ALLERGY_REACTION_OPTS.map((r) => (
+                                        <button
+                                          key={r}
+                                          type="button"
+                                          onClick={() =>
+                                            updateItem(item.id, {
+                                              reaction:
+                                                item.reaction === r ? null : r,
+                                            })
+                                          }
+                                          className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                          style={{
+                                            background:
+                                              item.reaction === r
+                                                ? "var(--accent-primary)"
+                                                : "var(--bg-surface)",
+                                            borderColor:
+                                              item.reaction === r
+                                                ? "var(--accent-primary)"
+                                                : "var(--border-subtle)",
+                                            color:
+                                              item.reaction === r
+                                                ? "#FFFFFF"
+                                                : "var(--text-primary)",
+                                          }}
+                                        >
+                                          {r}
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span
+                                        className="mr-1 font-semibold"
+                                        style={{ color: "var(--text-secondary)" }}
+                                      >
+                                        Severity:
+                                      </span>
+                                      {ALLERGY_SEVERITY_OPTS.map((s) => (
+                                        <button
+                                          key={s}
+                                          type="button"
+                                          onClick={() =>
+                                            updateItem(item.id, {
+                                              severity:
+                                                item.severity === s ? null : s,
+                                            })
+                                          }
+                                          className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                          style={{
+                                            background:
+                                              item.severity === s
+                                                ? "var(--accent-primary)"
+                                                : "var(--bg-surface)",
+                                            borderColor:
+                                              item.severity === s
+                                                ? "var(--accent-primary)"
+                                                : "var(--border-subtle)",
+                                            color:
+                                              item.severity === s
+                                                ? "#FFFFFF"
+                                                : "var(--text-primary)",
+                                          }}
+                                        >
+                                          {s}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
+                              {item.historyCategory === "FAMILY" && (
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className="mr-1 font-semibold"
+                                    style={{ color: "var(--text-secondary)" }}
+                                  >
+                                    Relative:
+                                  </span>
+                                  {FAMILY_RELATIVE_OPTS.map((r) => (
+                                    <button
+                                      key={r}
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, {
+                                          relative: item.relative === r ? null : r,
+                                        })
+                                      }
+                                      className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                      style={{
+                                        background:
+                                          item.relative === r
+                                            ? "var(--accent-primary)"
+                                            : "var(--bg-surface)",
+                                        borderColor:
+                                          item.relative === r
+                                            ? "var(--accent-primary)"
+                                            : "var(--border-subtle)",
+                                        color:
+                                          item.relative === r
+                                            ? "#FFFFFF"
+                                            : "var(--text-primary)",
+                                      }}
+                                    >
+                                      {r}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+
+                              {item.historyCategory === "SOCIAL" && (
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className="mr-1 font-semibold"
+                                    style={{ color: "var(--text-secondary)" }}
+                                  >
+                                    Status:
+                                  </span>
+                                  {SOCIAL_STATUS_OPTS.map((s) => (
+                                    <button
+                                      key={s}
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, {
+                                          status: item.status === s ? null : s,
+                                        })
+                                      }
+                                      className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                      style={{
+                                        background:
+                                          item.status === s
+                                            ? "var(--accent-primary)"
+                                            : "var(--bg-surface)",
+                                        borderColor:
+                                          item.status === s
+                                            ? "var(--accent-primary)"
+                                            : "var(--border-subtle)",
+                                        color:
+                                          item.status === s
+                                            ? "#FFFFFF"
+                                            : "var(--text-primary)",
+                                      }}
+                                    >
+                                      {s}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Diagnosis Certainty */}
+                          {activeTab === "DIAGNOSIS" && !item.isFreeText && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className="mr-1 font-semibold"
+                                style={{ color: "var(--text-secondary)" }}
+                              >
+                                Certainty:
+                              </span>
+                              {["Provisional", "Confirmed", "Differential"].map(
+                                (st) => (
+                                  <button
+                                    key={st}
+                                    type="button"
+                                    onClick={() =>
+                                      updateItem(item.id, {
+                                        status: item.status === st ? null : st,
+                                      })
+                                    }
+                                    className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                    style={{
+                                      background:
+                                        item.status === st
+                                          ? "var(--accent-primary)"
+                                          : "var(--bg-surface)",
+                                      borderColor:
+                                        item.status === st
+                                          ? "var(--accent-primary)"
+                                          : "var(--border-subtle)",
+                                      color:
+                                        item.status === st
+                                          ? "#FFFFFF"
+                                          : "var(--text-primary)",
+                                    }}
+                                  >
+                                    {st}
+                                  </button>
+                                )
+                              )}
+                            </div>
+                          )}
+
+                          {/* Explicit Hours | Days | Weeks | Months | Year Duration Bar */}
+                          {(activeTab === "CHIEF_COMPLAINT" ||
+                            activeTab === "DIAGNOSIS") &&
+                            !item.isFreeText && (
+                              <div>
+                                <div
+                                  className="mb-1.5 font-semibold"
+                                  style={{ color: "var(--text-secondary)" }}
+                                >
+                                  Duration
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={99}
+                                    value={parsedDur.num}
+                                    onChange={(e) => {
+                                      const n = Math.max(
+                                        1,
+                                        parseInt(e.target.value, 10) || 1
+                                      );
+                                      updateItem(item.id, {
+                                        duration: formatDurationFromNumUnit(
+                                          n,
+                                          parsedDur.unit
+                                        ),
+                                      });
+                                    }}
+                                    aria-label="Duration amount"
+                                    className="w-14 rounded-[8px] border px-2 py-1 text-center font-semibold tabular-nums outline-none"
+                                    style={{
+                                      background: "var(--bg-surface)",
+                                      borderColor: "var(--border-strong)",
+                                      color: "var(--text-primary)",
+                                    }}
+                                  />
+                                  {DURATION_UNITS.map((unit: DurationUnit) => {
+                                    const activeUnit =
+                                      Boolean(item.duration) &&
+                                      parsedDur.unit === unit;
+                                    return (
+                                      <button
+                                        key={unit}
+                                        type="button"
+                                        onClick={() =>
+                                          updateItem(item.id, {
+                                            duration: formatDurationFromNumUnit(
+                                              parsedDur.num,
+                                              unit
+                                            ),
+                                          })
+                                        }
+                                        className="clinioo-pressable rounded-[8px] border px-2.5 py-1 font-medium"
+                                        style={{
+                                          background: activeUnit
+                                            ? "var(--accent-primary)"
+                                            : "var(--bg-surface)",
+                                          borderColor: activeUnit
+                                            ? "var(--accent-primary)"
+                                            : "var(--border-subtle)",
+                                          color: activeUnit
+                                            ? "#FFFFFF"
+                                            : "var(--text-primary)",
+                                        }}
+                                      >
+                                        {unit}
+                                      </button>
+                                    );
+                                  })}
+                                  {item.duration && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, { duration: null })
+                                      }
+                                      className="px-1.5 py-1 text-[11px] hover:underline"
+                                      style={{ color: "var(--text-tertiary)" }}
+                                    >
+                                      Clear
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                          {/* Tier 2 Progressive Disclosure: + More (Onset, Severity, Remarks) */}
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setTier2OpenIds((prev) => ({
+                                  ...prev,
+                                  [item.id]: !prev[item.id],
+                                }))
+                              }
+                              className="font-semibold hover:underline"
+                              style={{ color: "var(--accent-primary)" }}
+                            >
+                              {tier2Open
+                                ? "− Hide extra qualifiers"
+                                : "+ More (Onset, Severity, Remarks)"}
+                            </button>
+
+                            {tier2Open && (
+                              <div className="mt-2.5 space-y-2.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className="mr-1 font-semibold"
+                                    style={{ color: "var(--text-secondary)" }}
+                                  >
+                                    Onset:
+                                  </span>
+                                  {TIER2_ONSET_OPTS.map((o) => (
+                                    <button
+                                      key={o}
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, {
+                                          onset: item.onset === o ? null : o,
+                                        })
+                                      }
+                                      className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                      style={{
+                                        background:
+                                          item.onset === o
+                                            ? "var(--accent-primary)"
+                                            : "var(--bg-surface)",
+                                        borderColor:
+                                          item.onset === o
+                                            ? "var(--accent-primary)"
+                                            : "var(--border-subtle)",
+                                        color:
+                                          item.onset === o
+                                            ? "#FFFFFF"
+                                            : "var(--text-primary)",
+                                      }}
+                                    >
+                                      {o}
+                                    </button>
+                                  ))}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className="mr-1 font-semibold"
+                                    style={{ color: "var(--text-secondary)" }}
+                                  >
+                                    Severity:
+                                  </span>
+                                  {TIER2_SEVERITY_OPTS.map((s) => (
+                                    <button
+                                      key={s}
+                                      type="button"
+                                      onClick={() =>
+                                        updateItem(item.id, {
+                                          severity:
+                                            item.severity === s ? null : s,
+                                        })
+                                      }
+                                      className="rounded-[8px] border px-2.5 py-1 font-medium"
+                                      style={{
+                                        background:
+                                          item.severity === s
+                                            ? "var(--accent-primary)"
+                                            : "var(--bg-surface)",
+                                        borderColor:
+                                          item.severity === s
+                                            ? "var(--accent-primary)"
+                                            : "var(--border-subtle)",
+                                        color:
+                                          item.severity === s
+                                            ? "#FFFFFF"
+                                            : "var(--text-primary)",
+                                      }}
+                                    >
+                                      {s}
+                                    </button>
+                                  ))}
+                                </div>
+
+                                <div>
+                                  <input
+                                    type="text"
+                                    value={item.remarks || ""}
+                                    onChange={(e) =>
+                                      updateItem(item.id, {
+                                        remarks: e.target.value || null,
+                                      })
+                                    }
+                                    placeholder="Clinical remarks / notes…"
+                                    className="w-full rounded-[8px] border px-2.5 py-1.5 text-xs outline-none"
+                                    style={{
+                                      background: "var(--bg-surface)",
+                                      borderColor: "var(--border-strong)",
+                                      color: "var(--text-primary)",
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Zero-Layout-Shift Anchored Micro-Popover */}
+      {microPopover && popoverItem && (
+        <div
+          data-clinioo-popover="true"
+          className="clinioo-pop fixed z-40 w-[260px] rounded-[12px] border p-3 text-xs"
+          style={{
+            left: microPopover.x,
+            top: microPopover.y,
+            background: "var(--bg-elevated)",
+            borderColor: "var(--border-strong)",
+            boxShadow: "var(--shadow-popover)",
+          }}
+        >
+          <div className="mb-2 flex items-center justify-between">
+            <span
+              className="font-semibold capitalize"
+              style={{ color: "var(--text-primary)" }}
+            >
+              Edit {microPopover.slot}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMicroPopover(null)}
+              style={{ color: "var(--text-tertiary)" }}
+            >
+              ×
+            </button>
+          </div>
+
+          {microPopover.slot === "site" && popoverTpl && (
+            <div className="flex flex-wrap gap-1.5">
+              {popoverTpl.findingSite.map((opt) => (
                 <button
+                  key={opt}
                   type="button"
-                  onClick={() => switchSection(nextSection.key)}
-                  className="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                  onClick={() => {
+                    updateItem(popoverItem.id, {
+                      site: popoverItem.site === opt ? null : opt,
+                    });
+                    setMicroPopover(null);
+                  }}
+                  className="rounded-[8px] border px-2 py-1 font-medium"
+                  style={{
+                    background:
+                      popoverItem.site === opt
+                        ? "var(--accent-primary)"
+                        : "var(--bg-subtle)",
+                    borderColor:
+                      popoverItem.site === opt
+                        ? "var(--accent-primary)"
+                        : "var(--border-subtle)",
+                    color:
+                      popoverItem.site === opt ? "#FFFFFF" : "var(--text-primary)",
+                  }}
                 >
-                  {currentIdx === SECTIONS.length - 1
-                    ? "Done ✓"
-                    : `Next: ${nextSection.label} →`}
+                  {opt}
                 </button>
-              </div>
+              ))}
+            </div>
+          )}
+
+          {microPopover.slot === "cause" && popoverTpl && (
+            <div className="flex flex-wrap gap-1.5">
+              {popoverTpl.possibleCauses.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => {
+                    updateItem(popoverItem.id, {
+                      cause: popoverItem.cause === opt ? null : opt,
+                    });
+                    setMicroPopover(null);
+                  }}
+                  className="rounded-[8px] border px-2 py-1 font-medium"
+                  style={{
+                    background:
+                      popoverItem.cause === opt
+                        ? "var(--accent-primary)"
+                        : "var(--bg-subtle)",
+                    borderColor:
+                      popoverItem.cause === opt
+                        ? "var(--accent-primary)"
+                        : "var(--border-subtle)",
+                    color:
+                      popoverItem.cause === opt
+                        ? "#FFFFFF"
+                        : "var(--text-primary)",
+                  }}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {microPopover.slot === "laterality" && popoverTpl && (
+            <div className="flex flex-wrap gap-1.5">
+              {popoverTpl.laterality.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => {
+                    updateItem(popoverItem.id, {
+                      laterality: popoverItem.laterality === opt ? null : opt,
+                    });
+                    setMicroPopover(null);
+                  }}
+                  className="rounded-[8px] border px-2 py-1 font-medium"
+                  style={{
+                    background:
+                      popoverItem.laterality === opt
+                        ? "var(--accent-primary)"
+                        : "var(--bg-subtle)",
+                    borderColor:
+                      popoverItem.laterality === opt
+                        ? "var(--accent-primary)"
+                        : "var(--border-subtle)",
+                    color:
+                      popoverItem.laterality === opt
+                        ? "#FFFFFF"
+                        : "var(--text-primary)",
+                  }}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {microPopover.slot === "duration" && (
+            <div className="flex flex-wrap gap-1.5">
+              {["2 hours", "1 day", "3 days", "1 week", "2 weeks", "1 month"].map(
+                (d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => {
+                      updateItem(popoverItem.id, { duration: d });
+                      setMicroPopover(null);
+                    }}
+                    className="rounded-[8px] border px-2 py-1 font-medium"
+                    style={{
+                      background:
+                        formatDurationLabel(popoverItem.duration) === d
+                          ? "var(--accent-primary)"
+                          : "var(--bg-subtle)",
+                      borderColor:
+                        formatDurationLabel(popoverItem.duration) === d
+                          ? "var(--accent-primary)"
+                          : "var(--border-subtle)",
+                      color:
+                        formatDurationLabel(popoverItem.duration) === d
+                          ? "#FFFFFF"
+                          : "var(--text-primary)",
+                    }}
+                  >
+                    {d}
+                  </button>
+                )
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Bottom Area: Clinician View -> Collapsed PoC Inspector | Studio View -> Decision 3C Panoramic Studio Deck */}
+      {viewMode === "clinician" ? (
+        <InspectorDrawer
+          encounter={encounter}
+          catalog={catalog}
+          slotCatalog={slotCatalog}
+          lastSearch={searchRes}
+          lastE2eMs={lastE2eMs}
+          activeTab={activeTab}
+          backendStatus={backendStatus}
+          onAddNextHop={handleAddNextHop}
+        />
+      ) : (
+        <section
+          className="no-print mt-5 overflow-hidden rounded-[16px] border"
+          style={{
+            background: "var(--bg-surface)",
+            borderColor: "var(--border-subtle)",
+          }}
+        >
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3"
+            style={{
+              borderColor: "var(--border-subtle)",
+              background: "var(--bg-subtle)",
+            }}
+          >
+            <div className="flex items-center gap-2.5 text-xs">
+              <span
+                className="font-semibold"
+                style={{ color: "var(--text-primary)" }}
+              >
+                Panoramic Studio Deck
+              </span>
+              <span style={{ color: "var(--text-tertiary)" }}>
+                Live SNOMED CT Universe + FHIR R4 Settlement
+              </span>
+            </div>
+            {backendStatus === "offline" && (
+              <span
+                className="rounded-full border px-2 py-0.5 text-[11px] font-medium"
+                style={{
+                  background: "var(--status-warning-bg)",
+                  borderColor: "var(--status-warning-border)",
+                  color: "var(--status-warning)",
+                }}
+              >
+                Backend offline (localhost:8080)
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <DynamicMatteBubbleUniverse
+                selectedId={studioSelectedNodeId}
+                highlightedIds={allEncounterConceptIds}
+                onSelectNode={(node) => {
+                  setStudioSelectedNodeId(node.id);
+                  onSelectUniverseNode?.(node);
+                }}
+                heightClass="h-[320px]"
+                theme={theme}
+              />
+            </div>
+            <div className="lg:col-span-7">
+              <SettledCodesTray
+                encounter={encounter}
+                catalog={catalog}
+                slotCatalog={slotCatalog}
+                lastSearch={searchRes}
+                lastE2eMs={lastE2eMs}
+                activeTab={activeTab}
+                onAddNextHop={handleAddNextHop}
+                compact
+              />
             </div>
           </div>
         </section>
+      )}
 
-        {/* Dedicated Always-Visible PoC Demo Tray: Settled SNOMED CT Codes (Table | SNOMED Graph) */}
-        <SettledCodesTray
-          sections={SECTIONS.map((s) => ({ key: s.key, label: s.label }))}
-          committedBySection={committedBySection}
-          templates={templates}
-          slotCatalog={slotCatalog}
-          onAcceptNextHop={handleAcceptNextHop}
-        />
-
-        {/* Collapsible Raw JSON / L1-L2 Score Math Inspector (collapsed by default) */}
-        <InspectorDrawer
-          open={inspectorOpen}
-          onToggle={() => setInspectorOpen((prev) => !prev)}
-          activeContext={activeKey}
-          lastResponse={searchResponse}
-          committedBySection={committedBySection}
-          vitals={vitals}
-        />
-      </div>
-
-      {/* A4 Prescription Print / PDF Preview Modal */}
+      {/* Theme-Invariant A4 Print Preview Modal */}
       <PrintPreviewModal
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        committedBySection={committedBySection}
-        templates={templates}
+        open={printOpen}
+        onClose={() => setPrintOpen(false)}
+        encounter={encounter}
         vitals={vitals}
+        catalog={catalog}
       />
     </div>
   );

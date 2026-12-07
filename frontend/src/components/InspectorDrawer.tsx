@@ -1,152 +1,121 @@
 "use client";
 
+import React, { useState } from "react";
 import type {
   CommittedEncounterItem,
+  GuidedTemplate,
+  NextHop,
   SearchResponse,
+  SlotCode,
   UiContext,
-  VitalsState,
 } from "../types/search";
+import { SettledCodesTray } from "./SettledCodesTray";
 
 interface InspectorDrawerProps {
-  open: boolean;
-  onToggle: () => void;
-  activeContext: UiContext;
-  lastResponse: SearchResponse | null;
-  committedBySection: Record<UiContext, CommittedEncounterItem[]>;
-  vitals: VitalsState;
+  encounter: Record<UiContext, CommittedEncounterItem[]>;
+  catalog: Record<string, GuidedTemplate>;
+  slotCatalog: Record<string, SlotCode[]>;
+  lastSearch: SearchResponse | null;
+  lastE2eMs: number | null;
+  activeTab: UiContext;
+  backendStatus: "online" | "offline" | "checking";
+  onAddNextHop?: (hop: NextHop) => void;
 }
 
 export function InspectorDrawer({
-  open,
-  onToggle,
-  activeContext,
-  lastResponse,
-  committedBySection,
-  vitals,
+  encounter,
+  catalog,
+  slotCatalog,
+  lastSearch,
+  lastE2eMs,
+  activeTab,
+  backendStatus,
+  onAddNextHop,
 }: InspectorDrawerProps) {
-  const nonEmptySections = Object.fromEntries(
-    Object.entries(committedBySection)
-      .filter(([, list]) => list.length > 0)
-      .map(([sec, list]) => [
-        sec,
-        list.map((item) => ({
-          conceptId: item.conceptId,
-          preferredTerm: item.preferredTerm,
-          fsn: item.fsn,
-          semanticTag: item.semanticTag,
-          isFreeText: item.isFreeText,
-          laterality: item.laterality,
-          duration: item.duration,
-          status: item.status,
-          selectedRank: item.selectedRank,
-          usageBoost: item.usageBoost,
-        })),
-      ])
+  const [open, setOpen] = useState(false);
+
+  const totalSettled = Object.values(encounter).reduce(
+    (sum, list) => sum + list.filter((it) => !it.isFreeText).length,
+    0
   );
 
-  const hasCommitted = Object.keys(nonEmptySections).length > 0;
-  const hasSearchHits = Boolean(lastResponse && lastResponse.matchedConcepts.length > 0);
-
   return (
-    <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+    <section
+      className="no-print mt-4 overflow-hidden rounded-[14px] border"
+      style={{
+        background: "var(--bg-surface)",
+        borderColor: "var(--border-subtle)",
+      }}
+    >
       <button
         type="button"
-        onClick={onToggle}
+        onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+        className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors"
+        style={{ background: open ? "var(--bg-subtle)" : "var(--bg-surface)" }}
       >
-        <span>
-          {open ? "▾" : "▸"} Clinical Code &amp; L1/L2 Score Inspector (hidden from doctor by default)
-        </span>
-        <span className="font-mono tabular-nums">
-          193,232 Active Clinical GPS Concepts
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <span
+            className="font-semibold"
+            style={{ color: "var(--text-primary)" }}
+          >
+            PoC Inspector
+          </span>
+          <span
+            className="rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums"
+            style={{
+              background: "var(--accent-soft)",
+              color: "var(--accent-primary)",
+            }}
+          >
+            {totalSettled} SNOMED settled
+          </span>
+          {lastSearch && (
+            <span
+              className="font-mono text-[11px] tabular-nums"
+              style={{ color: "var(--text-tertiary)" }}
+            >
+              server {lastSearch.serverMs.toFixed(1)} ms
+              {lastE2eMs !== null ? ` · e2e ${lastE2eMs} ms` : ""}
+            </span>
+          )}
+          {backendStatus === "offline" && (
+            <span
+              className="rounded-full border px-2 py-0.5 text-[11px] font-medium"
+              style={{
+                background: "var(--status-warning-bg)",
+                borderColor: "var(--status-warning-border)",
+                color: "var(--status-warning)",
+              }}
+            >
+              Backend offline (localhost:8080)
+            </span>
+          )}
+        </div>
+        <span
+          className="text-xs font-medium"
+          style={{ color: "var(--text-tertiary)" }}
+        >
+          {open ? "Collapse ▲" : "Inspect SNOMED / FHIR ▼"}
         </span>
       </button>
 
       {open && (
-        <div className="border-t border-[var(--border)] p-4 text-xs font-mono space-y-4">
-          {hasSearchHits && lastResponse && (
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-sans text-xs font-semibold text-[var(--foreground)]">
-                <span>
-                  Live Search ({activeContext} · {lastResponse.mode})
-                </span>
-                <span className="font-mono font-normal text-[11px] text-[var(--muted-foreground)] tabular-nums">
-                  q=&quot;{lastResponse.query}&quot; · L1 {lastResponse.l1Ms.toFixed(2)} ms + L2{" "}
-                  {lastResponse.l2Ms.toFixed(2)} ms = {lastResponse.serverMs.toFixed(2)} ms ·{" "}
-                  {lastResponse.totalL1Hits.toLocaleString()} L1 hits
-                  {lastResponse.usedFuzzyFallback ? " · FUZZY FALLBACK" : ""}
-                </span>
-              </div>
-
-              <div className="divide-y divide-[var(--border)]/60">
-                {lastResponse.matchedConcepts.map((hit, idx) => {
-                  const b = hit.scoreBreakdown;
-                  return (
-                    <div
-                      key={hit.conceptId}
-                      className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums"
-                    >
-                      <span className="text-[var(--foreground)]">
-                        #{idx + 1}{" "}
-                        <strong className="text-[var(--primary)]">{hit.conceptId}</strong> |{" "}
-                        {hit.fsn}{" "}
-                        <span
-                          className={
-                            hit.matchTier === "FUZZY"
-                              ? "text-[var(--warning)] font-semibold"
-                              : "text-[var(--muted-foreground)]"
-                          }
-                        >
-                          [{hit.matchTier}]
-                        </span>
-                        {hit.matchedSynonym ? (
-                          <span className="text-[var(--muted-foreground)]">
-                            {" "}
-                            syn=&quot;{hit.matchedSynonym}&quot;
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="text-[var(--muted-foreground)]">
-                        L1={hit.l1Score.toFixed(2)} · L2={hit.l2Score.toFixed(1)}
-                        {b
-                          ? ` (M=${b.mScore} × ref=${b.refsetPrior} × C=${b.contextMultiplier} × L=${b.concisenessBoost.toFixed(2)} + p=${b.staticPriorTerm.toFixed(1)}${
-                              b.usageBoost > 0 ? ` + U=${b.usageBoostTerm.toFixed(1)}` : ""
-                            })`
-                          : ""}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {hasCommitted && (
-            <div className="space-y-1.5">
-              <div className="font-sans text-xs font-semibold text-[var(--foreground)]">
-                Structured Encounter Payload (5 Left-Side Sections)
-              </div>
-              <pre className="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] overflow-x-auto text-[11px] text-[var(--foreground)] max-h-64">
-                {JSON.stringify(
-                  {
-                    sections: nonEmptySections,
-                    vitals,
-                  },
-                  null,
-                  2
-                )}
-              </pre>
-            </div>
-          )}
-
-          {!hasSearchHits && !hasCommitted && (
-            <div className="text-[var(--muted-foreground)] font-sans">
-              Type a query or add items to inspect SNOMED SCTIDs, FSNs, and L1/L2 ranking scores.
-            </div>
-          )}
+        <div
+          className="border-t p-4"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
+          <SettledCodesTray
+            encounter={encounter}
+            catalog={catalog}
+            slotCatalog={slotCatalog}
+            lastSearch={lastSearch}
+            lastE2eMs={lastE2eMs}
+            activeTab={activeTab}
+            onAddNextHop={onAddNextHop}
+          />
         </div>
       )}
-    </div>
+    </section>
   );
 }
