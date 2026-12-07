@@ -1172,7 +1172,7 @@
         <div class="engine-grid">
           <div class="ov-glass">
             <div style="font-weight:700; margin-bottom:6px;">1 · Guided SNOMED Elaboration</div>
-            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Uninterrupted left search + optional single-open right accordion (`Elaborate` / `Specify` / `Notes`) + 0px-shift inline micro-popovers.</div>
+            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Uninterrupted left search + optional single-open right accordion (<strong>Elaborate</strong> / <strong>Specify</strong> / <strong>Notes</strong>) + 0px-shift inline micro-popovers.</div>
           </div>
           <div class="ov-glass">
             <div style="font-weight:700; margin-bottom:6px;">2 · Voice-to-Slot Assistant</div>
@@ -1180,7 +1180,7 @@
           </div>
           <div class="ov-glass">
             <div style="font-weight:700; margin-bottom:6px;">3 · Cross-Section Next-Hop Graph</div>
-            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Committed C/C entries pre-warm `Investigation` (`MRI of lumbar spine`) and `Diagnosis` (`Lumbosacral radiculopathy`) as 1-click chips.</div>
+            <div style="font-size:0.8125rem; color:var(--ov-ink-2);">Committed C/C entries pre-warm <strong>Investigation</strong> (MRI of lumbar spine) and <strong>Diagnosis</strong> (Lumbosacral radiculopathy) as 1-click chips.</div>
           </div>
           <div class="ov-glass">
             <div style="font-weight:700; margin-bottom:6px;">4 · Free Stateless vs. Enterprise HIPAA</div>
@@ -1437,7 +1437,7 @@
       <div>
         <h1 style="margin:0 0 8px; font-size:2rem; font-weight:700; letter-spacing:-0.03em;">Clinioo Developer API &amp; Embed SDK</h1>
         <p style="margin:0; max-width:68ch; color:var(--ink-secondary);">
-          Drop doctor-native SNOMED CT search, guided slots, and HL7 FHIR R4 serialization into any EHR in minutes. Test live responses below — `POST /api/v1/fhir/bundle` serializes your current Workbench encounter live.
+          Drop doctor-native SNOMED CT search, guided slots, and HL7 FHIR R4 serialization into any EHR in minutes. Test live responses below — <code class="mono">POST /api/v1/fhir/bundle</code> serializes your current Workbench encounter live.
         </p>
       </div>
 
@@ -1570,7 +1570,7 @@ export function OpdEncounter({ patient, onCommitFhir }) {
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    import * as THREE from 'three';
+    // Three.js is lazy-loaded inside initGpuOverview() so CDN/offline failures never block the app.
 
     // =========================================================================
     // 1. VERIFIED ACTIVE SNOMED CT GPS 2026-01-01 CATALOG (docs/SPEC.md)
@@ -1599,7 +1599,7 @@ export function OpdEncounter({ patient, onCommitFhir }) {
       {
         id: '25064002', tab: 'cc', term: 'Headache', fsn: 'Headache (finding)', synonyms: ['head ache', 'cephalgia'], icd10: 'R51.9', fhir: 'Condition',
         slots: { laterality: ['unilateral', 'bilateral', 'frontal'], character: ['throbbing', 'dull aching', 'band-like'] },
-        nextHops: { inv: ['241684001'], dx: ['37796009'] },
+        nextHops: { inv: ['816077007'], dx: ['37796009'] },
         coOccurs: ['386661006', '404640003']
       },
       {
@@ -1621,19 +1621,20 @@ export function OpdEncounter({ patient, onCommitFhir }) {
       // Medical History
       { id: '38341003', tab: 'hx', sub: 'Chronic', term: 'Hypertension', fsn: 'Hypertensive disorder (disorder)', synonyms: ['htn', 'high bp', 'k/c/o htn'], icd10: 'I10', fhir: 'Condition', slots: { status: ['Known', 'Controlled', 'Uncontrolled'] } },
       { id: '73211009', tab: 'hx', sub: 'Chronic', term: 'Diabetes mellitus', fsn: 'Diabetes mellitus (disorder)', synonyms: ['dm', 'sugar', 'daibetes'], icd10: 'E11.9', fhir: 'Condition', slots: { status: ['Known', 'Controlled', 'On insulin'] } },
-      { id: '407153006', tab: 'hx', sub: 'Chronic', term: 'History of stroke', fsn: 'Injury / History of cerebrovascular event', synonyms: ['h/o rta', 'stroke', 'cva'], icd10: 'Z86.73', fhir: 'Condition' },
+      { id: '275526006', tab: 'hx', sub: 'Chronic', term: 'History of stroke', fsn: 'History of cerebrovascular accident (situation)', synonyms: ['stroke', 'cva', 'h/o stroke'], icd10: 'Z86.73', fhir: 'Condition' },
+      { id: '407153006', tab: 'hx', sub: 'Surgical', term: 'History of RTA', fsn: 'Injury due to motor vehicle accident (disorder)', synonyms: ['h/o rta', 'rta', 'road traffic accident'], icd10: 'V89.2XXA', fhir: 'Condition' },
       { id: '409137002', tab: 'hx', sub: 'Allergy', term: 'No known drug allergy', fsn: 'No known drug allergy (situation)', synonyms: ['nkda', 'no allergy'], icd10: 'Z88.9', fhir: 'AllergyIntolerance' },
 
       // On Examination
       { id: '18165001', tab: 'oe', sub: 'General', term: 'Jaundice', fsn: 'Jaundice (finding)', synonyms: ['icterus'], icd10: 'R17', fhir: 'Observation', slots: { grade: ['absent (0)', 'mild (+)', 'moderate (++)', 'severe (+++)'] } },
-      { id: '267029006', tab: 'oe', sub: 'General', term: 'Pallor', fsn: 'Pallor (finding)', synonyms: ['anemia sign'], icd10: 'R23.1', fhir: 'Observation', slots: { grade: ['absent (0)', 'mild (+)', 'moderate (++)'] } },
+      { id: '398979000', tab: 'oe', sub: 'General', term: 'Pallor', fsn: 'Pale complexion (finding)', synonyms: ['pale complexion', 'anemia sign'], icd10: 'R23.1', fhir: 'Observation', slots: { grade: ['absent (0)', 'mild (+)', 'moderate (++)'] } },
       { id: '56018004', tab: 'oe', sub: 'Respiratory', term: 'Wheezing', fsn: 'Wheezing (finding)', synonyms: ['rhonchi'], icd10: 'R06.2', fhir: 'Observation', slots: { laterality: ['Left (7771000)', 'Right (24028007)', 'Bilateral (51440002)'] } },
       { id: '247348008', tab: 'oe', sub: 'Neuro', term: 'SLR test positive', fsn: 'Straight leg raise sign (finding)', synonyms: ['slr', 'neuro'], icd10: 'M54.17', fhir: 'Observation', slots: { laterality: ['Left (7771000)', 'Right (24028007)', 'Bilateral (51440002)'] } },
 
       // Investigation
       { id: '241648005', tab: 'inv', term: 'MRI of lumbar spine', fsn: 'MRI of lumbar spine (procedure)', synonyms: ['mri l/s', 'mri ls spine'], icd10: 'CPT 72148', fhir: 'ServiceRequest' },
       { id: '26604007', tab: 'inv', term: 'CBC with ESR', fsn: 'Complete blood count (procedure)', synonyms: ['cbc', 'blood count'], icd10: 'CPT 85025', fhir: 'ServiceRequest' },
-      { id: '241684001', tab: 'inv', term: 'MRI of brain', fsn: 'MRI of brain (procedure)', synonyms: ['brain mri'], icd10: 'CPT 70551', fhir: 'ServiceRequest' },
+      { id: '816077007', tab: 'inv', term: 'MRI of brain', fsn: 'Magnetic resonance imaging of brain (procedure)', synonyms: ['brain mri'], icd10: 'CPT 70551', fhir: 'ServiceRequest' },
 
       // Diagnosis
       { id: '2415007', tab: 'dx', term: 'Lumbosacral radiculopathy', fsn: 'Lumbosacral radiculopathy (disorder)', synonyms: ['sciatica', 'radiculopathy'], icd10: 'M54.17', fhir: 'Condition', slots: { certainty: ['Provisional', 'Confirmed'], laterality: ['Left (7771000)', 'Right (24028007)', 'Bilateral (51440002)'] } },
@@ -1688,14 +1689,17 @@ export function OpdEncounter({ patient, onCommitFhir }) {
     });
 
     // Global Light/Dark Theme Toggle
+    let gpuState = null;
     function setTheme(theme) {
       state.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       document.getElementById('icon-moon').style.display = theme === 'light' ? 'block' : 'none';
       document.getElementById('icon-sun').style.display = theme === 'dark' ? 'block' : 'none';
-      gpuUniforms.uDark.value = theme === 'dark' ? 1.0 : 0.0;
-      gpuMat.blending = theme === 'dark' ? THREE.AdditiveBlending : THREE.NormalBlending;
-      gpuMat.needsUpdate = true;
+      if (gpuState) {
+        gpuState.uniforms.uDark.value = theme === 'dark' ? 1.0 : 0.0;
+        gpuState.mat.blending = theme === 'dark' ? gpuState.THREE.AdditiveBlending : gpuState.THREE.NormalBlending;
+        gpuState.mat.needsUpdate = true;
+      }
     }
     document.getElementById('global-theme-btn').addEventListener('click', () => {
       setTheme(state.theme === 'light' ? 'dark' : 'light');
@@ -1851,7 +1855,8 @@ export function OpdEncounter({ patient, onCommitFhir }) {
       ).join('') || `<span style="font-size:0.75rem; color:var(--ink-tertiary);">All frequent items added.</span>`;
 
       document.querySelectorAll('#wb-chips-area [data-add]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const c = CATALOG.find(x => x.id === btn.dataset.add && x.tab === state.activeTab);
           if (c) addConceptToTab(c);
         });
@@ -2080,7 +2085,8 @@ export function OpdEncounter({ patient, onCommitFhir }) {
     // Defocus auto-collapse (outside click, search typing, Esc)
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.slot-popover') && !e.target.closest('.slot-token')) closePopover();
-      if (state.openAccordionId && !e.target.closest(`[data-row-wrap="${state.openAccordionId}"]`)) {
+      const ignoreDefocus = e.target.closest('.result-item') || e.target.closest('.chip') || e.target.closest('#voice-confirm-btn') || e.target.closest('[data-toggle-acc]');
+      if (state.openAccordionId && !ignoreDefocus && !e.target.closest(`[data-row-wrap="${state.openAccordionId}"]`)) {
         state.openAccordionId = null;
         renderWorkbench();
       }
@@ -2099,10 +2105,30 @@ export function OpdEncounter({ patient, onCommitFhir }) {
     const wbResList = document.getElementById('wb-results-list');
     let currentSearchMatches = [];
 
+    function renderSearchResults() {
+      wbResList.innerHTML = currentSearchMatches.map((m, idx) => `
+        <li>
+          <button type="button" class="result-item ${idx === state.searchActiveIdx ? 'kbd-active' : ''}" data-midx="${idx}">
+            <span>
+              <span class="result-term">${m.compound ? m.term : m.c.term}</span>
+              ${m.syn ? `<span class="result-syn">${m.syn}</span>` : ''}
+            </span>
+            ${m.fuzzy ? `<span class="badge-fuzzy">Did you mean?</span>` : ''}
+          </button>
+        </li>`).join('');
+
+      wbResList.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          commitSearchMatch(Number(b.dataset.midx));
+        });
+      });
+    }
+
     function runWorkbenchSearch(raw) {
       const q = raw.trim();
       document.getElementById('wb-search-clear').style.display = q ? 'inline-flex' : 'none';
-      if (!q) { wbResBox.style.display = 'none'; state.searchActiveIdx = -1; return; }
+      if (!q) { wbResBox.style.display = 'none'; state.searchActiveIdx = -1; currentSearchMatches = []; return; }
       if (state.openAccordionId) { state.openAccordionId = null; renderWorkbench(); }
 
       const ql = q.toLowerCase();
@@ -2113,7 +2139,7 @@ export function OpdEncounter({ patient, onCommitFhir }) {
         matches = [{
           compound: true,
           term: 'Hypertension + Diabetes mellitus',
-          syn: 'expands to 2 separate SNOMED rows (38341003 & 73211009)',
+          syn: 'expands to 2 separate history entries',
           fuzzy: false
         }];
       } else {
@@ -2132,20 +2158,7 @@ export function OpdEncounter({ patient, onCommitFhir }) {
       // Clinical Safety: NEVER auto-highlight rank #1 if it is a fuzzy typo match!
       state.searchActiveIdx = (matches.length && !matches[0].fuzzy) ? 0 : -1;
 
-      wbResList.innerHTML = matches.map((m, idx) => `
-        <li>
-          <button type="button" class="result-item ${idx === state.searchActiveIdx ? 'kbd-active' : ''}" data-midx="${idx}">
-            <span>
-              <span class="result-term">${m.compound ? m.term : m.c.term}</span>
-              ${m.syn ? `<span class="result-syn">${m.syn}</span>` : ''}
-            </span>
-            ${m.fuzzy ? `<span class="badge-fuzzy">Did you mean?</span>` : ''}
-          </button>
-        </li>`).join('');
-
-      wbResList.querySelectorAll('button').forEach(b => {
-        b.addEventListener('click', () => commitSearchMatch(Number(b.dataset.midx)));
-      });
+      renderSearchResults();
       document.getElementById('wb-escape-label').textContent = `"${q}"`;
       wbResBox.style.display = 'block';
     }
@@ -2158,7 +2171,7 @@ export function OpdEncounter({ patient, onCommitFhir }) {
         const dm = CATALOG.find(x => x.id === '73211009');
         addConceptToTab(htn, 'hx', { status: 'Known' }, true);
         addConceptToTab(dm, 'hx', { status: 'Known' }, true);
-        showToast('Expanded HTN + DM into 2 separate FHIR Condition rows');
+        showToast('Expanded HTN + DM into 2 separate history entries');
       } else {
         addConceptToTab(m.c);
       }
@@ -2170,9 +2183,15 @@ export function OpdEncounter({ patient, onCommitFhir }) {
     wbSearch.addEventListener('input', (e) => runWorkbenchSearch(e.target.value));
     wbSearch.addEventListener('keydown', (e) => {
       if (wbResBox.style.display === 'none') return;
-      if (e.key === 'ArrowDown') { e.preventDefault(); state.searchActiveIdx = Math.min(currentSearchMatches.length - 1, state.searchActiveIdx + 1); runWorkbenchSearch(wbSearch.value); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); state.searchActiveIdx = Math.max(-1, state.searchActiveIdx - 1); runWorkbenchSearch(wbSearch.value); }
-      else if (e.key === 'Enter') {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.searchActiveIdx = Math.min(currentSearchMatches.length - 1, state.searchActiveIdx + 1);
+        renderSearchResults();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.searchActiveIdx = Math.max(-1, state.searchActiveIdx - 1);
+        renderSearchResults();
+      } else if (e.key === 'Enter') {
         e.preventDefault();
         if (state.searchActiveIdx >= 0 && currentSearchMatches[state.searchActiveIdx]) {
           commitSearchMatch(state.searchActiveIdx);
@@ -2216,7 +2235,7 @@ export function OpdEncounter({ patient, onCommitFhir }) {
       stage.classList.add('open');
       document.getElementById('voice-transcript').textContent = activeVoiceDraft.text;
       const c = CATALOG.find(x => x.id === activeVoiceDraft.conceptId);
-      const chips = [`Concept: ${c.term} (${c.id})`, ...Object.entries(activeVoiceDraft.slots).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`)];
+      const chips = [`Concept: ${c.term}`, ...Object.entries(activeVoiceDraft.slots).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`)];
       if (activeVoiceDraft.slots._durVal) chips.push(`Duration: ${activeVoiceDraft.slots._durVal} ${activeVoiceDraft.slots._durUnit}`);
       document.getElementById('voice-extracted').innerHTML = chips.map(ch => `<span class="chip chip-suggested" style="pointer-events:none; padding:3px 8px; font-size:0.75rem;">${ch}</span>`).join('');
     }
@@ -2238,9 +2257,10 @@ export function OpdEncounter({ patient, onCommitFhir }) {
     document.querySelectorAll('[data-vscript]').forEach(b => b.addEventListener('click', () => openVoiceStage(b.dataset.vscript)));
     document.getElementById('voice-close-btn').onclick = () => document.getElementById('wb-voice-stage').classList.remove('open');
     document.getElementById('voice-discard-btn').onclick = () => document.getElementById('wb-voice-stage').classList.remove('open');
-    document.getElementById('voice-confirm-btn').onclick = () => {
+    document.getElementById('voice-confirm-btn').onclick = (e) => {
+      e.stopPropagation();
       const c = CATALOG.find(x => x.id === activeVoiceDraft.conceptId);
-      if (c) addConceptToTab(c, 'cc', activeVoiceDraft.slots, true);
+      if (c) addConceptToTab(c, 'cc', activeVoiceDraft.slots, false);
       document.getElementById('wb-voice-stage').classList.remove('open');
       showToast(`Confirmed via Voice: ${c.term}`);
     };
@@ -2527,7 +2547,7 @@ Latency: L1 Lucene 1.1 ms + L2 Java 0.3 ms = 1.4 ms total</div>
         near('279039007', '241648005', 'MRI of lumbar spine', '241648005 · [Inv]', 72, 62, 7, 'inv', { tab: 'inv', fsn: 'MRI of lumbar spine (procedure)', fhir: 'ServiceRequest', icd10: 'CPT 72148' });
         near('H_NEURO', '25064002', 'Headache', '25064002', 36, -98, 7.5, 'cc', { tab: 'cc', fsn: 'Headache (finding)', fhir: 'Condition', icd10: 'R51.9' });
         near('25064002', '37796009', 'Migraine', '37796009 · [Dx]', 80, -34, 7, 'dx', { tab: 'dx', fsn: 'Migraine (disorder)', fhir: 'Condition (Dx)', icd10: 'G43.909' });
-        near('25064002', '241684001', 'MRI of brain', '241684001 · [Inv]', -16, -64, 6.5, 'inv', { tab: 'inv', fsn: 'MRI of brain (procedure)', fhir: 'ServiceRequest', icd10: 'CPT 70551' });
+        near('25064002', '816077007', 'MRI of brain', '816077007 · [Inv]', -16, -64, 6.5, 'inv', { tab: 'inv', fsn: 'Magnetic resonance imaging of brain (procedure)', fhir: 'ServiceRequest', icd10: 'CPT 70551' });
 
         near('H_GI', '62315008', 'Diarrhea', '62315008 · via "loose motion"', 88, 22, 8, 'cc', { tab: 'cc', fsn: 'Diarrhea (finding)', fhir: 'Condition', icd10: 'R19.7' });
         near('H_GI', '16331000', 'Heartburn', '16331000 · acidity', 62, 68, 6.5, 'cc', { tab: 'cc', fsn: 'Heartburn (finding)', fhir: 'Condition', icd10: 'R12' });
@@ -2689,7 +2709,7 @@ Latency: L1 Lucene 1.1 ms + L2 Java 0.3 ms = 1.4 ms total</div>
       'low back pain': { ids: ['H_NEURO','279039007','279040009','2415007','241648005','363698007','272741003','263502005'], c: '279039007' },
       'loose motion': { ids: ['H_GI','62315008','16331000','162031009'], c: '62315008' },
       'nasal obstruction': { ids: ['H_ENT','232209000','45206002','19227008','74699008'], c: '232209000' },
-      'headache': { ids: ['H_NEURO','25064002','37796009','241684001','272741003'], c: '25064002' },
+      'headache': { ids: ['H_NEURO','25064002','37796009','816077007','272741003'], c: '25064002' },
       'nemonia': { ids: ['H_RESP','233604007','267036007'], c: '233604007' }
     };
     function runGxSearch(raw) {
@@ -2816,78 +2836,99 @@ Latency: L1 Lucene 1.1 ms + L2 Java 0.3 ms = 1.4 ms total</div>
     }));
 
     // =========================================================================
-    // 8. SINGLE-DRAW-CALL GPU GLSL 3D OPTICAL FIBER ENGINE (Overview World Only)
+    // 8. RESILIENT LAZY-LOADED GPU GLSL 3D OPTICAL FIBER ENGINE (Overview Only)
+    //    Never blocks Workbench, Search, Voice, Graph Explorer, or Print if offline
     // =========================================================================
     const gpuContainer = document.getElementById('gpu-stage');
     const curtain = document.getElementById('fluted-curtain');
-    const gpuScene = new THREE.Scene();
-    const gpuCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    gpuCam.position.set(0, 0, 11.5);
-    const gpuRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    gpuRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    gpuRenderer.setSize(window.innerWidth, window.innerHeight);
-    gpuContainer.appendChild(gpuRenderer.domElement);
+    let ovScroll = 0, ovSmooth = 0, ptrX = 0, ptrY = 0;
 
-    const STRANDS = 300, SEGS = 88, totalV = STRANDS * SEGS * 2;
-    const posArr = new Float32Array(totalV * 3), tArr = new Float32Array(totalV), uArr = new Float32Array(totalV), seedArr = new Float32Array(totalV * 3);
-    let gs = 1337;
-    const grnd = () => { gs = (gs * 1664525 + 1013904223) % 4294967296; return gs / 4294967296; };
-    let vi = 0;
-    for (let i = 0; i < STRANDS; i++) {
-      const u = (i / (STRANDS - 1)) * 2 - 1, curl = (grnd() - 0.5) * 2, ph = grnd() * Math.PI * 2, spd = 0.35 + grnd() * 0.7;
-      for (let j = 0; j < SEGS; j++) {
-        for (let k = 0; k < 2; k++) {
-          tArr[vi] = (j + k) / SEGS; uArr[vi] = u;
-          seedArr[vi*3] = curl; seedArr[vi*3+1] = ph; seedArr[vi*3+2] = spd; vi++;
+    async function initGpuOverview() {
+      try {
+        const THREE = await import('three');
+        const gpuScene = new THREE.Scene();
+        const gpuCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        gpuCam.position.set(0, 0, 11.5);
+        const gpuRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        gpuRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        gpuRenderer.setSize(window.innerWidth, window.innerHeight);
+        gpuContainer.appendChild(gpuRenderer.domElement);
+
+        const STRANDS = 300, SEGS = 88, totalV = STRANDS * SEGS * 2;
+        const posArr = new Float32Array(totalV * 3), tArr = new Float32Array(totalV), uArr = new Float32Array(totalV), seedArr = new Float32Array(totalV * 3);
+        let gs = 1337;
+        const grnd = () => { gs = (gs * 1664525 + 1013904223) % 4294967296; return gs / 4294967296; };
+        let vi = 0;
+        for (let i = 0; i < STRANDS; i++) {
+          const u = (i / (STRANDS - 1)) * 2 - 1, curl = (grnd() - 0.5) * 2, ph = grnd() * Math.PI * 2, spd = 0.35 + grnd() * 0.7;
+          for (let j = 0; j < SEGS; j++) {
+            for (let k = 0; k < 2; k++) {
+              tArr[vi] = (j + k) / SEGS; uArr[vi] = u;
+              seedArr[vi*3] = curl; seedArr[vi*3+1] = ph; seedArr[vi*3+2] = spd; vi++;
+            }
+          }
         }
+        const gpuGeo = new THREE.BufferGeometry();
+        gpuGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        gpuGeo.setAttribute('aT', new THREE.BufferAttribute(tArr, 1));
+        gpuGeo.setAttribute('aU', new THREE.BufferAttribute(uArr, 1));
+        gpuGeo.setAttribute('aSeed', new THREE.BufferAttribute(seedArr, 3));
+
+        const isDarkNow = state.theme === 'dark';
+        const gpuUniforms = { uTime: { value: 0 }, uScroll: { value: 0 }, uAspect: { value: window.innerWidth / window.innerHeight }, uDark: { value: isDarkNow ? 1.0 : 0.0 } };
+        const gpuMat = new THREE.ShaderMaterial({
+          uniforms: gpuUniforms, transparent: true, depthWrite: false,
+          blending: isDarkNow ? THREE.AdditiveBlending : THREE.NormalBlending,
+          vertexShader: `
+            attribute float aT; attribute float aU; attribute vec3 aSeed;
+            uniform float uTime; uniform float uScroll; uniform float uAspect;
+            varying float vT; varying float vU; varying float vSpeed; varying float vPhase;
+            vec3 bez(vec3 p0, vec3 p1, vec3 p2, vec3 p3, float t){ float mt=1.0-t; return mt*mt*mt*p0+3.0*mt*mt*t*p1+3.0*mt*t*t*p2+t*t*t*p3; }
+            void main(){
+              float t=aT, u=aU, sp=sign(u)*pow(abs(u),0.76), curl=aSeed.x, ph=aSeed.y, spd=aSeed.z;
+              float hW=5.4*uAspect, hH=5.2;
+              float w1=sin(uTime*spd*0.9+ph+t*3.8)*0.32, w2=cos(uTime*spd*0.7+ph*1.3+t*2.6)*0.26;
+              vec3 p0=bez(vec3(-hW*1.05,u*0.08,u*0.15), vec3(-hW*0.45+curl*0.4,sp*1.1+w1*0.5,curl*1.2), vec3(hW*0.02+curl*0.8,sp*hH*1.15+w2,sin(u*3.14+uTime*0.4)*1.8), vec3(hW*(0.28+abs(curl)*0.35),sp*hH*1.55+w1,curl*2.4), t);
+              vec3 p1=bez(vec3(-hW*1.08,sp*hH*0.85,curl*1.4), vec3(-hW*0.52,sp*hH*0.52+w1*0.6,curl*0.9), vec3(-hW*0.08,sp*hH*0.68-w2*0.5,u*0.8), vec3(0.02+u*0.14,sp*hH*1.25,u*0.4), t);
+              vec3 p2=bez(vec3(-hW*1.12,-hH*0.42+u*0.05,u*0.05), vec3(-hW*0.35,-hH*0.12+u*0.06,u*0.08), vec3(hW*0.35,hH*0.18+u*0.06,u*0.08), vec3(hW*1.12,hH*0.46+u*0.05,u*0.05), t);
+              float ang=u*1.65+uTime*0.28;
+              vec3 p3=bez(vec3(-hW*1.08,u*hH*0.88,sin(ang)*2.2), vec3(-hW*0.38,u*hH*0.22+w1*0.25,cos(ang)*1.6), vec3(hW*0.38,-u*hH*0.22-w1*0.25,-cos(ang)*1.6), vec3(hW*1.08,-u*hH*0.88,-sin(ang)*2.2), t);
+              float sf=uScroll*3.0;
+              vec3 fp = sf<1.0 ? mix(p0,p1,smoothstep(0.0,1.0,sf)) : (sf<2.0 ? mix(p1,p2,smoothstep(0.0,1.0,sf-1.0)) : mix(p2,p3,smoothstep(0.0,1.0,sf-2.0)));
+              vT=t; vU=u; vSpeed=spd; vPhase=ph;
+              gl_Position=projectionMatrix*modelViewMatrix*vec4(fp,1.0);
+            }`,
+          fragmentShader: `
+            uniform float uTime; uniform float uDark;
+            varying float vT; varying float vU; varying float vSpeed; varying float vPhase;
+            void main(){
+              float pulsePos=fract(uTime*vSpeed*0.32+vPhase*0.15915);
+              float d=abs(vT-pulsePos), pulse=exp(-d*d*240.0);
+              float fade=smoothstep(0.0,0.06,vT)*(1.0-smoothstep(0.72,1.0,vT)*0.85)*(1.0-abs(vU)*0.45);
+              vec3 col=mix(vec3(0.95,1.0,0.97), vec3(0.16,0.85,0.44), smoothstep(0.0,0.42,vT));
+              col=mix(col, vec3(0.74,0.95,0.39), smoothstep(0.55,1.0,vT));
+              col=mix(col, vec3(1.0), pulse*0.85);
+              float alpha=(0.11+pulse*0.42)*fade;
+              if(uDark<0.5){ col=mix(vec3(0.0,0.44,0.22), vec3(0.10,0.64,0.30), vT); alpha*=1.35; }
+              gl_FragColor=vec4(col, alpha);
+            }`
+        });
+        gpuScene.add(new THREE.LineSegments(gpuGeo, gpuMat));
+        const clock = new THREE.Clock();
+
+        gpuState = { THREE, scene: gpuScene, cam: gpuCam, renderer: gpuRenderer, uniforms: gpuUniforms, mat: gpuMat, clock };
+
+        window.addEventListener('resize', () => {
+          gpuCam.aspect = window.innerWidth / window.innerHeight;
+          gpuCam.updateProjectionMatrix();
+          gpuRenderer.setSize(window.innerWidth, window.innerHeight);
+          gpuUniforms.uAspect.value = window.innerWidth / window.innerHeight;
+        });
+      } catch (err) {
+        console.warn('Three.js GPU backdrop unavailable (offline/CDN); continuing with core prototype.', err);
       }
     }
-    const gpuGeo = new THREE.BufferGeometry();
-    gpuGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
-    gpuGeo.setAttribute('aT', new THREE.BufferAttribute(tArr, 1));
-    gpuGeo.setAttribute('aU', new THREE.BufferAttribute(uArr, 1));
-    gpuGeo.setAttribute('aSeed', new THREE.BufferAttribute(seedArr, 3));
 
-    const gpuUniforms = { uTime: { value: 0 }, uScroll: { value: 0 }, uAspect: { value: window.innerWidth / window.innerHeight }, uDark: { value: 0.0 } };
-    const gpuMat = new THREE.ShaderMaterial({
-      uniforms: gpuUniforms, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
-      vertexShader: `
-        attribute float aT; attribute float aU; attribute vec3 aSeed;
-        uniform float uTime; uniform float uScroll; uniform float uAspect;
-        varying float vT; varying float vU; varying float vSpeed; varying float vPhase;
-        vec3 bez(vec3 p0, vec3 p1, vec3 p2, vec3 p3, float t){ float mt=1.0-t; return mt*mt*mt*p0+3.0*mt*mt*t*p1+3.0*mt*t*t*p2+t*t*t*p3; }
-        void main(){
-          float t=aT, u=aU, sp=sign(u)*pow(abs(u),0.76), curl=aSeed.x, ph=aSeed.y, spd=aSeed.z;
-          float hW=5.4*uAspect, hH=5.2;
-          float w1=sin(uTime*spd*0.9+ph+t*3.8)*0.32, w2=cos(uTime*spd*0.7+ph*1.3+t*2.6)*0.26;
-          vec3 p0=bez(vec3(-hW*1.05,u*0.08,u*0.15), vec3(-hW*0.45+curl*0.4,sp*1.1+w1*0.5,curl*1.2), vec3(hW*0.02+curl*0.8,sp*hH*1.15+w2,sin(u*3.14+uTime*0.4)*1.8), vec3(hW*(0.28+abs(curl)*0.35),sp*hH*1.55+w1,curl*2.4), t);
-          vec3 p1=bez(vec3(-hW*1.08,sp*hH*0.85,curl*1.4), vec3(-hW*0.52,sp*hH*0.52+w1*0.6,curl*0.9), vec3(-hW*0.08,sp*hH*0.68-w2*0.5,u*0.8), vec3(0.02+u*0.14,sp*hH*1.25,u*0.4), t);
-          vec3 p2=bez(vec3(-hW*1.12,-hH*0.42+u*0.05,u*0.05), vec3(-hW*0.35,-hH*0.12+u*0.06,u*0.08), vec3(hW*0.35,hH*0.18+u*0.06,u*0.08), vec3(hW*1.12,hH*0.46+u*0.05,u*0.05), t);
-          float ang=u*1.65+uTime*0.28;
-          vec3 p3=bez(vec3(-hW*1.08,u*hH*0.88,sin(ang)*2.2), vec3(-hW*0.38,u*hH*0.22+w1*0.25,cos(ang)*1.6), vec3(hW*0.38,-u*hH*0.22-w1*0.25,-cos(ang)*1.6), vec3(hW*1.08,-u*hH*0.88,-sin(ang)*2.2), t);
-          float sf=uScroll*3.0;
-          vec3 fp = sf<1.0 ? mix(p0,p1,smoothstep(0.0,1.0,sf)) : (sf<2.0 ? mix(p1,p2,smoothstep(0.0,1.0,sf-1.0)) : mix(p2,p3,smoothstep(0.0,1.0,sf-2.0)));
-          vT=t; vU=u; vSpeed=spd; vPhase=ph;
-          gl_Position=projectionMatrix*modelViewMatrix*vec4(fp,1.0);
-        }`,
-      fragmentShader: `
-        uniform float uTime; uniform float uDark;
-        varying float vT; varying float vU; varying float vSpeed; varying float vPhase;
-        void main(){
-          float pulsePos=fract(uTime*vSpeed*0.32+vPhase*0.15915);
-          float d=abs(vT-pulsePos), pulse=exp(-d*d*240.0);
-          float fade=smoothstep(0.0,0.06,vT)*(1.0-smoothstep(0.72,1.0,vT)*0.85)*(1.0-abs(vU)*0.45);
-          vec3 col=mix(vec3(0.95,1.0,0.97), vec3(0.16,0.85,0.44), smoothstep(0.0,0.42,vT));
-          col=mix(col, vec3(0.74,0.95,0.39), smoothstep(0.55,1.0,vT));
-          col=mix(col, vec3(1.0), pulse*0.85);
-          float alpha=(0.11+pulse*0.42)*fade;
-          if(uDark<0.5){ col=mix(vec3(0.0,0.44,0.22), vec3(0.10,0.64,0.30), vT); alpha*=1.35; }
-          gl_FragColor=vec4(col, alpha);
-        }`
-    });
-    gpuScene.add(new THREE.LineSegments(gpuGeo, gpuMat));
-
-    let ovScroll = 0, ovSmooth = 0, ptrX = 0, ptrY = 0;
     window.addEventListener('scroll', () => {
       if (state.route !== 'overview') return;
       const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -2895,23 +2936,18 @@ Latency: L1 Lucene 1.1 ms + L2 Java 0.3 ms = 1.4 ms total</div>
       curtain.style.opacity = (Math.max(0, 1 - Math.abs(ovScroll - 0.33) * 4.2) * 0.9).toFixed(2);
     }, { passive: true });
     window.addEventListener('pointermove', (e) => { ptrX = (e.clientX/window.innerWidth-0.5)*1.1; ptrY = (e.clientY/window.innerHeight-0.5)*0.7; });
-    window.addEventListener('resize', () => {
-      gpuCam.aspect = window.innerWidth / window.innerHeight; gpuCam.updateProjectionMatrix();
-      gpuRenderer.setSize(window.innerWidth, window.innerHeight); gpuUniforms.uAspect.value = window.innerWidth / window.innerHeight;
-    });
 
     // Main Render Loop (Only renders the currently active world!)
-    const clock = new THREE.Clock();
     function tickAll() {
       requestAnimationFrame(tickAll);
-      if (state.route === 'overview') {
+      if (state.route === 'overview' && gpuState) {
         ovSmooth += (ovScroll - ovSmooth) * 0.075;
-        gpuUniforms.uTime.value = clock.getElapsedTime();
-        gpuUniforms.uScroll.value = ovSmooth;
-        gpuCam.position.x += (ptrX - gpuCam.position.x) * 0.05;
-        gpuCam.position.y += (-ptrY - gpuCam.position.y) * 0.05;
-        gpuCam.lookAt(0, 0, 0);
-        gpuRenderer.render(gpuScene, gpuCam);
+        gpuState.uniforms.uTime.value = gpuState.clock.getElapsedTime();
+        gpuState.uniforms.uScroll.value = ovSmooth;
+        gpuState.cam.position.x += (ptrX - gpuState.cam.position.x) * 0.05;
+        gpuState.cam.position.y += (-ptrY - gpuState.cam.position.y) * 0.05;
+        gpuState.cam.lookAt(0, 0, 0);
+        gpuState.renderer.render(gpuState.scene, gpuState.cam);
       } else if (state.route === 'graph') {
         gxUniverse.tick();
       } else if (state.route === 'workbench' && state.wbView === 'studio') {
@@ -2919,11 +2955,12 @@ Latency: L1 Lucene 1.1 ms + L2 Java 0.3 ms = 1.4 ms total</div>
       }
     }
 
-    // Boot
+    // Boot core app immediately (never blocked by CDN)
     applyPreset('uc2');
     renderDevEndpoint();
-    setTheme('dark'); // Default to dark for cinematic Overview, 1-click toggle to Light anytime
+    setTheme('dark');
     tickAll();
+    initGpuOverview();
   </script>
 </body>
 </html>
