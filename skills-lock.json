@@ -1,5 +1,12 @@
 {
   "skills": {
+    "ddia-systems": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "e293a3c1abc4631e07a9b02d7f1faef8c7df99801c03abf7e58fb7352894093d",
+      "skillPath": "ddia-systems/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
@@ -12,6 +19,20 @@
       "computedHash": "aa961604eb0ff06cbb77a93957b8cdf3d250a9effcd76ef034f8504ef668a340",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "release-it": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "f8ca4a8cb047d5a8b8e71705b606ca432db2b8de54678674ca88142fff2a7ada",
+      "skillPath": "release-it/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "system-design": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "4f29961f17cc7f5520383d27d66ad32ff5ce86d7f74b92b2a41536d7338b6290",
+      "skillPath": "system-design/SKILL.md",
+      "source": "wondelai/skills",
       "sourceType": "github"
     },
     "ui-ux-pro-max": {
